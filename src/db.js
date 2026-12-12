@@ -123,6 +123,11 @@ export const MIGRATIONS = [
       tree TEXT NOT NULL, place TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL, updated_at INTEGER NOT NULL,
       PRIMARY KEY (tree, place))`,
   ],
+  // 3: "Download my data" in My account looks things up by person.
+  [
+    `CREATE INDEX IF NOT EXISTS comments_author ON comments(author, id)`,
+    `CREATE INDEX IF NOT EXISTS favs_owner ON favs(owner, id) WHERE owner <> ''`,
+  ],
 ];
 
 let ready = null;

@@ -12,6 +12,7 @@ import { pickPerson, newPerson, newSource, editRepo } from './edit.js';
 import { homePage, myPage, postsPage, messagesPage, researchPage } from './blocks.js';
 import { cartPage } from './cart.js';
 import { treeHome } from './treehome.js';
+import { pref, applyPrefs } from './prefs.js';
 import { reportsIndex, listReport, REPORTS } from './reports.js';
 
 const main = $('#main');
@@ -29,7 +30,7 @@ function sidebar() {
   body.innerHTML = `${t ? `
     <button type="button" class="pg-tree-switch" data-act="trees" title="Switch tree">${ICONS.tree}<span>${esc(t.name)}</span>${trees.length > 1 || state.me.admin ? ICONS.chevron || '' : ''}</button>
     <div class="pg-nav-group">
-      ${link('', 'family', 'Tree')}
+      ${link(pref('startPage') === 'tree' ? '' : '/tree', 'family', 'Tree')}
       ${link('/dashboard', 'home', 'Dashboard')}
       ${link('/people', 'people', 'People')}
       ${link('/families', 'family', 'Families')}
@@ -114,6 +115,7 @@ $('#scrim').onclick = closeSide;
 
 // ---------- Routing ----------
 function show(page) {
+  applyPrefs();
   closeMenus();
   main.onclick = null;
   if (typeof page === 'string') page = { html: page };
@@ -161,9 +163,19 @@ async function route() {
   main.scrollTop = y;
 }
 
+// The page Pedigree opens on (My account › Display › Start on).
+function startPage(params) {
+  const sp = pref('startPage');
+  if (sp === 'dashboard') return homePage();
+  if (sp === 'people') return peoplePage(params);
+  if (sp === 'me' && state.info && state.info.person && T().has(state.info.person)) { const to = recHref(state.info.person); setTimeout(() => location.replace(to)); return { html: '<div class="pg-page"></div>' }; }
+  return treeHome(params) || homePage();
+}
+
 function pageFor(sub, rest, params) {
   switch (sub) {
-    case '': return treeHome(params) || homePage();
+    case '': return [...params.keys()].length ? treeHome(params) || homePage() : startPage(params);
+    case 'tree': return treeHome(params) || homePage();
     case 'dashboard': return homePage();
     case 'x': return recordPage(rest[0]);
     case 'people': return peoplePage(params);

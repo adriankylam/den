@@ -1,6 +1,7 @@
 // Charts as SVG: ancestors (pedigree), descendants, hourglass, fan, family tree (interactive),
 // relationship path and a life timeline. Every chart can be dragged, zoomed, printed and saved.
 import { esc, ICONS, toast } from './ui.js';
+import { pref } from './prefs.js';
 import { state, mediaUrl } from './store.js';
 import { T, tid, href, recHref, nameOf, lifespan, isPrivate, shortName, facts, birthOf, formatDate, parseDate, mainPhoto } from './fmt.js';
 
@@ -19,7 +20,7 @@ function box(x, px, py, { root = false, w = BW, small = false } = {}) {
   const name = priv ? 'Private' : small ? shortName(x) : nameOf(x);
   const ls = priv ? '' : lifespan(x);
   const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-  const photo = priv ? null : mainPhoto(x);
+  const photo = priv || !pref('chartPhotos') ? null : mainPhoto(x);
   const initials = priv ? '?' : name.split(/\s+/).filter(Boolean).map((q) => q[0]).filter((c) => /\p{L}/u.test(c)).slice(0, 2).join('').toUpperCase();
   const id = `cbc${++clipN}`;
   const av = photo

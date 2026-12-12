@@ -7,6 +7,7 @@ import { state, api, atLeast, sync, loadMe } from './store.js';
 import { T, href, recHref, nameOf, recLink, personLink } from './fmt.js';
 import { statusWord } from './views.js';
 import { formDialog, pickPerson } from './edit.js';
+import { DISPLAY_DEFAULTS, DISPLAY_CHOICES, treeDefaults, applyPrefs } from './prefs.js';
 
 const ROLE_INFO = {
   viewer: ['Viewer', 'Browses the tree. Living people show as "Private".'],
@@ -202,6 +203,7 @@ export function settingsPage() {
   return { title: 'Tree settings', html: `<div class="pg-page"><h1>Tree settings</h1>
     <form class="pg-form" data-form>
       <label class="field">Name<input name="name" value="${esc(state.info.name)}"></label>
+      <label class="field">About this tree<textarea name="description" rows="2" maxlength="500" placeholder="For example: The Hartleys of Ballarat and their families">${esc(s.description || '')}</textarea><span class="muted small">Shown at the top of the dashboard.</span></label>
       <div class="field">Home person<div class="pg-row"><span data-home>${state.info.home && T().has(state.info.home) ? esc(nameOf(state.info.home)) : '<span class="muted">Not set</span>'}</span><button type="button" class="btn small" data-pick>Choose</button></div><span class="muted small">Charts and the home page start from them.</span></div>
       <h2>Privacy for viewers</h2>
       <label class="pg-radio"><input type="radio" name="privateAs" value="private"${s.privateAs !== 'hidden' ? ' checked' : ''}><span><strong>Show living people as "Private"</strong><span class="muted small">Keeps the tree's shape so viewers can see how the dead connect.</span></span></label>
@@ -218,6 +220,11 @@ export function settingsPage() {
       <h2>Historic events</h2>
       <p class="muted small">Shown among a person's facts during their lifetime.</p>
       ${Object.entries(HISTORY).map(([id, l]) => `<label class="pg-switch"><input type="checkbox" name="hist-${id}"${(s.historic || []).includes(id) ? ' checked' : ''}> ${esc(l.label)}</label>`).join('')}
+      <h2>New relatives' surnames</h2>
+      <label class="field">When you add a child or parents, fill in the surname by<select name="surnameTradition">${SURNAME_TRADITIONS.map(([v, l]) => `<option value="${v}"${(s.surnameTradition || 'paternal') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select><span class="muted small">It's only a starting point: you can change the surname in the form.</span></label>
+      <h2>How the tree looks</h2>
+      <p class="muted small">The starting choices for everyone. Each person can change them for themselves in My account › Display.</p>
+      ${displayFields(s.display || {}, false)}
       <h2>Home page</h2>
       <p class="muted small">Choose what the home page shows with <a href="${href('')}">Home</a> › Arrange.</p>
       <div class="pg-row"><button class="btn primary">Save</button></div>
@@ -239,8 +246,10 @@ export function settingsPage() {
         const factRules = {};
         for (const row of $$('[data-rule]', el)) { const tag = $('[name=tag]', row).value; const role = $('[name=role]', row).value; if (tag) factRules[tag] = role; }
         await api('PATCH', `/trees/${state.treeId}`, { name: f.get('name'), home, settings: { privateAs: f.get('privateAs'), viewersSeeDead: !!f.get('viewersSeeDead'), viewersSeeSources: !!f.get('viewersSeeSources'),
-          maxAge: Number(f.get('maxAge')) || 110, contact: f.get('contact') || '', factRules, historic: Object.keys(HISTORY).filter((id) => f.get(`hist-${id}`)) } });
+          maxAge: Number(f.get('maxAge')) || 110, contact: f.get('contact') || '', factRules, historic: Object.keys(HISTORY).filter((id) => f.get(`hist-${id}`)),
+          description: f.get('description') || '', surnameTradition: f.get('surnameTradition') || 'paternal', display: readDisplay(e.target) } });
         await loadMe(); state.info = state.me.trees.find((t) => t.id === state.treeId);
+        applyPrefs();
         toast('Saved');
       } catch (err) { toast(err.message); }
     };
@@ -253,28 +262,98 @@ export function settingsPage() {
   } };
 }
 
+const SURNAME_TRADITIONS = [
+  ['paternal', "Father's surname (most English-speaking families)"],
+  ['matrilineal', "Mother's surname"],
+  ['spanish', "Father's first surname, then mother's first surname"],
+  ['portuguese', "Mother's last surname, then father's last surname"],
+  ['icelandic', "Father's given name + \"sson\" (change to -dóttir for daughters)"],
+  ['none', 'Leave it empty'],
+];
+
+// ---------- Display choices (My account and Tree settings) ----------
+const BOOL_LABELS = {
+  surnameCaps: ['Surnames in capitals', 'Mary Ellen HARTLEY'],
+  showAges: ['Ages beside events', 'How old someone was at each event'],
+  relEvents: ["Relatives' events on a person's page", 'Marriages, children born, parents who died'],
+  histEvents: ["Historic events on a person's page", 'Wars, monarchs, prime ministers in their lifetime'],
+  chartPhotos: ['Photos in chart boxes', 'Otherwise initials only'],
+};
+const CHOICE_LABELS = { dateFormat: 'Dates', nameOrder: 'Names', startPage: 'Start on', density: 'Spacing', treeAncestors: 'Tree opens with ancestors', treeDescendants: 'Tree opens with descendants' };
+
+// values: the saved choices; forUser: offers "Tree's choice" (empty) as the first option.
+function displayFields(values, forUser) {
+  const fallback = (k) => treeDefaults()[k] ?? DISPLAY_DEFAULTS[k];
+  const current = (k) => (values[k] !== undefined ? values[k] : forUser ? '' : DISPLAY_DEFAULTS[k]);
+  const optsFor = (k) => (BOOL_LABELS[k] ? [[true, 'On'], [false, 'Off']] : DISPLAY_CHOICES[k]);
+  const word = (k, v) => { const c = optsFor(k).find(([x]) => String(x) === String(v)); return c ? c[1] : String(v); };
+  const field = (k) => {
+    const label = BOOL_LABELS[k] ? `${esc(BOOL_LABELS[k][0])}<span class="muted small">${esc(BOOL_LABELS[k][1])}</span>` : esc(CHOICE_LABELS[k]);
+    const cur = String(current(k));
+    const opts = optsFor(k).map(([v, l]) => `<option value="${esc(String(v))}"${cur === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    return `<label class="field">${label}<select name="d-${k}">${forUser ? `<option value=""${cur === '' ? ' selected' : ''}>Tree's choice (${esc(word(k, fallback(k)))})</option>` : ''}${opts}</select></label>`;
+  };
+  return `<div class="pg-grid2">${['dateFormat', 'nameOrder', 'startPage', 'density', 'treeAncestors', 'treeDescendants', ...Object.keys(BOOL_LABELS)].map(field).join('')}</div>`;
+}
+function readDisplay(form) {
+  const out = {};
+  for (const el of form.querySelectorAll('select[name^="d-"]')) {
+    const k = el.name.slice(2);
+    if (el.value === '') continue;
+    out[k] = BOOL_LABELS[k] ? el.value === 'true' : typeof DISPLAY_DEFAULTS[k] === 'number' ? Number(el.value) : el.value;
+  }
+  return out;
+}
+
 // ---------- My account ----------
+const ACCOUNT_TABS = [['profile', 'Profile'], ['display', 'Display'], ['notifications', 'Notifications'], ['devices', 'Phones and browsers'], ['data', 'Your data']];
+
 export function accountPage() {
   const me = state.me;
   const p = me.prefs || {};
   const k = p.kinds || {};
+  const tab = new URLSearchParams(location.hash.split('?')[1] || '').get('tab') || 'profile';
   const kind = (id, label) => `<label class="pg-switch"><input type="checkbox" data-kind="${id}"${k[id] !== false ? ' checked' : ''}> ${label}</label>`;
+  const trees = me.trees || [];
+  const body = {
+    profile: `<form class="pg-form" data-name>
+        <label class="field">Your name<input name="name" value="${esc(me.name)}" maxlength="80"><span class="muted small">Shown on your comments, changes and messages.</span></label>
+        <div class="field">Email<div>${esc(me.email)}</div><span class="muted small">You sign in with this address. To change it, ask Adrian.</span></div>
+        <div class="pg-row"><button class="btn primary">Save</button></div></form>
+      <section class="pg-sec"><h2>Your family trees</h2>${trees.length ? `<table class="pg-table"><thead><tr><th>Tree</th><th>Your role</th><th>You in the tree</th></tr></thead><tbody>${trees.map((t) => `<tr><td><a href="#/t/${esc(t.id)}">${esc(t.name)}</a></td><td>${esc(roleName(t.role))}</td><td>${t.person ? `<a href="#/t/${esc(t.id)}/x/${esc(t.person)}">${state.treeId === t.id && T() && T().has(t.person) ? esc(nameOf(t.person)) : 'Your page'}</a>` : '<span class="muted small">Not linked. A manager links you to your own entry.</span>'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">You aren\'t in a family tree yet.</p>'}</section>
+      <section class="pg-sec"><h2>Messages</h2><label class="pg-switch"><input type="checkbox" data-msgs${p.messages !== false ? ' checked' : ''}> Other members can send me messages</label><p class="muted small">Tree managers can always write to you.</p></section>
+      <section class="pg-sec"><h2>Sign out</h2><p class="muted small">Signs you out of Pedigree in this browser.</p><a class="btn" href="/cdn-cgi/access/logout">Sign out</a></section>`,
+    display: `<form class="pg-form" data-display><p class="muted small">How Pedigree looks for you, on every device. "Tree's choice" follows what the tree's managers picked.</p>
+        ${displayFields(p.display || {}, true)}
+        <div class="pg-row"><button class="btn primary">Save</button><button type="button" class="btn ghost" data-reset>Use the tree's choices for everything</button></div></form>`,
+    notifications: `<section class="pg-sec"><h2>Tell me about</h2>
+      ${kind('comment', 'New comments where I take part')}${kind('pending', 'Changes waiting for my review')}${kind('accepted', 'My changes accepted')}${kind('rejected', 'My changes not accepted')}${kind('birthday', 'Birthdays and anniversaries')}${kind('news', 'News in my trees')}${kind('message', 'Messages to me')}${kind('member', 'New members in my trees')}</section>
+      <section class="pg-sec"><h2>This device</h2><div data-push class="pg-row"><button type="button" class="btn small" data-act="push-on">Turn on for this device</button><button type="button" class="btn small" data-act="push-off" hidden>Turn off for this device</button><button type="button" class="btn small ghost" data-act="push-test" hidden>Send a test</button><span class="muted small" data-push-status></span></div>
+      ${me.owner ? `<label class="pg-switch"><input type="checkbox" data-email${p.email ? ' checked' : ''}> Also email me (the owner's address only)</label>` : ''}</section>`,
+    devices: `<section class="pg-sec"><h2>iPhone app</h2><p class="muted small">Link the Pedigree app on your iPhone by scanning a code. Each phone gets its own key, which you can remove here.</p><div data-devices><p class="muted">Loading…</p></div><button type="button" class="btn small" data-link>${ICONS.plus}<span>Link an iPhone</span></button></section>
+      <section class="pg-sec"><h2>This browser</h2><p class="muted small">Pedigree keeps a copy of the trees you open here so they load fast and work offline.</p><button type="button" class="btn small ghost" data-forget>Forget the copy on this device</button></section>`,
+    data: `<section class="pg-sec"><h2>Download your data</h2><p class="muted small">One file with your account, your changes, comments, journal, favourites and messages. The family tree itself is under Tools › Export (managers).</p><a class="btn" href="/api/v1/me/export" download>${ICONS.download || ''}<span>Download (JSON)</span></a></section>
+      <section class="pg-sec"><h2>Leaving</h2><p class="muted small">To stop using Pedigree, ask a manager to take you out of the tree. Your comments and changes stay in the tree's history.</p></section>`,
+  };
   return { title: 'My account', html: `<div class="pg-page"><h1>My account</h1>
-    <form class="pg-form" data-name><label class="field">Your name (shown on your comments and changes)<input name="name" value="${esc(me.name)}"></label><div class="pg-row"><button class="btn small primary">Save</button><span class="muted small">Signed in as ${esc(me.email)}</span></div></form>
-    <section class="pg-sec"><h2>Notifications</h2>
-      ${kind('comment', 'New comments where I take part')}${kind('pending', 'Changes waiting for my review')}${kind('accepted', 'My changes accepted')}${kind('rejected', 'My changes not accepted')}${kind('birthday', 'Birthdays and anniversaries')}${kind('news', 'News in my trees')}${kind('message', 'Messages to me')}
-      <div data-push class="pg-row"><button type="button" class="btn small" data-act="push-on">Turn on for this device</button><button type="button" class="btn small" data-act="push-off" hidden>Turn off for this device</button><button type="button" class="btn small ghost" data-act="push-test" hidden>Send a test</button><span class="muted small" data-push-status></span></div>
-      ${me.owner ? `<label class="pg-switch"><input type="checkbox" data-email${p.email ? ' checked' : ''}> Also email me (the owner's address only)</label>` : ''}</section>
-    <section class="pg-sec"><h2>iPhone app</h2><p class="muted small">Link the Pedigree app on your iPhone by scanning a code. Each phone gets its own key, which you can remove here.</p><div data-devices><p class="muted">Loading…</p></div><button type="button" class="btn small" data-link>${ICONS.plus}<span>Link an iPhone</span></button></section>
-    <section class="pg-sec"><h2>This browser</h2><p class="muted small">Pedigree keeps a copy of the trees you open here so they load fast and work offline.</p><button type="button" class="btn small ghost" data-forget>Forget the copy on this device</button></section></div>`,
+    <nav class="pg-tabs" aria-label="Sections">${ACCOUNT_TABS.map(([id, l]) => `<a href="#/account?tab=${id}" class="${id === tab ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    ${body[tab] || body.profile}</div>`,
   wire: (el) => {
-    $('[data-name]', el).onsubmit = async (e) => { e.preventDefault(); try { await api('PATCH', '/me', { name: new FormData(e.target).get('name') }); await loadMe(); toast('Saved'); } catch (err) { toast(err.message); } };
+    const f = $('[data-name]', el);
+    if (f) f.onsubmit = async (e) => { e.preventDefault(); try { await api('PATCH', '/me', { name: new FormData(e.target).get('name') }); await loadMe(); toast('Saved'); } catch (err) { toast(err.message); } };
+    const msgs = $('[data-msgs]', el);
+    if (msgs) msgs.onchange = async () => { try { await api('PATCH', '/me', { prefs: { messages: msgs.checked } }); await loadMe(); toast('Saved'); } catch (err) { toast(err.message); } };
+    const disp = $('[data-display]', el);
+    if (disp) {
+      disp.onsubmit = async (e) => { e.preventDefault(); try { await api('PATCH', '/me', { prefs: { display: readDisplay(disp) } }); await loadMe(); applyPrefs(); toast('Saved'); } catch (err) { toast(err.message); } };
+      $('[data-reset]', disp).onclick = async () => { try { await api('PATCH', '/me', { prefs: { display: {} } }); await loadMe(); applyPrefs(); toast('Saved'); window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (err) { toast(err.message); } };
+    }
     el.querySelectorAll('[data-kind]').forEach((cb) => { cb.onchange = async () => { const kinds = {}; el.querySelectorAll('[data-kind]').forEach((c) => { kinds[c.dataset.kind] = c.checked; }); await api('PATCH', '/me', { prefs: { kinds } }); await loadMe(); }; });
     const em = $('[data-email]', el); if (em) em.onchange = async () => { await api('PATCH', '/me', { prefs: { email: em.checked } }); await loadMe(); };
-    setupPush(el);
-    loadDevices(el);
-    $('[data-link]', el).onclick = () => linkDevice(el);
-    $('[data-forget]', el).onclick = async () => { const { forgetAll } = await import('./store.js'); await forgetAll(); toast('Forgotten. It downloads again next time.'); };
+    if ($('[data-push]', el)) setupPush(el);
+    if ($('[data-devices]', el)) { loadDevices(el); $('[data-link]', el).onclick = () => linkDevice(el); }
+    const fg = $('[data-forget]', el);
+    if (fg) fg.onclick = async () => { const { forgetAll } = await import('./store.js'); await forgetAll(); toast('Forgotten. It downloads again next time.'); };
   } };
 }
 

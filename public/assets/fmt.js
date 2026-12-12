@@ -1,6 +1,7 @@
 // Showing records: names, life spans, links, facts, places, pictures.
 import { esc, ICONS } from './ui.js';
 import { state, mediaUrl } from './store.js';
+import { pref } from './prefs.js';
 import { parse, first, all, find, ptr, parseName, parseDate, formatDate, readFact, ageBetween, BIRTH_TAGS, DEATH_TAGS } from './gedcom.js';
 
 export const T = () => { const t = state.tree; if (t && state.info && state.info.settings) t.maxAge = state.info.settings.maxAge; return t; };
@@ -20,6 +21,15 @@ export function nameOf(x) {
     const f = t.family(x);
     const n = [f && f.husb, f && f.wife].filter(Boolean).map((p) => shortName(p));
     return n.length ? n.join(' & ') : 'Family';
+  }
+  if (r.type === 'INDI' && (pref('nameOrder') === 'surname' || pref('surnameCaps'))) {
+    const nm = parseName(first(t.node(x), 'NAME'), find(t.node(x), 'NAME'));
+    if (nm.surname) {
+      const sur = pref('surnameCaps') ? nm.surname.toLocaleUpperCase() : nm.surname;
+      const given = [nm.prefix, nm.given].filter(Boolean).join(' ');
+      if (pref('nameOrder') === 'surname') return given ? `${sur}, ${given}${nm.suffix ? ` ${nm.suffix}` : ''}` : sur;
+      return s.title.replace(nm.surname, sur);
+    }
   }
   return s.title;
 }
@@ -90,7 +100,7 @@ export function thumb(x, { size = 64, cls = '' } = {}) {
 // A fact as a table row on a person's page.
 export function factRow(f, { birth = null, owner = null } = {}) {
   const date = formatDate(f.date);
-  const age = birth && f.date.d1 && !['BIRT', 'CHR', 'BAPM'].includes(f.tag) ? ageBetween(birth, f.date) : null;
+  const age = pref('showAges') && birth && f.date.d1 && !['BIRT', 'CHR', 'BAPM'].includes(f.tag) ? ageBetween(birth, f.date) : null;
   const bits = [];
   if (f.value) bits.push(`<div class="pg-fact-value">${esc(f.value)}</div>`);
   if (f.place) bits.push(`<div>${placeLink(f.place)}</div>`);

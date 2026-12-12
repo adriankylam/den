@@ -4,7 +4,7 @@
 
 import { router, json, error } from './lib/http.js';
 import { getGraph, dropGraph } from './graph.js';
-import { visibility, stub, redact, can, treeSettings, DEFAULT_SETTINGS, HISTORIC_LISTS, cleanBlocks, cleanFactRules } from './privacy.js';
+import { visibility, stub, redact, can, treeSettings, DEFAULT_SETTINGS, HISTORIC_LISTS, cleanBlocks, cleanFactRules, cleanDisplay, SURNAME_TRADITIONS } from './privacy.js';
 import { columns } from './records.js';
 import { changeRoutes, userNames } from './changes.js';
 import { inboxRoutes, notify, unread } from './inbox.js';
@@ -130,6 +130,9 @@ const treeRoutes = {
         else if (k === 'blocks') settings[k] = Array.isArray(v) ? cleanBlocks(v) : d;
         else if (k === 'factRules') settings[k] = cleanFactRules(v);
         else if (k === 'historic') settings[k] = Array.isArray(v) ? [...new Set(v.map(String))].filter((id) => HISTORIC_LISTS.includes(id)) : d;
+        else if (k === 'display') settings[k] = cleanDisplay(v);
+        else if (k === 'surnameTradition') settings[k] = SURNAME_TRADITIONS.includes(v) ? v : d;
+        else if (k === 'description') settings[k] = String(v).slice(0, 500);
         else settings[k] = String(v).slice(0, 200);
       }
       if (!['private', 'hidden'].includes(settings.privateAs)) settings.privateAs = 'private';
@@ -272,6 +275,30 @@ const topRoutes = {
     return json({ email: u.email, name: u.name, admin: u.admin, owner: u.owner, prefs: u.prefs, trees, unread: await unread(env, u.email), messages: await unreadMessages(env, u.email), roles: ROLES });
   },
 
+  // Everything Pedigree keeps about the signed-in person, as one JSON file (My account › Your data).
+  'GET /api/v1/me/export': async (req, env, ctx) => {
+    const e = ctx.user.email;
+    const q = (sql) => env.DB.prepare(sql).bind(e).all().then((r) => r.results);
+    const [user, members, changes, comments, journal, favourites, sent, received] = await Promise.all([
+      env.DB.prepare('SELECT email, name, prefs, created_at, last_seen FROM users WHERE email = ?').bind(e).first(),
+      q('SELECT tree, person, steps, trusted, added_at FROM members WHERE email = ? LIMIT 100'),
+      q('SELECT id, tree, status, summary, note, at, reviewer, reviewed_at, reason FROM changesets WHERE author = ? ORDER BY id DESC LIMIT 5000'),
+      q('SELECT id, tree, xref, body, at, edited_at FROM comments WHERE author = ? AND deleted = 0 ORDER BY id DESC LIMIT 5000'),
+      q("SELECT id, tree, kind, title, body, at, edited_at FROM posts WHERE owner = ? ORDER BY id DESC LIMIT 5000"),
+      q("SELECT id, tree, xref, url, title, note, at FROM favs WHERE owner = ? ORDER BY id DESC LIMIT 5000"),
+      q('SELECT id, tree, recipient, subject, body, at FROM messages WHERE sender = ? AND gone_sender = 0 ORDER BY id DESC LIMIT 5000'),
+      q('SELECT id, tree, sender, subject, body, at, read FROM messages WHERE recipient = ? AND gone_recipient = 0 ORDER BY id DESC LIMIT 5000'),
+    ]);
+    let prefs = {};
+    try { prefs = JSON.parse(user?.prefs || '{}'); } catch { prefs = {}; }
+    const out = { exported_at: new Date().toISOString(), email: e, name: user?.name || ctx.user.name || '', joined: user?.created_at || null, prefs,
+      trees: members, changes, comments, journal, favourites, messages: { sent, received } };
+    return new Response(JSON.stringify(out, null, 2), { headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'content-disposition': `attachment; filename="pedigree-my-data-${new Date().toISOString().slice(0, 10)}.json"`,
+      'cache-control': 'no-store' } });
+  },
+
   'PATCH /api/v1/me': async (req, env, ctx) => {
     const b = await body(req) || {};
     const prefs = { ...ctx.user.prefs };
@@ -284,6 +311,14 @@ const topRoutes = {
       }
       // The blocks on "My page", in order.
       if (Array.isArray(b.prefs.blocks)) prefs.blocks = cleanBlocks(b.prefs.blocks);
+      if (b.prefs.display && typeof b.prefs.display === 'object') prefs.display = cleanDisplay(b.prefs.display);
+      // Other members can send me messages (managers always can).
+      if (b.prefs.messages !== undefined) prefs.messages = !!b.prefs.messages;
+      // Who the tree starts from, per tree: { treeId: xref }.
+      if (b.prefs.start && typeof b.prefs.start === 'object') {
+        prefs.start = {};
+        for (const [t, x] of Object.entries(b.prefs.start).slice(0, 50)) if (/^[\w-]{1,40}$/.test(t) && /^[\w-]{1,32}$/.test(String(x))) prefs.start[t] = String(x);
+      }
     }
     const name = b.name !== undefined ? clean(b.name, 80) : ctx.user.name;
     await env.DB.prepare('INSERT INTO users (email, name, prefs, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, prefs = excluded.prefs')

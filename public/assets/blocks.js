@@ -314,6 +314,7 @@ export function homePage() {
     <section class="pg-hero">
       <div class="pg-hero-main">
         <h1>${esc(t.name)}</h1>
+        ${t.settings && t.settings.description ? `<p class="pg-hero-desc">${esc(t.settings.description)}</p>` : ''}
         <p class="muted">${people().length.toLocaleString()} people · ${(t.families || T().ofType('FAM').length).toLocaleString()} families · ${surnameCount.toLocaleString()} surnames</p>
         <button type="button" class="pg-hero-search" data-act="find">${ICONS.search}<span>Find someone in the tree</span><kbd>Ctrl K</kbd></button>
         <nav class="pg-quick">${quick.map(([u, ic, l]) => `<a href="${href(u)}">${ICONS[ic] || ''}<span>${l}</span></a>`).join('')}</nav>

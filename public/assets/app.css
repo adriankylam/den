@@ -601,3 +601,11 @@ blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--min
 }
 .cb .av { stroke: var(--mini-surface); stroke-width: 2; }
 .th-search span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* My account › Display › Spacing: compact */
+html[data-density="compact"] .pg-page { padding-top: 12px; padding-bottom: 12px; }
+html[data-density="compact"] .pg-facts th, html[data-density="compact"] .pg-facts td, html[data-density="compact"] .pg-table td, html[data-density="compact"] .pg-table th { padding-top: 3px; padding-bottom: 3px; }
+html[data-density="compact"] .pg-sec { margin-top: 12px; }
+html[data-density="compact"] .pg-nav { padding-top: 4px; padding-bottom: 4px; }
+html[data-density="compact"] .pg-list li { padding-top: 2px; padding-bottom: 2px; }
+.pg-hero-desc { margin: 2px 0 6px; font-size: 15px; }

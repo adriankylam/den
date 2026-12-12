@@ -160,6 +160,16 @@ export const extraRoutes = {
       to = [...emails];
     }
     to = [...new Set(to)].filter((e) => emails.has(e) && e !== ctx.user.email).slice(0, 200);
+    // People can turn off messages from other members in My account. Managers can still write
+    // to them, and anyone can still write to the managers.
+    if (to.length && !b.toManagers && !can(ctx.member, 'manage')) {
+      const { results } = await env.DB.prepare(`SELECT email, prefs FROM users WHERE email IN (${to.map(() => '?').join(',')})`).bind(...to).all();
+      const off = new Set(results.filter((r) => { try { return JSON.parse(r.prefs || '{}').messages === false; } catch { return false; } }).map((r) => r.email));
+      const managers = new Set(people.filter((m) => rank(m.role) >= rank('manager')).map((m) => m.email));
+      const kept = to.filter((e) => !off.has(e) || managers.has(e));
+      if (!kept.length) return error(403, 'messages_off', to.length === 1 ? 'They have turned off messages' : 'They have all turned off messages');
+      to = kept;
+    }
     if (!to.length) return error(400, 'no_one', 'Pick who to send it to');
     const now = Date.now();
     await env.DB.batch(to.map((e) => env.DB.prepare('INSERT INTO messages (tree, sender, recipient, subject, body, at) VALUES (?, ?, ?, ?, ?, ?)').bind(ctx.tree.id, ctx.user.email, e, subject, text, now)));

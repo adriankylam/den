@@ -31,7 +31,38 @@ export const DEFAULT_SETTINGS = {
   factRules: {},
   // Historic event lists shown among a person's facts (public/assets/history.js).
   historic: ['au-history', 'au-pm', 'world-wars'],
+  description: '', // a line about the tree, shown on the dashboard
+  // How a new child's surname is filled in (public/assets/edit.js surnameFor).
+  surnameTradition: 'paternal',
+  // Display defaults for everyone who hasn't chosen their own in My account (see DISPLAY).
+  display: {},
 };
+export const SURNAME_TRADITIONS = ['paternal', 'matrilineal', 'spanish', 'portuguese', 'icelandic', 'none'];
+
+// Display choices, kept per person (My account) and per tree (defaults). Allowed values only.
+export const DISPLAY = {
+  dateFormat: ['long', 'short', 'us', 'iso', 'numeric'],
+  nameOrder: ['given', 'surname'],
+  surnameCaps: 'bool',
+  showAges: 'bool',
+  relEvents: 'bool',
+  histEvents: 'bool',
+  chartPhotos: 'bool',
+  startPage: ['tree', 'dashboard', 'me', 'people'],
+  density: ['comfortable', 'compact'],
+  treeAncestors: [1, 2, 3, 4, 5, 6],
+  treeDescendants: [1, 2, 3, 4, 5, 6],
+};
+export function cleanDisplay(v) {
+  const out = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const [k, allowed] of Object.entries(DISPLAY)) {
+    if (v[k] === undefined || v[k] === null || v[k] === '') continue;
+    if (allowed === 'bool') out[k] = !!v[k];
+    else { const val = typeof allowed[0] === 'number' ? Number(v[k]) : String(v[k]); if (allowed.includes(val)) out[k] = val; }
+  }
+  return out;
+}
 export const HISTORIC_LISTS = ['au-history', 'au-pm', 'uk-monarchs', 'uk-census', 'world-wars'];
 
 export const BLOCK_TYPES = ['welcome', 'person', 'news', 'favourites', 'myfavourites', 'onthisday', 'upcoming', 'recent', 'comments', 'surnames',

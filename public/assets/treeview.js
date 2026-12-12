@@ -2,13 +2,14 @@
 // (with their partners) to the left. Every branch can be opened or closed with its + / − button,
 // so you can walk out from one person as far as the tree goes.
 import { T, isPrivate, nameOf, lifespan, facts, birthOf, formatDate, recHref, href } from './fmt.js';
+import { pref } from './prefs.js';
 import { esc } from './ui.js';
 
 const BW = 190; const BH = 52; const GAP = 14; const COL = BW + 70; const SP = 18; // spouse box indent
 
 const opened = new Map(); // root -> Set of open keys ('a:X' ancestors, 'd:X' descendants)
 
-export function openSet(root, ag = 3, dg = 2) {
+export function openSet(root, ag = pref('treeAncestors'), dg = pref('treeDescendants')) {
   if (opened.has(root)) return opened.get(root);
   const t = T(); const s = new Set();
   const up = (x, g) => { if (!x || g >= ag || isPrivate(x)) return; if (t.father(x) || t.mother(x)) { s.add(`a:${x}`); up(t.father(x), g + 1); up(t.mother(x), g + 1); } };

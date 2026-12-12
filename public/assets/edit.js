@@ -369,6 +369,32 @@ function personFromForm(xref, v, links) {
 const famNode = (xref, { husb, wife, chil = [] }) => { const n = node('FAM'); n.xref = xref; if (husb) n.children.push(node('HUSB', `@${husb}@`)); if (wife) n.children.push(node('WIFE', `@${wife}@`)); for (const c of chil) n.children.push(node('CHIL', `@${c}@`)); return n; };
 const addLink = (n, tag, val) => { if (!n.children.some((c) => c.tag === tag && ptr(c.value) === val)) n.children.push(node(tag, `@${val}@`)); return n; };
 
+// The surname filled in for a new relative, by the tree's surname tradition (Tree settings).
+// kind: child (fam = the family) | father | mother (of x).
+function surnameFor(kind, { fam = null, x = null } = {}) {
+  const t = T();
+  const trad = (state.info && state.info.settings && state.info.settings.surnameTradition) || 'paternal';
+  const sur = (p) => (p && t.has(p) && !t.get(p).stub ? parseName(first(t.node(p), 'NAME'), find(t.node(p), 'NAME')).surname || '' : '');
+  const giv = (p) => (p && t.has(p) && !t.get(p).stub ? (parseName(first(t.node(p), 'NAME'), find(t.node(p), 'NAME')).given || '').split(/\s+/)[0] : '');
+  const words = (w) => w.split(/\s+/).filter(Boolean);
+  if (trad === 'none') return '';
+  if (kind === 'child') {
+    const f = fam && t.family(fam) ? t.family(fam) : {};
+    const dad = sur(f.husb); const mum = sur(f.wife);
+    if (trad === 'matrilineal') return mum;
+    if (trad === 'spanish') return [words(dad)[0], words(mum)[0]].filter(Boolean).join(' ');
+    if (trad === 'portuguese') return [words(mum).slice(-1)[0], words(dad).slice(-1)[0]].filter(Boolean).join(' ');
+    if (trad === 'icelandic') return giv(f.husb) ? `${giv(f.husb)}sson` : '';
+    return dad || mum;
+  }
+  const own = words(sur(x));
+  if (trad === 'paternal') return kind === 'father' ? own.join(' ') : '';
+  if (trad === 'matrilineal') return kind === 'mother' ? own.join(' ') : '';
+  if (trad === 'spanish') return kind === 'father' ? own[0] || '' : own[1] || '';
+  if (trad === 'portuguese') return kind === 'father' ? own.slice(-1)[0] || '' : own.length > 1 ? own[0] : '';
+  return '';
+}
+
 // kind: parents | spouse | child | sibling. For child, famId picks the family (or the
 // person's only family; a new one is made if needed).
 export async function addRelative(x, kind, famId) {
@@ -380,13 +406,13 @@ export async function addRelative(x, kind, famId) {
   const titles = { parents: `Add parents of ${nameOf(x)}`, spouse: `Add a partner for ${nameOf(x)}`, child: `Add a child to ${nameOf(x)}`, sibling: `Add a brother or sister of ${nameOf(x)}` };
   let inner = '';
   if (kind === 'parents') {
-    inner = `<div class="pg-two"><fieldset><legend>Father</legend>${newPersonFields('M', { surname }).replace(/name="/g, 'name="f_')}</fieldset><fieldset><legend>Mother</legend>${newPersonFields('F').replace(/name="/g, 'name="m_')}</fieldset></div>
+    inner = `<div class="pg-two"><fieldset><legend>Father</legend>${newPersonFields('M', { surname: isFam ? '' : surnameFor('father', { x }) }).replace(/name="/g, 'name="f_')}</fieldset><fieldset><legend>Mother</legend>${newPersonFields('F', { surname: isFam ? '' : surnameFor('mother', { x }) }).replace(/name="/g, 'name="m_')}</fieldset></div>
       <p class="muted small">Leave a side empty if it's not known. To link someone already in the tree, use <button type="button" class="btn small ghost" data-link>Link an existing person</button></p>`;
   } else {
     const fams = isFam ? [x] : t.fams(x);
     const famChoice = kind === 'child' && !isFam && fams.length > 1
       ? `<label class="field">With<select name="fam">${fams.map((f) => `<option value="${esc(f)}"${f === famId ? ' selected' : ''}>${esc(t.spouse(f, x) ? nameOf(t.spouse(f, x)) : 'Unknown partner')}</option>`).join('')}</select></label>` : '';
-    inner = `${famChoice}${newPersonFields(kind === 'spouse' ? (sexOf(x) === 'M' ? 'F' : sexOf(x) === 'F' ? 'M' : 'U') : 'U', { surname: kind === 'spouse' ? '' : (isFam ? (parseName(first(t.node(t.family(x).husb || t.family(x).wife || '') || { children: [] }, 'NAME')).surname || '') : surname) })}
+    inner = `${famChoice}${newPersonFields(kind === 'spouse' ? (sexOf(x) === 'M' ? 'F' : sexOf(x) === 'F' ? 'M' : 'U') : 'U', { surname: kind === 'spouse' ? '' : kind === 'sibling' ? (t.birthFamily(x) ? surnameFor('child', { fam: t.birthFamily(x) }) : surname) : surnameFor('child', { fam: isFam ? x : (famId || fams[0]) }) || (isFam ? '' : surname) })}
       ${kind === 'spouse' ? dateField('mdate', '', 'Married') + placeField('mplace') : ''}
       <p class="muted small">Already in the tree? <button type="button" class="btn small ghost" data-link>Link an existing person</button></p>`;
   }

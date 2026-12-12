@@ -267,6 +267,11 @@ export function parseDate(value) {
 }
 
 // "ABT MAR 1890" -> "about March 1890" (English; the app is English-only for now).
+// How dates are written (My account › Display): long "3 March 1880", short "3 Mar 1880",
+// us "March 3, 1880", iso "1880-03-03", numeric "03/03/1880".
+let dateStyle = 'long';
+export function setDateStyle(s) { dateStyle = s || 'long'; }
+
 export function formatDate(value, { short = false } = {}) {
   const p = typeof value === 'string' ? parseDate(value) : value;
   if (!p || !p.text) return '';
@@ -285,7 +290,11 @@ export function formatDate(value, { short = false } = {}) {
     }
     const y = d.y <= 0 ? `${1 - d.y} BCE` : String(d.y);
     if (!d.m) return y;
-    const mn = short ? MONTH_NAMES[d.m - 1].slice(0, 3) : MONTH_NAMES[d.m - 1];
+    const pad = (n) => String(n).padStart(2, '0');
+    if (dateStyle === 'iso' && d.y > 0) return d.d ? `${String(d.y).padStart(4, '0')}-${pad(d.m)}-${pad(d.d)}` : `${String(d.y).padStart(4, '0')}-${pad(d.m)}`;
+    if (dateStyle === 'numeric' && d.y > 0) return d.d ? `${pad(d.d)}/${pad(d.m)}/${y}` : `${pad(d.m)}/${y}`;
+    const mn = short || dateStyle === 'short' ? MONTH_NAMES[d.m - 1].slice(0, 3) : MONTH_NAMES[d.m - 1];
+    if (dateStyle === 'us') return d.d ? `${mn} ${d.d}, ${y}` : `${mn} ${y}`;
     return d.d ? `${d.d} ${mn} ${y}` : `${mn} ${y}`;
   };
   const a = one(p.d1); const b = one(p.d2);

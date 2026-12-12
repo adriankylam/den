@@ -1,5 +1,6 @@
 // Record pages: person, family, source, repository, note, media, place.
 import { esc, h, $, $$, ICONS, menu, toast, relTime, dateTime } from './ui.js';
+import { pref } from './prefs.js';
 import { state, api, mediaUrl, atLeast } from './store.js';
 import { T, tid, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, placeHref, thumb, factRow, facts, birthOf, noteText, linkify, sexWord, isPrivate, parse, first, all, find, ptr, formatDate, parseDate, md, sexClass } from './fmt.js';
 import { relationship } from './rel.js';
@@ -454,7 +455,7 @@ export function wireRecordPage(main, x) {
   $$('.pg-comments', main).forEach(loadComments);
   $$('.pg-history', main).forEach(loadHistory);
   $$('.pg-stories', main).forEach((el) => loadStories(el, el.dataset.x));
-  // The two fact toggles are remembered on this device (historic events start hidden).
+  // The two fact toggles are remembered on this device; they start as set in My account › Display.
   const toggle = (sel, cls, key, dflt) => {
     const box = $(sel, main);
     const table = main.querySelector('.pg-facts');
@@ -464,8 +465,8 @@ export function wireRecordPage(main, x) {
     table.classList.toggle(cls, !on);
     box.onchange = () => { localStorage.setItem(key, box.checked ? '1' : '0'); table.classList.toggle(cls, !box.checked); };
   };
-  toggle('[data-relev]', 'hide-relev', 'pg-relev', '1');
-  toggle('[data-histev]', 'hide-histev', 'pg-histev', '0');
+  toggle('[data-relev]', 'hide-relev', 'pg-relev', pref('relEvents') ? '1' : '0');
+  toggle('[data-histev]', 'hide-histev', 'pg-histev', pref('histEvents') ? '1' : '0');
   main.onclick = (e) => {
     const j = e.target.closest('[data-jump]');
     if (j) { e.preventDefault(); const t = main.querySelector(j.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
