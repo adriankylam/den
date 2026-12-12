@@ -136,7 +136,7 @@ async function route() {
   if (!state.me.trees.find((t) => t.id === treeId)) { show('<div class="pg-page"><h1>Tree not found</h1><p class="muted">It doesn\'t exist, or you haven\'t been added to it.</p><p><a href="#/">Your trees</a></p></div>'); return; }
   if (state.treeId !== treeId || !state.tree) {
     if (!state.loaded || state.treeId !== treeId) main.innerHTML = '<div class="pg-loading muted">Loading the tree…</div>';
-    try { await openTree(treeId); } catch (err) { show(`<div class="pg-page"><h1>Couldn't load the tree</h1><p class="bad">${esc(err.message)}</p><p><button class="btn" onclick="location.reload()">Try again</button></p></div>`); return; }
+    try { await openTree(treeId); } catch (err) { show(`<div class="pg-page"><h1>Couldn't load the tree</h1><p class="bad">${esc(err.message)}</p><p><button class="btn" data-reload>Try again</button></p></div>`); $('[data-reload]', main).onclick = () => location.reload(); return; }
     kvPut('lastTree', treeId);
     sidebar();
     refreshPending();

@@ -447,6 +447,12 @@ export function wireRecordPage(main, x) {
         { label: 'Fan chart', icon: ICONS.fan, onClick: () => { location.hash = href(`/chart/fan/${encodeURIComponent(x)}`); } },
         { label: 'Interactive tree', icon: ICONS.family, onClick: () => { location.hash = href(`/chart/tree/${encodeURIComponent(x)}`); } },
         { label: 'Timeline', icon: ICONS.clock, onClick: () => { location.hash = href(`/chart/timeline/${encodeURIComponent(x)}`); } },
+        { label: 'Compact tree', icon: ICONS.chart, onClick: () => { location.hash = href(`/chart/compact/${encodeURIComponent(x)}`); } },
+        { label: 'Family book', icon: ICONS.source, onClick: () => { location.hash = href(`/chart/book/${encodeURIComponent(x)}`); } },
+        { label: 'Lifespans', icon: ICONS.stats, onClick: () => { location.hash = href(`/chart/lifespans/${encodeURIComponent(x)}`); } },
+        { label: 'Ancestors list', icon: ICONS.people, onClick: () => { location.hash = href(`/chart/ancestorlist/${encodeURIComponent(x)}`); } },
+        { label: 'Descendants list', icon: ICONS.people, onClick: () => { location.hash = href(`/chart/descendantlist/${encodeURIComponent(x)}`); } },
+        { label: 'Pedigree map', icon: ICONS.map, onClick: () => { location.hash = href(`/map?ancestors=${encodeURIComponent(x)}`); } },
         { label: 'How are we related?', icon: ICONS.link2, onClick: () => { location.hash = href(`/chart/relationship/${encodeURIComponent((state.info && state.info.person) || x)}/${encodeURIComponent(x)}`); } },
       ]); break;
       case 'more': menu(b, [

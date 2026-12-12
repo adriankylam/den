@@ -402,3 +402,32 @@ blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--min
 .pg-facts.hide-relev .pg-relev, .pg-facts.hide-histev .pg-histev { display: none; }
 .pg-histev th, .pg-histev td { color: var(--mini-muted); font-weight: 400; }
 .pg-tasks li.done { text-decoration: line-through; color: var(--mini-muted); }
+
+/* ---------- Maps: generations (pedigree map) and the locations list ---------- */
+.pg-pin.g1, .pg-gen.g1 { background: #3b6fd8; }
+.pg-pin.g2, .pg-gen.g2 { background: #0f9d8a; }
+.pg-pin.g3, .pg-gen.g3 { background: #d08a1c; }
+.pg-pin.g4, .pg-gen.g4 { background: #c2410c; }
+.pg-pin.g5, .pg-gen.g5 { background: #9333ea; }
+.pg-pin.g6, .pg-gen.g6 { background: #be185d; }
+.pg-pin.g7, .pg-gen.g7 { background: #4d7c0f; }
+.pg-pin.g8, .pg-gen.g8 { background: #64748b; }
+.pg-gen { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 10px; vertical-align: middle; }
+.pg-ll { width: 170px; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--mini-line); border-radius: 6px; background: var(--mini-bg); color: var(--mini-text); }
+
+/* ---------- Lifespans, lists, family book ---------- */
+.pg-chart-svg .grid { stroke: var(--mini-line); stroke-width: 1; }
+.pg-chart-svg .lsbar rect { fill: #cfd5dd; }
+.pg-chart-svg .lsbar.sex-m rect { fill: #bcd4f8; }
+.pg-chart-svg .lsbar.sex-f rect { fill: #f6c9d7; }
+.pg-chart-svg .lsbar.guess rect { stroke: #9aa3ad; stroke-dasharray: 4 3; }
+.pg-chart-svg .lsbar { cursor: pointer; }
+.pg-anclist, .pg-desclist { list-style: none; padding-left: 0; margin: 0 0 12px; }
+.pg-desclist .pg-desclist { padding-left: 22px; border-left: 1px solid var(--mini-line); margin-left: 6px; }
+.pg-anclist li, .pg-desclist li { padding: 3px 0; }
+.pg-anc-n { display: inline-block; min-width: 44px; color: var(--mini-muted); font-variant-numeric: tabular-nums; font-size: 13px; margin-right: 6px; }
+.pg-desc-sp { font-size: 14px; }
+.pg-book-page { border: 1px solid var(--mini-line); border-radius: 12px; padding: 12px 16px; margin: 0 0 12px; background: var(--mini-surface); break-inside: avoid; }
+.pg-book-page h2 { margin: 0 0 2px; font-size: 18px; }
+.pg-book-fam h3 { font-size: 15px; margin: 10px 0 4px; }
+@media print { .pg-book-page { border: 0; padding: 0; page-break-inside: avoid; } }

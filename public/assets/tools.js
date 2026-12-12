@@ -1,6 +1,6 @@
 // Calendar, statistics, map, printable reports, duplicates and merging, data checks,
 // import/export and storage.
-import { esc, ICONS, toast, relTime, confirmDialog } from './ui.js';
+import { esc, $, ICONS, toast, relTime, confirmDialog, menu } from './ui.js';
 import { state, api, atLeast, sync } from './store.js';
 import { T, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, isPrivate, facts, birthOf, factRow, noteText, sexWord, shortName, first, all, find, ptr, formatDate, parseDate } from './fmt.js';
 import { MONTH_NAMES, soundex, nameWords, parseName, readFact, todayJdn, fromJdn, jdn } from './gedcom.js';
@@ -130,22 +130,106 @@ export function statsPage() {
 }
 
 // ---------- Map (OpenStreetMap tiles, places that have coordinates) ----------
-export function mapPage(params) {
-  const pts = [];
-  const walk = (node, path) => {
-    if (node.lat != null) pts.push({ name: path.slice().reverse().join(', '), path: path.join('|'), lat: node.lat, lng: node.lng, n: node.events.length, events: node.events });
-    for (const [k, c] of node.children) walk(c, [...path, k]);
-  };
+// Saved map points (webtrees "locations") for place names, fetched once per tree.
+let savedPts = null;
+export async function savedPoints(force = false) {
+  if (savedPts && !force && savedPts.tree === state.treeId) return savedPts.map;
+  const names = [];
+  const walk = (node, path) => { if (path.length) names.push(path.slice().reverse().join(', ')); for (const [k, c] of node.children) walk(c, [...path, k]); };
   walk(placeIndex(), []);
+  let map = {};
+  try { map = (await api('POST', `/trees/${state.treeId}/places/lookup`, { places: names })).points; } catch { map = {}; }
+  savedPts = { tree: state.treeId, map };
+  return map;
+}
+
+// The map: every place with a position, or one person's life (?x=), or their ancestors
+// (?ancestors=x, webtrees "pedigree map", coloured by generation).
+export function mapPage(params) {
+  const x = params.get('x');
+  const anc = params.get('ancestors');
   const focus = params.get('place');
-  return { title: 'Map', html: `<div class="pg-page wide"><h1>Map</h1>
-    ${pts.length ? `<div class="pg-map" tabindex="0" aria-label="Map of places"><div class="pg-map-tiles"></div><div class="pg-map-pins"></div>
+  const who = x || anc;
+  const title = x && T().has(x) ? `Map: ${nameOf(x)}` : anc && T().has(anc) ? `Pedigree map: ${nameOf(anc)}` : 'Map';
+  return { title, html: `<div class="pg-page wide"><div class="pg-chart-head"><h1>${esc(title)}</h1><span class="pg-grow"></span>
+    ${who ? `<a class="btn small ghost" href="${href('/map')}">Every place</a>` : ''}${anc ? `<label class="small">Generations <select data-gens>${[2, 3, 4, 5, 6, 8].map((g) => `<option${g === (Number(params.get('g')) || 4) ? ' selected' : ''}>${g}</option>`).join('')}</select></label>` : ''}
+    ${atLeast('editor') ? `<a class="btn small" href="${href('/tools/locations')}">${ICONS.map}<span>Place things on the map</span></a>` : ''}</div>
+    <div data-mapbox><p class="muted">Loading…</p></div></div>`,
+  wire: async (el) => {
+    const saved = await savedPoints();
+    const gens = Number(params.get('g')) || 4;
+    let only = null; // xref -> generation
+    if (x && T().has(x)) only = new Map([[x, 0]]);
+    if (anc && T().has(anc)) {
+      only = new Map();
+      const up = (p, g) => { if (!p || g > gens || only.has(p)) return; only.set(p, g); for (const q of T().parents(p)) up(q, g + 1); };
+      up(anc, 1);
+    }
+    const pts = [];
+    const walk = (node, path) => {
+      const name = path.slice().reverse().join(', ');
+      const pos = node.lat != null ? [node.lat, node.lng] : saved[name];
+      let events = node.events;
+      if (only) events = events.filter((ev) => only.has(ev.x) || (T().get(ev.x).type === 'FAM' && [T().family(ev.x).husb, T().family(ev.x).wife].some((p) => only.has(p))));
+      if (pos && events.length) pts.push({ name, path: path.join('|'), lat: pos[0], lng: pos[1], n: events.length, events, gen: only ? Math.min(...events.map((ev) => only.get(ev.x) ?? 9)) : null });
+      for (const [k, c] of node.children) walk(c, [...path, k]);
+    };
+    walk(placeIndex(), []);
+    const box = $('[data-mapbox]', el);
+    box.innerHTML = pts.length ? `<div class="pg-map" tabindex="0" aria-label="Map of places"><div class="pg-map-tiles"></div><div class="pg-map-pins"></div>
       <div class="pg-chart-tools"><button type="button" class="icon-btn small" data-z="in">${ICONS.plus}</button><button type="button" class="icon-btn small" data-z="out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
       <div class="pg-map-credit small">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div></div>
+      ${anc ? `<p class="pg-legend small">${Array.from({ length: gens }, (_, i) => `<span class="pg-gen g${Math.min(i + 1, 8)}"></span>${i === 0 ? 'Self' : i === 1 ? 'Parents' : i === 2 ? 'Grandparents' : `${'Great-'.repeat(i - 2)}grandparents`}`).join(' ')}</p>` : ''}
       <div class="pg-map-info"></div>
-      <p class="muted small">${pts.length} places have map positions. Places get a position when the GEDCOM has MAP coordinates for them.</p>`
-    : '<p class="muted">No places have map positions yet. Positions come from "MAP / LATI / LONG" under a place in the GEDCOM.</p>'}</div>`,
-  wire: (el) => { if (pts.length) slippy(el.querySelector('.pg-map'), pts, el.querySelector('.pg-map-info'), focus); } };
+      <p class="muted small">${pts.length} places shown.</p>`
+      : `<p class="muted">No places with a map position${who ? ' for them' : ''} yet.${atLeast('editor') ? ` <a href="${href('/tools/locations')}">Place things on the map</a>.` : ''}</p>`;
+    if (pts.length) slippy(box.querySelector('.pg-map'), pts, box.querySelector('.pg-map-info'), focus);
+    const g = $('[data-gens]', el); if (g) g.onchange = () => { location.hash = href(`/map?ancestors=${encodeURIComponent(anc)}&g=${g.value}`); };
+  } };
+}
+
+// Locations: give places a position by searching OpenStreetMap (Nominatim) or typing it in.
+export function locationsPage() {
+  return { title: 'Places on the map', html: '<div class="pg-page wide"><h1>Places on the map</h1><p class="muted small">Places need a position to show on maps. Search OpenStreetMap for each one, or type the latitude and longitude. Positions written in the GEDCOM (MAP) are used as they are.</p><div data-locs><p class="muted">Loading…</p></div></div>',
+    wire: async (el) => {
+      const saved = await savedPoints(true);
+      const rows = [];
+      const walk = (node, path) => { if (path.length) { const name = path.slice().reverse().join(', '); const count = node.events.length; rows.push({ name, gedcom: node.lat != null ? [node.lat, node.lng] : null, saved: saved[name] || null, count }); } for (const [k, c] of node.children) walk(c, [...path, k]); };
+      walk(placeIndex(), []);
+      rows.sort((a, b) => (!!(a.gedcom || a.saved) - !!(b.gedcom || b.saved)) || b.count - a.count || a.name.localeCompare(b.name));
+      const box = $('[data-locs]', el);
+      const missing = rows.filter((r) => !r.gedcom && !r.saved).length;
+      box.innerHTML = `<p>${missing} of ${rows.length} places have no position.</p><table class="pg-table pg-locs"><thead><tr><th>Place</th><th>Used</th><th>Position</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr data-i="${i}"><td>${esc(r.name)}</td><td class="muted small">${r.count}</td>
+        <td>${r.gedcom ? `<span class="small">${r.gedcom[0].toFixed(4)}, ${r.gedcom[1].toFixed(4)} <span class="muted">(GEDCOM)</span></span>` : `<input class="pg-ll" data-ll value="${r.saved ? `${r.saved[0]}, ${r.saved[1]}` : ''}" placeholder="-37.81, 144.96" aria-label="Latitude, longitude">`}</td>
+        <td>${r.gedcom ? '' : `<button type="button" class="btn small" data-find>${ICONS.search}<span>Find</span></button> <button type="button" class="btn small ghost" data-save>Save</button>`}</td></tr>`).join('')}</tbody></table>`;
+      box.onclick = async (e) => {
+        const tr = e.target.closest('tr[data-i]');
+        if (!tr) return;
+        const r = rows[Number(tr.dataset.i)];
+        const input = $('[data-ll]', tr);
+        if (e.target.closest('[data-find]')) {
+          const b = e.target.closest('[data-find]');
+          b.disabled = true;
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(r.name)}`, { headers: { accept: 'application/json' } });
+            const found = res.ok ? await res.json() : [];
+            if (!found.length) { toast('Not found. Try typing the position.'); return; }
+            menu(b, found.map((f) => ({ label: f.display_name.slice(0, 90), onClick: () => { input.value = `${Number(f.lat).toFixed(5)}, ${Number(f.lon).toFixed(5)}`; save(r, input); } })));
+          } catch { toast('Couldn\'t reach OpenStreetMap'); } finally { b.disabled = false; }
+        }
+        if (e.target.closest('[data-save]')) save(r, input);
+      };
+      const save = async (r, input) => {
+        const v = input.value.trim();
+        const m = /^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/.exec(v);
+        if (v && !m) { toast('Type it as latitude, longitude, e.g. -37.81, 144.96'); return; }
+        try {
+          await api('PUT', `/trees/${state.treeId}/places`, { points: [{ place: r.name, lat: m ? Number(m[1]) : null, lng: m ? Number(m[2]) : null }] });
+          savedPts = null;
+          toast(m ? `${r.name} saved` : `${r.name} taken off the map`);
+        } catch (err) { toast(err.message); }
+      };
+    } };
 }
 
 function slippy(box, pts, info, focus) {
@@ -173,7 +257,7 @@ function slippy(box, pts, info, focus) {
       }
     }
     tiles.innerHTML = html.join('');
-    pins.innerHTML = pts.map((p, i) => `<button type="button" class="pg-pin" data-i="${i}" style="left:${lon2x(p.lng, z) - x0}px;top:${lat2y(p.lat, z) - y0}px" title="${esc(p.name)}"><span>${p.n}</span></button>`).join('');
+    pins.innerHTML = pts.map((p, i) => `<button type="button" class="pg-pin${p.gen != null ? ` g${Math.min(p.gen, 8)}` : ''}" data-i="${i}" style="left:${lon2x(p.lng, z) - x0}px;top:${lat2y(p.lat, z) - y0}px" title="${esc(p.name)}"><span>${p.n}</span></button>`).join('');
   };
   draw();
   const zoomTo = (nz, px = W() / 2, py = H() / 2) => {
@@ -342,6 +426,7 @@ export function checks() {
 // ---------- The Tools page ----------
 export function toolsPage(sub, params) {
   if (sub === 'merge') return mergePage(params);
+  if (sub === 'locations') return locationsPage();
   const tab = sub || 'import';
   const tabs = [['import', 'Import and export'], ['duplicates', 'Possible duplicates'], ['checks', 'Data checks'], atLeast('manager') && ['storage', 'Storage']].filter(Boolean)
     .map(([id, l]) => `<a class="${tab === id ? 'on' : ''}" href="${href(`/tools/${id}`)}">${l}</a>`).join('');
