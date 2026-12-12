@@ -1,0 +1,136 @@
+0 HEAD
+1 SOUR webtrees
+2 NAME webtrees
+2 VERS 2.2.6
+1 DEST DISKETTE
+1 DATE 12 DEC 2026
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 FILE sample.ged
+0 @I1@ INDI
+1 NAME Walter James /Hartley/
+2 GIVN Walter James
+2 SURN Hartley
+1 SEX M
+1 BIRT
+2 DATE 3 MAR 1880
+2 PLAC Ballarat, Victoria, Australia
+3 MAP
+4 LATI S37.5622
+4 LONG E143.8503
+2 SOUR @S1@
+3 PAGE Entry 1880/123
+1 OCCU Blacksmith
+2 DATE ABT 1905
+1 DEAT
+2 DATE 14 JUL 1951
+2 PLAC Melbourne, Victoria, Australia
+3 MAP
+4 LATI S37.8136
+4 LONG E144.9631
+2 CAUS Heart failure
+1 FAMS @F1@
+1 OBJE @M1@
+1 NOTE Walter ran the forge on Main Road for forty years. He was known for
+2 CONC  his
+2 CONT temper and his kindness.
+0 @I2@ INDI
+1 NAME Mary Ellen /O'Brien/
+1 NAME Mary Ellen /Hartley/
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE BET 1882 AND 1884
+2 PLAC Cork, Ireland
+1 IMMI
+2 DATE 1901
+2 PLAC Melbourne, Victoria, Australia
+1 DEAT
+2 DATE @#DJULIAN@ 2 FEB 1960
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Thomas /Hartley/
+1 SEX M
+1 BIRT
+2 DATE 9 JUN 1908
+2 PLAC Ballarat, Victoria, Australia
+1 DEAT
+2 DATE 1985
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Alice /Hartley/
+1 SEX F
+1 BIRT
+2 DATE 22 DEC 1910
+1 DEAT Y
+1 FAMC @F1@
+0 @I5@ INDI
+1 NAME Joan /Price/
+1 SEX F
+1 BIRT
+2 DATE 1912
+1 FAMS @F2@
+1 DEAT
+2 DATE AFT 1990
+0 @I6@ INDI
+1 NAME Peter /Hartley/
+1 SEX M
+1 BIRT
+2 DATE 15 AUG 1945
+2 PLAC Geelong, Victoria, Australia
+1 FAMC @F2@
+1 FAMS @F3@
+0 @I7@ INDI
+1 NAME Susan /Lee/
+1 SEX F
+1 FAMS @F3@
+0 @I8@ INDI
+1 NAME Daniel /Hartley/
+1 SEX M
+1 BIRT
+2 DATE 2 FEB 1978
+1 FAMC @F3@
+1 RESN privacy
+0 @I9@ INDI
+1 NAME Emma /Hartley/
+1 SEX F
+1 BIRT
+2 DATE 30 OCT 1981
+1 FAMC @F3@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I4@
+1 CHIL @I3@
+1 MARR
+2 DATE 12 APR 1906
+2 PLAC St Patrick's, Ballarat
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I5@
+1 CHIL @I6@
+1 MARR
+2 DATE 1940
+0 @F3@ FAM
+1 HUSB @I6@
+1 WIFE @I7@
+1 CHIL @I9@
+1 CHIL @I8@
+1 MARR
+2 DATE 4 MAR 1975
+0 @S1@ SOUR
+1 TITL Victoria Birth Index
+1 AUTH Registry of Births, Deaths and Marriages Victoria
+1 REPO @R1@
+0 @R1@ REPO
+1 NAME Public Record Office Victoria
+0 @M1@ OBJE
+1 FILE media/walter-forge.jpg
+2 FORM jpg
+3 TYPE photo
+2 TITL Walter at the forge
+0 @N1@ NOTE The Hartley family came from Yorkshire.
+0 TRLR
