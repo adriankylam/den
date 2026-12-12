@@ -106,16 +106,52 @@ export function factRow(f, { birth = null, owner = null } = {}) {
     <td>${bits.join('')}${media}${cites ? `<span class="pg-cites">${cites}</span>` : ''}</td></tr>`;
 }
 
-// A note value may be text or a pointer to a NOTE record.
+// A note value may be text or a pointer to a NOTE record. Notes may use simple Markdown.
 export function noteText(v) {
   const x = ptr(v);
   if (x) {
     if (!T().has(x)) return '';
     const n = T().node(x);
-    return `${linkify(esc(n.value))} <a class="muted small" href="${recHref(x)}">(shared note)</a>`;
+    return `<div class="pg-md">${md(n.value)}</div><a class="muted small" href="${recHref(x)}">(shared note)</a>`;
   }
-  return linkify(esc(v));
+  return `<div class="pg-md">${md(v)}</div>`;
 }
+
+// ---------- A little safe Markdown for posts and notes ----------
+// **bold**, *italic*, [text](https://link), # headings, - lists, > quotes, blank-line paragraphs.
+export function md(text) {
+  const inline = (s) => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#\/[^\s)]+)\)/g, (m, t, u) => `<a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
+    .replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  const out = [];
+  let list = null;
+  const flush = () => { if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`); list = null; } };
+  for (const block of String(text || '').replace(/\r/g, '').split(/\n{2,}/)) {
+    const lines = block.split('\n');
+    for (const line of lines) {
+      const ul = /^\s*[-*]\s+(.*)$/.exec(line);
+      const ol = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+      if (ul || ol) {
+        const tag = ul ? 'ul' : 'ol';
+        if (!list || list.tag !== tag) { flush(); list = { tag, items: [] }; }
+        list.items.push((ul || ol)[1]);
+        continue;
+      }
+      flush();
+      const hd = /^(#{1,3})\s+(.*)$/.exec(line);
+      if (hd) { out.push(`<h${hd[1].length + 2}>${inline(hd[2])}</h${hd[1].length + 2}>`); continue; }
+      const q = /^>\s?(.*)$/.exec(line);
+      if (q) { out.push(`<blockquote>${inline(q[1])}</blockquote>`); continue; }
+      if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+    }
+    flush();
+  }
+  return out.join('').replace(/<\/p><p>/g, '<br>');
+}
+
+
 export function linkify(html) {
   return html.replace(/\n/g, '<br>').replace(/\bhttps?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 }

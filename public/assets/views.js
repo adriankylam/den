@@ -1,7 +1,7 @@
 // Record pages: person, family, source, repository, note, media, place.
 import { esc, h, $, $$, ICONS, menu, toast, relTime, dateTime } from './ui.js';
 import { state, api, mediaUrl, atLeast } from './store.js';
-import { T, tid, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, placeHref, thumb, factRow, facts, birthOf, noteText, linkify, sexWord, isPrivate, parse, first, all, find, ptr, formatDate, parseDate } from './fmt.js';
+import { T, tid, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, placeHref, thumb, factRow, facts, birthOf, noteText, linkify, sexWord, isPrivate, parse, first, all, find, ptr, formatDate, parseDate, md } from './fmt.js';
 import { relationship } from './rel.js';
 import { parseName, readFact } from './gedcom.js';
 import * as edit from './edit.js';
@@ -297,7 +297,7 @@ export function notePage(x) {
   const n = T().node(x);
   return `<article class="pg-page" data-x="${esc(x)}"><header class="pg-head"><div class="pg-head-main"><h1>Note</h1>
     <div class="pg-head-actions">${atLeast('editor') ? `<button type="button" class="btn small" data-act="edit-note">${ICONS.pencil}<span>Edit</span></button>` : ''}</div></div></header>
-    <div class="pg-note big">${linkify(esc(n.value))}</div>
+    <div class="pg-note big pg-md">${md(n.value)}</div>
     ${section('Used by', usedList(x))}
     ${section('Comments', `<div class="pg-comments" data-x="${esc(x)}"></div>`)}
     ${section('History', `<div class="pg-history" data-x="${esc(x)}"></div>`)}</article>`;

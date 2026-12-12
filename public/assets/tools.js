@@ -3,7 +3,7 @@
 import { esc, $, ICONS, toast, relTime, confirmDialog, menu } from './ui.js';
 import { state, api, atLeast, sync } from './store.js';
 import { T, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, isPrivate, facts, birthOf, factRow, noteText, sexWord, shortName, first, all, find, ptr, formatDate, parseDate } from './fmt.js';
-import { MONTH_NAMES, soundex, nameWords, parseName, readFact, todayJdn, fromJdn, jdn } from './gedcom.js';
+import { MONTH_NAMES, HEBREW_NAMES, soundex, nameWords, parseName, readFact, todayJdn, fromJdn, jdn, jdnToHebrew, hebrewToJdn } from './gedcom.js';
 import { placeIndex } from './views.js';
 import { openImport, runImport, exportFile } from './transfer.js';
 import * as edit from './edit.js';
@@ -43,6 +43,7 @@ export function calendarPage(params) {
     return `<tr class="${living ? 'is-living' : ''}"><td class="pg-cal-day">${e.d.d || ''}</td><td>${recLink(e.x)}</td><td>${esc(label)}</td><td class="muted small">${esc(formatDate(e.date, { short: true }))}${e.place ? ` · ${esc(placeParts(e.place)[0])}` : ''}</td></tr>`;
   };
   let list; let title;
+  if (view === 'yahrzeit') return yahrzeitPage();
   if (view === 'today') {
     list = all_.filter((e) => e.d.m === now.getMonth() + 1 && e.d.d === now.getDate());
     title = `Today, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]}`;
@@ -56,13 +57,40 @@ export function calendarPage(params) {
   const nav = view === 'year'
     ? `<a class="btn small ghost" href="${href(`/calendar?view=year&y=${year - 1}`)}">‹ ${year - 1}</a><a class="btn small ghost" href="${href(`/calendar?view=year&y=${year + 1}`)}">${year + 1} ›</a><input class="pg-yr" type="number" value="${year}" data-yr aria-label="Year">`
     : view === 'month' ? `<a class="btn small ghost" href="${href(`/calendar?m=${month === 1 ? 12 : month - 1}`)}">‹ ${MONTH_NAMES[(month + 10) % 12]}</a><a class="btn small ghost" href="${href(`/calendar?m=${month === 12 ? 1 : month + 1}`)}">${MONTH_NAMES[month % 12]} ›</a>` : '';
-  return { title: 'Calendar', html: `<div class="pg-page"><nav class="pg-tabs"><a class="${view === 'today' ? 'on' : ''}" href="${href('/calendar?view=today')}">Today</a><a class="${view === 'month' ? 'on' : ''}" href="${href('/calendar')}">Month</a><a class="${view === 'year' ? 'on' : ''}" href="${href(`/calendar?view=year&y=${year}`)}">A year in history</a></nav>
+  return { title: 'Calendar', html: `<div class="pg-page"><nav class="pg-tabs"><a class="${view === 'today' ? 'on' : ''}" href="${href('/calendar?view=today')}">Today</a><a class="${view === 'month' ? 'on' : ''}" href="${href('/calendar')}">Month</a><a class="${view === 'year' ? 'on' : ''}" href="${href(`/calendar?view=year&y=${year}`)}">A year in history</a><a href="${href('/calendar?view=yahrzeit')}">Yahrzeits</a></nav>
     <div class="pg-chart-head"><h1>${esc(title)}</h1><span class="pg-grow"></span>${nav}</div>
     ${list.length ? `<table class="pg-table pg-cal">${list.map(row).join('')}</table>` : '<p class="muted">Nothing recorded.</p>'}</div>`,
   wire: (el) => { const y = el.querySelector('[data-yr]'); if (y) y.onchange = () => { location.hash = href(`/calendar?view=year&y=${y.value}`); }; } };
 }
 
 // Upcoming birthdays and anniversaries (home page).
+// Yahrzeits: the anniversary of a death in the Hebrew calendar, for the next twelve months.
+function yahrzeitPage() {
+  const today = todayJdn();
+  const hy = jdnToHebrew(today).y;
+  const rows = [];
+  for (const r of T().ofType('INDI')) {
+    if (r.stub) continue;
+    const d = find(T().node(r.xref), 'DEAT');
+    const pd = d ? parseDate(first(d, 'DATE')) : null;
+    if (!pd || !pd.d1 || !pd.d1.d || pd.qual) continue;
+    const h = jdnToHebrew(pd.d1.min);
+    for (const y of [hy, hy + 1]) {
+      let m = h.m;
+      const leap = ((7 * y) + 1) % 19 < 7;
+      if (m === 13 && !leap) m = 12; // Adar II in a year with one Adar
+      let j = hebrewToJdn(y, m, h.d);
+      if (jdnToHebrew(j).m !== m) j = hebrewToJdn(y, m, h.d - 1); // the 30th of a short month
+      if (j >= today && j < today + 366 && j > pd.d1.min) { rows.push({ x: r.xref, j, h, years: y - h.y }); break; }
+    }
+  }
+  rows.sort((a, b) => a.j - b.j);
+  const g = (j) => { const d = fromJdn(j); return `${d.d} ${MONTH_NAMES[d.m - 1]} ${d.y}`; };
+  return { title: 'Yahrzeits', html: `<div class="pg-page"><nav class="pg-tabs"><a href="${href('/calendar?view=today')}">Today</a><a href="${href('/calendar')}">Month</a><a href="${href('/calendar?view=year')}">A year in history</a><a class="on" href="${href('/calendar?view=yahrzeit')}">Yahrzeits</a></nav>
+    <h1>Yahrzeits</h1><p class="muted small">The anniversary of each death by the Hebrew calendar, over the next year. It begins at sunset the evening before.</p>
+    ${rows.length ? `<table class="pg-table"><thead><tr><th>Date</th><th>Who</th><th>Hebrew date</th><th></th></tr></thead><tbody>${rows.map((q) => `<tr><td>${esc(g(q.j))}</td><td>${recLink(q.x)}</td><td>${esc(`${q.h.d} ${HEBREW_NAMES[q.h.m]}`)}</td><td class="muted small">${q.years} ${q.years === 1 ? 'year' : 'years'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No deaths with exact dates.</p>'}</div>` };
+}
+
 export function upcoming(days = 14) {
   const t0 = todayJdn();
   const now = new Date();

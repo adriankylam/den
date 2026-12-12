@@ -4,46 +4,12 @@
 // small API call for the things kept on the server (news, favourites, messages...).
 import { esc, $, $$, ICONS, toast, relTime, dateTime, confirmDialog, menu } from './ui.js';
 import { state, api, atLeast, loadMe } from './store.js';
-import { T, href, recHref, nameOf, lifespan, recLink, thumb, mainPhoto, isPrivate, first, all, parseDate } from './fmt.js';
+import { T, href, recHref, nameOf, lifespan, recLink, thumb, mainPhoto, isPrivate, first, all, parseDate, md } from './fmt.js';
 import { parseName, MONTH_NAMES } from './gedcom.js';
 import { relationship } from './rel.js';
 import { upcoming } from './tools.js';
 import { formDialog, pickPerson, newPerson } from './edit.js';
 import { roleName } from './admin.js';
-
-// ---------- A little safe Markdown for posts and notes ----------
-// **bold**, *italic*, [text](https://link), # headings, - lists, > quotes, blank-line paragraphs.
-export function md(text) {
-  const inline = (s) => esc(s)
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#\/[^\s)]+)\)/g, (m, t, u) => `<a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
-    .replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
-  const out = [];
-  let list = null;
-  const flush = () => { if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`); list = null; } };
-  for (const block of String(text || '').replace(/\r/g, '').split(/\n{2,}/)) {
-    const lines = block.split('\n');
-    for (const line of lines) {
-      const ul = /^\s*[-*]\s+(.*)$/.exec(line);
-      const ol = /^\s*\d+[.)]\s+(.*)$/.exec(line);
-      if (ul || ol) {
-        const tag = ul ? 'ul' : 'ol';
-        if (!list || list.tag !== tag) { flush(); list = { tag, items: [] }; }
-        list.items.push((ul || ol)[1]);
-        continue;
-      }
-      flush();
-      const hd = /^(#{1,3})\s+(.*)$/.exec(line);
-      if (hd) { out.push(`<h${hd[1].length + 2}>${inline(hd[2])}</h${hd[1].length + 2}>`); continue; }
-      const q = /^>\s?(.*)$/.exec(line);
-      if (q) { out.push(`<blockquote>${inline(q[1])}</blockquote>`); continue; }
-      if (line.trim()) out.push(`<p>${inline(line)}</p>`);
-    }
-    flush();
-  }
-  return out.join('').replace(/<\/p><p>/g, '<br>');
-}
 
 const BLOCKS = {
   welcome: { label: 'Welcome text', where: 'home' },
@@ -488,4 +454,4 @@ export function researchPage(params) {
     ${list.length ? `<table class="pg-table"><thead><tr><th>Who</th><th>Task</th><th>Date</th><th></th></tr></thead><tbody>${list.map((r) => `<tr><td>${recLink(r.x)}</td><td>${esc(r.text)}</td><td class="small">${esc(r.date)}</td><td class="small muted">${r.done ? 'Done' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No research tasks.</p>'}</div>` };
 }
 
-export { BLOCKS, isPrivate, relationship, parseDate };
+export { BLOCKS, isPrivate, relationship, parseDate, md };
