@@ -3,7 +3,7 @@ import { esc, ICONS } from './ui.js';
 import { state, mediaUrl } from './store.js';
 import { parse, first, all, find, ptr, parseName, parseDate, formatDate, readFact, ageBetween, BIRTH_TAGS, DEATH_TAGS } from './gedcom.js';
 
-export const T = () => state.tree;
+export const T = () => { const t = state.tree; if (t && state.info && state.info.settings) t.maxAge = state.info.settings.maxAge; return t; };
 export const tid = () => state.treeId;
 export const href = (path) => `#/t/${tid()}${path}`;
 export const recHref = (x) => href(`/x/${encodeURIComponent(x)}`);

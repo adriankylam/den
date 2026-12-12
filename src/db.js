@@ -96,6 +96,33 @@ export const MIGRATIONS = [
       UPDATE trees SET media_bytes = media_bytes - old.size + new.size WHERE id = new.tree; END`,
     `INSERT OR IGNORE INTO meta (key, value) VALUES ('installed_at', CAST(strftime('%s', 'now') AS INTEGER) * 1000)`,
   ],
+  // 2: webtrees-style extras (src/extras.js)
+  [
+    // News, FAQ, stories (xref) and text blocks belong to the tree (owner ''); journals to one person.
+    `CREATE TABLE IF NOT EXISTS posts (
+      id INTEGER PRIMARY KEY, tree TEXT NOT NULL, kind TEXT NOT NULL, owner TEXT NOT NULL DEFAULT '', xref TEXT,
+      title TEXT NOT NULL DEFAULT '', body TEXT NOT NULL, author TEXT NOT NULL, at INTEGER NOT NULL,
+      edited_at INTEGER, pinned INTEGER NOT NULL DEFAULT 0)`,
+    `CREATE INDEX IF NOT EXISTS posts_tree ON posts(tree, kind, owner, id)`,
+    `CREATE INDEX IF NOT EXISTS posts_xref ON posts(tree, kind, xref) WHERE xref IS NOT NULL`,
+    `CREATE INDEX IF NOT EXISTS posts_owner ON posts(owner, tree, kind, id) WHERE owner <> ''`,
+    // Favourites: the tree's (owner '') and each person's own. A record id or a link, never a name.
+    `CREATE TABLE IF NOT EXISTS favs (
+      id INTEGER PRIMARY KEY, tree TEXT NOT NULL, owner TEXT NOT NULL DEFAULT '', xref TEXT, url TEXT,
+      title TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS favs_tree ON favs(tree, owner, id)`,
+    // Messages between people in a tree. Each side can delete their copy.
+    `CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY, tree TEXT, sender TEXT NOT NULL, recipient TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '',
+      body TEXT NOT NULL, at INTEGER NOT NULL, read INTEGER NOT NULL DEFAULT 0,
+      gone_sender INTEGER NOT NULL DEFAULT 0, gone_recipient INTEGER NOT NULL DEFAULT 0)`,
+    `CREATE INDEX IF NOT EXISTS messages_to ON messages(recipient, id)`,
+    `CREATE INDEX IF NOT EXISTS messages_from ON messages(sender, id)`,
+    // Saved map points for place names (webtrees "locations"), as well as any MAP in the records.
+    `CREATE TABLE IF NOT EXISTS places (
+      tree TEXT NOT NULL, place TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL, updated_at INTEGER NOT NULL,
+      PRIMARY KEY (tree, place))`,
+  ],
 ];
 
 let ready = null;

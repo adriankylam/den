@@ -155,6 +155,7 @@ export function personMenu(x) {
     { label: 'Add a picture or document', icon: ICONS.gallery, onClick: () => addMedia(x) },
     { label: 'Cite a source', icon: ICONS.source, onClick: () => addCitation(x) },
     { label: 'Add a note', icon: ICONS.note, onClick: () => addNote(x) },
+    { label: 'Add a research task', icon: ICONS.review, onClick: () => addTask(x) },
     '-',
     { label: 'Privacy', icon: ICONS.shield, onClick: () => setRestriction(x) },
     { label: 'Edit as GEDCOM', icon: ICONS.page, onClick: () => editRaw(x) },
@@ -168,6 +169,7 @@ export function familyMenu(f) {
     { label: 'Change partners', icon: ICONS.people, onClick: () => editPartners(f) },
     { label: 'Add a child', icon: ICONS.plus, onClick: () => addRelative(f, 'child', f) },
     { label: 'Add a note', icon: ICONS.note, onClick: () => addNote(f) },
+    { label: 'Add a research task', icon: ICONS.review, onClick: () => addTask(f) },
     { label: 'Add a picture or document', icon: ICONS.gallery, onClick: () => addMedia(f) },
     { label: 'Cite a source', icon: ICONS.source, onClick: () => addCitation(f) },
     { label: 'Privacy', icon: ICONS.shield, onClick: () => setRestriction(f) },
@@ -569,6 +571,27 @@ export async function addCitation(x) {
   next.children.push(c);
   ops.push(put(x, next));
   await send(ops, 'Citation');
+}
+
+// Research tasks: webtrees' _TODO fact ("1 _TODO text / 2 DATE / 2 _WT_USER / 2 _WT_DONE Y").
+export async function addTask(x, i = null) {
+  const n = T().node(x);
+  const old = i != null ? n.children[i] : null;
+  const v = await formDialog(old ? 'Research task' : 'Add a research task', `<label class="field">What needs finding out<textarea name="text" rows="3" required>${esc(old ? old.value : '')}</textarea></label>
+    ${dateField('date', old ? first(old, 'DATE') : '', 'Date (optional)')}
+    ${old ? `<label class="pg-switch"><input type="checkbox" name="done"${first(old, '_WT_DONE') ? ' checked' : ''}> Done</label>` : ''}`, { danger: old ? 'Delete' : null, onOpen: wireDates });
+  if (!v) return;
+  const next = clone(n);
+  if (v.danger) next.children.splice(i, 1);
+  else {
+    const t = node('_TODO', v.text.replace(/\n+/g, ' '), []);
+    const d = toGedcomDate(v.date);
+    if (d) t.children.push(node('DATE', d));
+    t.children.push(node('_WT_USER', state.me.name || state.me.email));
+    if (v.done) t.children.push(node('_WT_DONE', 'Y'));
+    if (old) next.children[i] = t; else next.children.push(t);
+  }
+  await send([put(x, next)], 'Research task');
 }
 
 export async function addNote(x) {

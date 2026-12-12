@@ -381,7 +381,7 @@ export function summary(gedcom) {
 export const MAX_AGE = 110; // anyone born longer ago than this is treated as dead
 
 export class Graph {
-  constructor() { this.people = new Map(); this.families = new Map(); this._living = null; }
+  constructor() { this.people = new Map(); this.families = new Map(); this._livingBy = null; }
   addPerson(x, p) { this.people.set(x, { by: p.by ?? null, ey: p.ey ?? null, dead: !!p.dead, famc: [], fams: [] }); }
   addFamily(f, fam) { this.families.set(f, { husb: fam.husb || '', wife: fam.wife || '', chil: [...(fam.chil || [])], marr: fam.marr ?? null }); }
   // Call after adding everything: drops links to missing people and fills famc/fams.
@@ -394,7 +394,7 @@ export class Graph {
       for (const p of [fam.husb, fam.wife]) if (p) this.people.get(p).fams.push(f);
       for (const c of fam.chil) this.people.get(c).famc.push(f);
     }
-    this._living = null;
+    this._livingBy = null;
     return this;
   }
   famc(x) { const p = this.people.get(x); return p ? p.famc : []; }
@@ -417,8 +417,10 @@ export class Graph {
   // Who is living (for privacy). Dead if: a death/burial is recorded; or the person (or an
   // estimate from close relatives) was born more than MAX_AGE years ago. People with no dates
   // and no dated relatives count as living, which is the safe side.
-  get living() {
-    if (this._living) return this._living;
+  get living() { return this.livingFor(this.maxAge || MAX_AGE); }
+  livingFor(maxAge = MAX_AGE) {
+    this._livingBy = this._livingBy || new Map();
+    if (this._livingBy.has(maxAge)) return this._livingBy.get(maxAge);
     const nowY = new Date().getFullYear();
     const est = new Map();
     for (const [x, p] of this.people) {
@@ -442,10 +444,10 @@ export class Graph {
     for (const [x, p] of this.people) {
       if (p.dead) continue;
       const y = est.get(x);
-      if (y != null && y < nowY - MAX_AGE) continue;
+      if (y != null && y < nowY - maxAge) continue;
       living.add(x);
     }
-    this._living = living;
+    this._livingBy.set(maxAge, living);
     return living;
   }
   isLiving(x) { return this.living.has(x); }
@@ -527,6 +529,7 @@ export class Tree {
       g.families.get(r.xref).msort = s.bsort;
     }
     g.link();
+    g.maxAge = this.maxAge || MAX_AGE;
     // Children in birth order (undated keep their place); spouses' families by marriage date.
     for (const f of g.families.values()) {
       const order = f.chil.map((c, i) => ({ c, i, s: info.get(c).bsort }));

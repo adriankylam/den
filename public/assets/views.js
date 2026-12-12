@@ -5,6 +5,9 @@ import { T, tid, href, recHref, nameOf, lifespan, personLink, recLink, placeLink
 import { relationship } from './rel.js';
 import { parseName, readFact } from './gedcom.js';
 import * as edit from './edit.js';
+import { loadStories, addFavourite } from './blocks.js';
+import { addToCart } from './cart.js';
+import { historicFor } from './history.js';
 
 // Records that point at x (sources used by, notes used by...).
 export function usedBy(x) {
@@ -76,10 +79,16 @@ export function personPage(x) {
   const all_ = [...own.map((f) => ({ ...f, mine: true })), ...extra.filter((f) => f.date.sort == null || (f.date.sort >= bornSort && f.date.sort <= deathSort))];
   all_.sort((a, b) => (a.date.sort ?? (a.mine ? 1e9 : 2e9)) - (b.date.sort ?? (b.mine ? 1e9 : 2e9)));
   const factIdx = new Map(n.children.map((c, i) => [c, i]));
+  // Historic events (a manager can turn on lists in tree settings), in the person's lifetime.
+  const hist = historicFor(x, bornSort, deathSort === Infinity ? null : deathSort);
+  for (const e of hist) all_.push(e);
+  all_.sort((a, b) => (a.date.sort ?? (a.mine ? 1e9 : 2e9)) - (b.date.sort ?? (b.mine ? 1e9 : 2e9)));
   const factRows = all_.map((f) => {
-    const row = factRow(f, { birth, owner: f.owner });
+    if (f.historic) return `<tr class="pg-fact pg-histev"><th scope="row">${esc(f.label)}</th><td class="pg-fact-date">${esc(formatDate(f.date))}</td><td class="small">${esc(f.text)}</td>${atLeast('editor') ? '<td class="pg-fact-edit"></td>' : ''}</tr>`;
+    let row = factRow(f, { birth, owner: f.owner });
+    if (!f.mine) row = row.replace('<tr class="pg-fact', '<tr class="pg-relev pg-fact');
     if (!atLeast('editor')) return row;
-    if (!f.mine) return row.replace('</tr>', '<td class="pg-fact-edit"></td></tr>');
+    if (!f.mine) return row.replace(/<\/tr>\s*$/, '<td class="pg-fact-edit"></td></tr>');
     return row.replace('</tr>', `<td class="pg-fact-edit"><button type="button" class="icon-btn small" data-act="fact" data-i="${factIdx.get(f.node)}" aria-label="Edit">${ICONS.pencil}</button></td></tr>`);
   }).join('');
 
@@ -88,6 +97,8 @@ export function personPage(x) {
   const sources = all(n, 'SOUR');
   const notes = all(n, 'NOTE');
   const otherNames = names.slice(1).map((o) => `<li>${esc(o.full)}${o.type ? ` <span class="muted small">(${esc(o.type)})</span>` : ''}${o.nick ? ` “${esc(o.nick)}”` : ''}</li>`).join('');
+  const tasks = n.children.map((c, i) => ({ c, i })).filter(({ c }) => c.tag === '_TODO');
+  const lifePlaces = [...new Set(own.map((f) => f.place).filter(Boolean))];
   const assoc = [...all(n, 'ASSO'), ...all(n, '_ASSO')].map((a) => ({ x: ptr(a.value), rel: first(a, 'RELA') || first(a, 'ROLE') })).filter((a) => a.x && t.has(a.x));
 
   const html = `<article class="pg-page pg-person ${living ? 'is-living' : ''}" data-x="${esc(x)}">
@@ -109,19 +120,48 @@ export function personPage(x) {
       ${media.length ? `<a href="#media" data-jump>Media (${media.length})</a>` : ''}
       ${sources.length ? `<a href="#sources" data-jump>Sources (${sources.length})</a>` : ''}
       ${notes.length ? `<a href="#notes" data-jump>Notes</a>` : ''}
+      <a href="#stories" data-jump>Stories</a>
+      ${tasks.length ? `<a href="#research" data-jump>Research (${tasks.length})</a>` : ''}
+      ${lifePlaces.length ? '<a href="#places" data-jump>Places</a>' : ''}
       <a href="#comments" data-jump>Comments</a><a href="#history" data-jump>History</a>
     </nav>
-    ${section('Facts and events', all_.length ? `<table class="pg-facts">${factRows}</table>` : '<p class="muted">Nothing recorded yet.</p>', { id: 'facts', actions: editBtn('add-fact', 'Add') })}
+    <div class="pg-person-body"><div class="pg-person-main">
+    ${section('Facts and events', all_.length ? `<table class="pg-facts">${factRows}</table>` : '<p class="muted">Nothing recorded yet.</p>', { id: 'facts', actions: `<label class="pg-switch small" title="Marriages, births of children and deaths of parents"><input type="checkbox" data-relev checked> Relatives' events</label>${hist.length ? '<label class="pg-switch small"><input type="checkbox" data-histev checked> Historic events</label>' : ''}${editBtn('add-fact', 'Add')}` })}
     ${otherNames ? section('Other names', `<ul class="pg-list">${otherNames}</ul>`) : ''}
     ${assoc.length ? section('Associates', `<ul class="pg-list">${assoc.map((a) => `<li>${personLink(a.x)}${a.rel ? ` <span class="muted">(${esc(a.rel)})</span>` : ''}</li>`).join('')}</ul>`) : ''}
     ${section('Family', fam, { id: 'families', actions: editBtn('add-relative', 'Add relative') })}
     ${media.length || atLeast('editor') ? section('Media', gallery(media), { id: 'media', actions: editBtn('add-media', 'Add') }) : ''}
     ${sources.length || atLeast('editor') ? section('Sources', citations(sources), { id: 'sources', actions: editBtn('add-source', 'Cite') }) : ''}
     ${notes.length || atLeast('editor') ? section('Notes', notes.map((nn) => `<div class="pg-note">${noteText(nn.value)}</div>`).join('') || '<p class="muted">No notes.</p>', { id: 'notes', actions: editBtn('add-note', 'Add') }) : ''}
+    ${section('Stories', `<div class="pg-stories" data-x="${esc(x)}"><p class="muted">Loading…</p></div>`, { id: 'stories' })}
+    ${tasks.length ? section('Research tasks', `<ul class="pg-list pg-tasks">${tasks.map(({ c, i }) => `<li class="${first(c, '_WT_DONE') ? 'done' : ''}">${esc(c.value || first(c, 'NOTE'))}${first(c, 'DATE') ? ` <span class="muted small">${esc(formatDate(first(c, 'DATE'), { short: true }))}</span>` : ''}${first(c, '_WT_USER') ? ` <span class="muted small">· ${esc(first(c, '_WT_USER'))}</span>` : ''}${atLeast('editor') ? ` <button type="button" class="icon-btn small" data-act="task" data-i="${i}" aria-label="Edit">${ICONS.pencil}</button>` : ''}</li>`).join('')}</ul>`, { id: 'research', actions: editBtn('add-task', 'Add') }) : ''}
+    ${lifePlaces.length ? section('Places', `<ul class="pg-list">${lifePlaces.map((p) => `<li>${placeLink(p)}</li>`).join('')}</ul><p class="small"><a href="${href(`/map?x=${encodeURIComponent(x)}`)}">${ICONS.map} Show ${esc(sexWord(x, 'his', 'her', 'their'))} life on the map</a></p>`, { id: 'places' }) : ''}
     ${section('Comments', '<div class="pg-comments" data-x="' + esc(x) + '"><p class="muted">Loading…</p></div>', { id: 'comments' })}
     ${section('History', '<div class="pg-history" data-x="' + esc(x) + '"><p class="muted">Loading…</p></div>', { id: 'history' })}
+    </div>${famNavigator(x)}</div>
   </article>`;
   return html;
+}
+
+// The family navigator (webtrees sidebar): every close relative, one click away.
+function famNavigator(x) {
+  const t = T();
+  const li = (y, rel) => `<li>${personLink(y)} <span class="muted small">${esc(rel)}</span></li>`;
+  const parts = [];
+  for (const f of t.famc(x)) {
+    const fam = t.family(f);
+    const rows = [fam.husb && li(fam.husb, sexWord(fam.husb, 'father', 'mother', 'parent')), fam.wife && li(fam.wife, sexWord(fam.wife, 'father', 'mother', 'parent')),
+      ...fam.chil.filter((c) => c !== x).map((c) => li(c, sexWord(c, 'brother', 'sister', 'sibling')))].filter(Boolean);
+    if (rows.length) parts.push(`<h3><a href="${recHref(f)}">Parents' family</a></h3><ul class="pg-list">${rows.join('')}</ul>`);
+  }
+  for (const f of t.fams(x)) {
+    const fam = t.family(f);
+    const sp = t.spouse(f, x);
+    const rows = [sp && li(sp, sexWord(sp, 'husband', 'wife', 'partner')), ...fam.chil.map((c) => li(c, sexWord(c, 'son', 'daughter', 'child')))].filter(Boolean);
+    if (rows.length) parts.push(`<h3><a href="${recHref(f)}">Own family</a></h3><ul class="pg-list">${rows.join('')}</ul>`);
+  }
+  if (!parts.length) return '';
+  return `<aside class="pg-navigator" aria-label="Family navigator"><h2>Family</h2>${parts.join('')}</aside>`;
 }
 
 function familiesBlock(x) {
@@ -377,6 +417,19 @@ export const statusWord = (s) => ({ pending: 'Waiting for review', accepted: 'Pu
 export function wireRecordPage(main, x) {
   $$('.pg-comments', main).forEach(loadComments);
   $$('.pg-history', main).forEach(loadHistory);
+  $$('.pg-stories', main).forEach((el) => loadStories(el, el.dataset.x));
+  // The two fact toggles are remembered on this device (historic events start hidden).
+  const toggle = (sel, cls, key, dflt) => {
+    const box = $(sel, main);
+    const table = main.querySelector('.pg-facts');
+    if (!box || !table) return;
+    const on = (localStorage.getItem(key) ?? dflt) === '1';
+    box.checked = on;
+    table.classList.toggle(cls, !on);
+    box.onchange = () => { localStorage.setItem(key, box.checked ? '1' : '0'); table.classList.toggle(cls, !box.checked); };
+  };
+  toggle('[data-relev]', 'hide-relev', 'pg-relev', '1');
+  toggle('[data-histev]', 'hide-histev', 'pg-histev', '0');
   main.onclick = (e) => {
     const j = e.target.closest('[data-jump]');
     if (j) { e.preventDefault(); const t = main.querySelector(j.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
@@ -400,7 +453,16 @@ export function wireRecordPage(main, x) {
         { label: 'Individual report (print)', icon: ICONS.print, onClick: () => { location.hash = href(`/report/person/${encodeURIComponent(x)}`); } },
         { label: 'Ancestors report', icon: ICONS.print, onClick: () => { location.hash = href(`/report/ancestors/${encodeURIComponent(x)}`); } },
         { label: 'Descendants report', icon: ICONS.print, onClick: () => { location.hash = href(`/report/descendants/${encodeURIComponent(x)}`); } },
-        { label: 'Copy link', icon: ICONS.link, onClick: () => { navigator.clipboard.writeText(location.href).then(() => toast('Link copied')); } },
+        { label: 'Related individuals report', icon: ICONS.print, onClick: () => { location.hash = href(`/report/related/${encodeURIComponent(x)}`); } },
+        { label: 'Copy link', icon: ICONS.link, onClick: () => { window.navigator.clipboard.writeText(location.href).then(() => toast('Link copied')); } },
+        { label: 'Add to my favourites', icon: ICONS.star || ICONS.plus, onClick: () => addFavourite(b, false, x) },
+        atLeast('manager') && { label: 'Add to the tree\'s favourites', icon: ICONS.star || ICONS.plus, onClick: () => addFavourite(b, true, x) },
+        { label: 'Add to clippings cart', icon: ICONS.export, submenu: () => [
+          { label: 'Just this person', onClick: () => addToCart([x]) },
+          { label: 'With parents, partners and children', onClick: () => addToCart([x], { family: true }) },
+          { label: 'With all ancestors', onClick: () => addToCart([x], { ancestors: 99 }) },
+          { label: 'With all descendants', onClick: () => addToCart([x], { descendants: 99 }) },
+        ] },
         atLeast('manager') && state.info && state.info.person !== x && { label: 'This is me', icon: ICONS.person, onClick: () => edit.setMe(x) },
         state.info && state.info.home !== x && atLeast('manager') && { label: 'Make this the home person', icon: ICONS.home, onClick: () => edit.setHome(x) },
       ].filter(Boolean), { align: 'end' }); break;
@@ -412,6 +474,8 @@ export function wireRecordPage(main, x) {
       case 'add-media': edit.addMedia(x); break;
       case 'add-source': edit.addCitation(x); break;
       case 'add-note': edit.addNote(x); break;
+      case 'add-task': edit.addTask(x); break;
+      case 'task': edit.addTask(x, Number(b.dataset.i)); break;
       case 'edit-source': edit.editSource(x); break;
       case 'edit-repo': edit.editRepo(x); break;
       case 'edit-note': edit.editNoteRecord(x); break;

@@ -23,7 +23,40 @@ export const DEFAULT_SETTINGS = {
   viewersSeeDead: true, // viewers can see people who have died
   viewersSeeSources: true,
   livingNames: false, // viewers see living people's names (still no dates or places)
+  maxAge: 110, // anyone born longer ago than this counts as dead
+  contact: '', // the email "Contact the tree manager" goes to ('' = every manager)
+  // The home page, in order. Each block: { type, opts }. See public/assets/blocks.js.
+  blocks: ['welcome', 'person', 'news', 'favourites', 'onthisday', 'upcoming', 'recent', 'comments', 'surnames', 'givennames', 'slideshow', 'stats'].map((type) => ({ type })),
+  // Facts hidden from everyone below a role, by tag: { SSN: 'manager', OCCU: 'member' }.
+  factRules: {},
+  // Historic event lists shown among a person's facts (public/assets/history.js).
+  historic: ['au-history', 'au-pm', 'world-wars'],
 };
+export const HISTORIC_LISTS = ['au-history', 'au-pm', 'uk-monarchs', 'uk-census', 'world-wars'];
+
+export const BLOCK_TYPES = ['welcome', 'person', 'news', 'favourites', 'myfavourites', 'onthisday', 'upcoming', 'recent', 'comments', 'surnames',
+  'givennames', 'slideshow', 'stats', 'html', 'faq', 'research', 'journal', 'messages', 'relatives', 'charts', 'review', 'stories', 'members'];
+
+export function cleanBlocks(list) {
+  const out = [];
+  for (const b of list.slice(0, 30)) {
+    const type = typeof b === 'string' ? b : b && b.type;
+    if (!BLOCK_TYPES.includes(type)) continue;
+    const opts = {};
+    if (b && b.opts && typeof b.opts === 'object') for (const [k, v] of Object.entries(b.opts).slice(0, 10)) opts[String(k).slice(0, 20)] = typeof v === 'number' || typeof v === 'boolean' ? v : String(v).slice(0, 200);
+    out.push({ type, opts, col: b && b.col === 'side' ? 'side' : 'main' });
+  }
+  return out;
+}
+
+export function cleanFactRules(v) {
+  const out = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const [tag, role] of Object.entries(v).slice(0, 60)) {
+    if (/^_?[A-Z0-9]{2,15}$/.test(tag) && ['member', 'editor', 'reviewer', 'manager'].includes(role)) out[tag] = role;
+  }
+  return out;
+}
 
 export function treeSettings(json) {
   let s = {};
@@ -34,9 +67,9 @@ export function treeSettings(json) {
 // g: getGraph() result; member: { role, person, steps }; settings: treeSettings().
 // Returns { vis(xref) -> 'full'|'stub'|'hidden', hash } (cached on g per member key).
 export function visibility(g, member, settings) {
-  const key = `${member.role}|${member.person || ''}|${member.steps || 0}|${JSON.stringify(settings)}`;
+  const key = `${member.role}|${member.person || ''}|${member.steps || 0}|${JSON.stringify([settings.privateAs, settings.viewersSeeDead, settings.viewersSeeSources, settings.maxAge])}`;
   g.visCache = g.visCache || new Map();
-  if (g.visCache.has(key)) return g.visCache.get(key);
+  if (g.visCache.has(key)) { const c = g.visCache.get(key); c.rules = settings.factRules || {}; return c; }
   const r = rank(member.role);
   const recs = g.recs;
   const graph = g.graph;
@@ -46,7 +79,7 @@ export function visibility(g, member, settings) {
   if (r < rank('reviewer') && member.steps > 0) {
     near = member.person && recs[member.person] ? graph.distances(member.person, member.steps) : new Map();
   }
-  const living = graph.living;
+  const living = graph.livingFor(settings.maxAge);
 
   const personVis = (x, e) => {
     const resn = e[4];
@@ -127,7 +160,7 @@ export function visibility(g, member, settings) {
     const s = k + out.get(k)[0];
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   }
-  const res = { vis: (x) => out.get(x) || 'hidden', hash: (h >>> 0).toString(36), map: out };
+  const res = { vis: (x) => out.get(x) || 'hidden', hash: (h >>> 0).toString(36), map: out, rules: settings.factRules || {} };
   if (g.visCache.size > 50) g.visCache.clear();
   g.visCache.set(key, res);
   return res;
@@ -154,15 +187,18 @@ export function stub(g, xref, v) {
 
 // A fully visible record, minus facts marked RESN the person may not see, and minus links to
 // people and families they can't see at all.
-export function redact(gedcom, role, v) {
+export function redact(gedcom, role, v, rules = (v && v.rules) || {}) {
   const r = rank(role);
   if (r >= rank('manager')) return gedcom;
-  const needsResn = /\n[1-9]\d* RESN /.test(gedcom);
+  const hideTags = new Set(Object.entries(rules).filter(([, min]) => r < rank(min)).map(([tag]) => tag));
+  const needsTags = hideTags.size && [...hideTags].some((tag) => new RegExp(`\\n1 ${tag}\\b`).test(gedcom));
+  const needsResn = /\n[1-9]\d* RESN /.test(gedcom) || needsTags;
   const needsLinks = /@[^@\s]+@\s*$/m.test(gedcom.split('\n').slice(1).join('\n'));
   if (!needsResn && !needsLinks) return gedcom;
   const n = parse(gedcom);
   let changed = false;
   const keep = (c) => {
+    if (c.level === 1 && hideTags.has(c.tag)) return false;
     const resn = (c.children || []).find((k) => k.tag === 'RESN');
     if (resn) {
       const val = String(resn.value).toLowerCase();
