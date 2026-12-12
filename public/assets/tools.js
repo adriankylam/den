@@ -66,6 +66,11 @@ export function calendarPage(params) {
 // Upcoming birthdays and anniversaries (home page).
 // Yahrzeits: the anniversary of a death in the Hebrew calendar, for the next twelve months.
 function yahrzeitPage() {
+  const rows = yahrzeits();
+  return yahrzeitHtml(rows);
+}
+
+export function yahrzeits() {
   const today = todayJdn();
   const hy = jdnToHebrew(today).y;
   const rows = [];
@@ -85,6 +90,10 @@ function yahrzeitPage() {
     }
   }
   rows.sort((a, b) => a.j - b.j);
+  return rows;
+}
+
+function yahrzeitHtml(rows) {
   const g = (j) => { const d = fromJdn(j); return `${d.d} ${MONTH_NAMES[d.m - 1]} ${d.y}`; };
   return { title: 'Yahrzeits', html: `<div class="pg-page"><nav class="pg-tabs"><a href="${href('/calendar?view=today')}">Today</a><a href="${href('/calendar')}">Month</a><a href="${href('/calendar?view=year')}">A year in history</a><a class="on" href="${href('/calendar?view=yahrzeit')}">Yahrzeits</a></nav>
     <h1>Yahrzeits</h1><p class="muted small">The anniversary of each death by the Hebrew calendar, over the next year. It begins at sunset the evening before.</p>
@@ -526,12 +535,33 @@ export function checks() {
   return out;
 }
 
+// People who aren't connected to the main tree, in groups, and records nothing links to.
+export function unconnected() {
+  const t = T();
+  const seen = new Set(); const groups = [];
+  for (const x of people()) {
+    if (seen.has(x)) continue;
+    const g = []; const q = [x]; seen.add(x);
+    while (q.length) {
+      const y = q.pop(); g.push(y);
+      for (const z of [...t.parents(y), ...t.children(y), ...t.spouses(y)]) if (z && !seen.has(z) && t.has(z)) { seen.add(z); q.push(z); }
+    }
+    groups.push(g);
+  }
+  const home = state.info && (state.info.home || state.info.person);
+  groups.sort((a, b) => (home && a.includes(home) ? -1 : home && b.includes(home) ? 1 : b.length - a.length));
+  const linked = new Set();
+  for (const r of t.recs.values()) if (!r.stub) for (const [, y] of t.sum(r.xref).links) linked.add(y);
+  const orphans = [...t.recs.values()].filter((r) => !r.stub && ['SOUR', 'NOTE', 'OBJE', 'REPO', 'SUBM'].includes(r.type) && !linked.has(r.xref)).map((r) => r.xref);
+  return { main: groups[0] || [], others: groups.slice(1), orphans };
+}
+
 // ---------- The Tools page ----------
 export function toolsPage(sub, params) {
   if (sub === 'merge') return mergePage(params);
   if (sub === 'locations') return locationsPage();
   const tab = sub || 'import';
-  const tabs = [['import', 'Import and export'], ['duplicates', 'Possible duplicates'], ['checks', 'Data checks'], atLeast('editor') && ['fixes', 'Data fixes'], atLeast('editor') && ['locations', 'Places on the map'], atLeast('manager') && ['storage', 'Storage']].filter(Boolean)
+  const tabs = [['import', 'Import and export'], ['duplicates', 'Possible duplicates'], ['checks', 'Data checks'], ['unconnected', 'Unconnected'], atLeast('editor') && ['fixes', 'Data fixes'], atLeast('editor') && ['locations', 'Places on the map'], atLeast('manager') && ['storage', 'Storage']].filter(Boolean)
     .map(([id, l]) => `<a class="${tab === id ? 'on' : ''}" href="${href(`/tools/${id}`)}">${l}</a>`).join('');
   let body = '';
   if (tab === 'import') {
@@ -547,6 +577,11 @@ export function toolsPage(sub, params) {
   } else if (tab === 'checks') {
     const list = checks();
     body = list.length ? `<p class="muted small">${list.length} things to look at.</p><table class="pg-table"><tbody>${list.map((c) => `<tr class="lvl-${c.level}"><td>${recLink(c.x)}</td><td>${esc(c.text)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Everything looks fine.</p>';
+  } else if (tab === 'unconnected') {
+    const u = unconnected();
+    body = `<p class="muted">The main tree has ${u.main.length} people. ${u.others.length ? `${u.others.reduce((a, g) => a + g.length, 0)} more are in ${u.others.length} separate ${u.others.length === 1 ? 'group' : 'groups'} with no link to it.` : 'Everyone is connected to it.'}</p>
+      ${u.others.map((g, i) => `<details class="pg-sec"${i < 5 ? ' open' : ''}><summary>Group ${i + 1}: ${g.length} ${g.length === 1 ? 'person' : 'people'}</summary><ul class="pg-list">${g.slice(0, 200).map((x) => `<li>${personLink(x)}</li>`).join('')}</ul></details>`).join('')}
+      <h2>Records nothing links to</h2>${u.orphans.length ? `<ul class="pg-list">${u.orphans.map((x) => `<li>${recLink(x)}</li>`).join('')}</ul>` : '<p class="muted">None. Every source, note, picture and repository is used.</p>'}`;
   } else if (tab === 'storage') {
     body = '<div data-storage><p class="muted">Loading…</p></div>';
   } else if (tab === 'fixes') {

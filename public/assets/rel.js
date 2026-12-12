@@ -100,15 +100,15 @@ export function relationship(tree, a, b) {
 }
 
 // The shortest chain of people from a to b (parents, children and spouses as steps), or null.
-export function path(tree, a, b, max = 40) {
+export function path(tree, a, b, max = 40, { blocked = null, blood = false } = {}) {
   if (a === b) return [a];
   const prev = new Map([[a, null]]);
   let frontier = [a];
   for (let d = 0; d < max && frontier.length; d++) {
     const next = [];
     for (const x of frontier) {
-      for (const y of [...tree.parents(x), ...tree.children(x), ...tree.spouses(x)]) {
-        if (prev.has(y)) continue;
+      for (const y of [...tree.parents(x), ...tree.children(x), ...(blood ? [] : tree.spouses(x))]) {
+        if (prev.has(y) || (blocked && blocked.has(y) && y !== b)) continue;
         prev.set(y, x);
         if (y === b) {
           const out = [b];
@@ -122,6 +122,25 @@ export function path(tree, a, b, max = 40) {
     frontier = next;
   }
   return null;
+}
+
+// Several different ways two people are connected, shortest first: block each person on a
+// path found so far, one at a time, and look again.
+export function paths(tree, a, b, { limit = 6, blood = false } = {}) {
+  const first = path(tree, a, b, 40, { blood });
+  if (!first) return [];
+  const found = [first]; const keys = new Set([first.join('>')]);
+  const queue = [first];
+  let tries = 0;
+  while (queue.length && found.length < limit && tries < 200) {
+    const p = queue.shift();
+    for (let i = 1; i < p.length - 1 && found.length < limit; i++) {
+      tries++;
+      const q = path(tree, a, b, 40, { blood, blocked: new Set([p[i]]) });
+      if (q && !keys.has(q.join('>'))) { keys.add(q.join('>')); found.push(q); queue.push(q); }
+    }
+  }
+  return found.sort((x, y) => x.length - y.length);
 }
 
 // The step between two neighbours in a chain: "father", "daughter", "wife"...

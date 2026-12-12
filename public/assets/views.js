@@ -160,8 +160,33 @@ function famNavigator(x) {
     const rows = [sp && li(sp, sexWord(sp, 'husband', 'wife', 'partner')), ...fam.chil.map((c) => li(c, sexWord(c, 'son', 'daughter', 'child')))].filter(Boolean);
     if (rows.length) parts.push(`<h3><a href="${recHref(f)}">Own family</a></h3><ul class="pg-list">${rows.join('')}</ul>`);
   }
-  if (!parts.length) return '';
-  return `<aside class="pg-navigator" aria-label="Family navigator"><h2>Family</h2>${parts.join('')}</aside>`;
+  const desc = descendantsSide(x);
+  const meta = recordMeta(x);
+  if (!parts.length && !desc && !meta) return '';
+  return `<aside class="pg-navigator" aria-label="Family navigator">${parts.length ? `<h2>Family</h2>${parts.join('')}` : ''}${desc}${meta}</aside>`;
+}
+
+// Descendants as an outline you can open one level at a time.
+function descendantsSide(x) {
+  const t = T();
+  let budget = 300;
+  const walk = (y, depth, seen) => {
+    const kids = t.children(y).filter((c) => !seen.has(c));
+    if (!kids.length || depth > 6 || budget <= 0) return '';
+    return `<ul class="pg-desc">${kids.map((c) => { budget--; const sub = walk(c, depth + 1, new Set([...seen, c])); return sub ? `<li><details><summary>${personLink(c)}</summary>${sub}</details></li>` : `<li>${personLink(c)}</li>`; }).join('')}</ul>`;
+  };
+  const body = walk(x, 1, new Set([x]));
+  return body ? `<h2>Descendants</h2>${body}` : '';
+}
+
+function recordMeta(x) {
+  const n = T().node(x);
+  if (!n) return '';
+  const chan = find(n, 'CHAN');
+  const when = chan ? first(chan, 'DATE') : '';
+  const uid = first(n, '_UID') || first(n, 'UID');
+  const rows = [['ID', x], when && ['Last changed', `${formatDate(parseDate(when), { short: true })}${first(chan, 'DATE.TIME') ? ` ${first(chan, 'DATE.TIME')}` : ''}`], first(n, 'RIN') && ['Record number', first(n, 'RIN')], uid && ['Unique ID', uid]].filter(Boolean);
+  return `<h2>About this record</h2><dl class="pg-meta small">${rows.map(([k, v]) => `<dt class="muted">${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 
 function familiesBlock(x) {

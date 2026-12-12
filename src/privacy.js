@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = {
 export const HISTORIC_LISTS = ['au-history', 'au-pm', 'uk-monarchs', 'uk-census', 'world-wars'];
 
 export const BLOCK_TYPES = ['welcome', 'person', 'news', 'favourites', 'myfavourites', 'onthisday', 'upcoming', 'recent', 'comments', 'surnames',
-  'givennames', 'slideshow', 'stats', 'html', 'faq', 'research', 'journal', 'messages', 'relatives', 'charts', 'review', 'stories', 'members'];
+  'givennames', 'slideshow', 'stats', 'html', 'faq', 'yahrzeit', 'research', 'journal', 'messages', 'relatives', 'charts', 'review', 'stories', 'members'];
 
 export function cleanBlocks(list) {
   const out = [];

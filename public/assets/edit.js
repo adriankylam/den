@@ -3,7 +3,7 @@
 import { esc, h, $, $$, ICONS, toast, menu, popover, closeMenus, confirmDialog } from './ui.js';
 import { state, api, change, atLeast, canPublish, loadMe } from './store.js';
 import { parse, write, first, all, find, ptr, parseDate, formatDate, parseName, FACT_LABELS, INDI_FACTS, FAM_FACTS, MONTHS, factLabel } from './gedcom.js';
-import { T, tid, nameOf, lifespan, isPrivate } from './fmt.js';
+import { T, tid, nameOf, lifespan, isPrivate, birthOf } from './fmt.js';
 
 // ---------- Small helpers ----------
 const node = (tag, value = '', children = []) => ({ tag, value, children });
@@ -157,6 +157,12 @@ export function personMenu(x) {
     { label: 'Add a note', icon: ICONS.note, onClick: () => addNote(x) },
     { label: 'Add a research task', icon: ICONS.review, onClick: () => addTask(x) },
     { label: 'Census assistant', icon: ICONS.people, onClick: () => censusAssistant(x) },
+    { label: 'Change the order', icon: ICONS.sort, submenu: () => [
+      { label: 'Names', onClick: () => reorder(x, 'NAME', 'Order of names') },
+      { label: 'Partners (families)', onClick: () => reorder(x, 'FAMS', 'Order of partners') },
+      { label: 'Parents (birth and other families)', onClick: () => reorder(x, 'FAMC', 'Order of parents') },
+      { label: 'Pictures and documents', onClick: () => reorder(x, 'OBJE', 'Order of pictures') },
+    ] },
     '-',
     { label: 'Privacy', icon: ICONS.shield, onClick: () => setRestriction(x) },
     { label: 'Edit as GEDCOM', icon: ICONS.page, onClick: () => editRaw(x) },
@@ -169,6 +175,7 @@ export function familyMenu(f) {
     { label: 'Add an event', icon: ICONS.calendar, onClick: () => addFact(f) },
     { label: 'Change partners', icon: ICONS.people, onClick: () => editPartners(f) },
     { label: 'Add a child', icon: ICONS.plus, onClick: () => addRelative(f, 'child', f) },
+    { label: 'Order of children', icon: ICONS.sort, onClick: () => reorder(f, 'CHIL', 'Order of children') },
     { label: 'Add a note', icon: ICONS.note, onClick: () => addNote(f) },
     { label: 'Add a research task', icon: ICONS.review, onClick: () => addTask(f) },
     { label: 'Add a picture or document', icon: ICONS.gallery, onClick: () => addMedia(f) },
@@ -219,6 +226,42 @@ export async function editName(x) {
   if (i >= 0) next.children[i] = newName; else next.children.unshift(newName);
   setChild(next, 'SEX', v.sex === 'U' ? 'U' : v.sex);
   await send([put(x, next)], 'Name');
+}
+
+// ---------- Change the order of names, partners, parents, children or pictures ----------
+function orderLabel(x, n) {
+  const t = T();
+  if (n.tag === 'NAME') return n.value.replace(/\//g, '').trim() + (first(n, 'TYPE') ? ` (${first(n, 'TYPE')})` : '');
+  const y = ptr(n.value);
+  if (n.tag === 'CHIL') return `${nameOf(y)} ${lifespan(y)}`;
+  if (n.tag === 'FAMS') { const sp = t.spouse(y, x); return sp ? `With ${nameOf(sp)} ${lifespan(sp)}` : 'Family with no partner'; }
+  if (n.tag === 'FAMC') { const f = t.family(y); return f ? [f.husb, f.wife].filter(Boolean).map((p) => nameOf(p)).join(' and ') || 'Unknown parents' : y; }
+  return nameOf(y) || y;
+}
+function orderDate(n) { const y = ptr(n.value); if (!y) return Infinity; if (n.tag === 'CHIL') { const b = birthOf(y); return b && b.d1 ? b.d1.min : Infinity; } const f = T().family(y); return f && f.marr != null ? f.marr : Infinity; }
+
+async function reorder(x, tag, title) {
+  const node = clone(T().node(x));
+  const items = node.children.filter((c) => c.tag === tag);
+  if (items.length < 2) { toast('There is only one, so there is nothing to put in order.'); return; }
+  const li = (n, i) => `<li data-i="${i}"><span>${esc(orderLabel(x, n))}</span><span class="pg-grow"></span><button type="button" class="icon-btn small" data-mv="-1" aria-label="Move up">↑</button><button type="button" class="icon-btn small" data-mv="1" aria-label="Move down">↓</button></li>`;
+  let order = items.map((_, i) => i);
+  const v = await formDialog(title, `<ol class="pg-order">${items.map(li).join('')}</ol>${['CHIL', 'FAMS'].includes(tag) ? '<button type="button" class="btn small" data-bydate>Sort by date</button>' : ''}<input type="hidden" name="order">`, {
+    onOpen: (d) => {
+      const ol = d.querySelector('.pg-order');
+      const save = () => { order = [...ol.children].map((e) => Number(e.dataset.i)); d.querySelector('[name=order]').value = order.join(','); };
+      save();
+      ol.onclick = (e) => { const b = e.target.closest('[data-mv]'); if (!b) return; const row = b.closest('li'); if (b.dataset.mv === '-1' && row.previousElementSibling) row.previousElementSibling.before(row); else if (b.dataset.mv === '1' && row.nextElementSibling) row.nextElementSibling.after(row); b.focus(); save(); };
+      const bd = d.querySelector('[data-bydate]');
+      if (bd) bd.onclick = () => { [...ol.children].sort((a, b) => orderDate(items[a.dataset.i]) - orderDate(items[b.dataset.i])).forEach((e) => ol.append(e)); save(); };
+    },
+  });
+  if (!v) return;
+  const want = v.order.split(',').map(Number);
+  if (want.every((n, i) => n === i)) return;
+  let k = 0;
+  node.children = node.children.map((c) => (c.tag === tag ? items[want[k++]] : c));
+  await send([put(x, node)], title);
 }
 
 async function addName(x) {

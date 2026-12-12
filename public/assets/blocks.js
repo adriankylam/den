@@ -5,9 +5,9 @@
 import { esc, $, $$, ICONS, toast, relTime, dateTime, confirmDialog, menu } from './ui.js';
 import { state, api, atLeast, loadMe } from './store.js';
 import { T, href, recHref, nameOf, lifespan, recLink, thumb, mainPhoto, isPrivate, first, all, parseDate, md } from './fmt.js';
-import { parseName, MONTH_NAMES } from './gedcom.js';
+import { parseName, MONTH_NAMES, fromJdn } from './gedcom.js';
 import { relationship } from './rel.js';
-import { upcoming } from './tools.js';
+import { upcoming, yahrzeits } from './tools.js';
 import { formDialog, pickPerson, newPerson } from './edit.js';
 import { roleName } from './admin.js';
 
@@ -19,6 +19,7 @@ const BLOCKS = {
   myfavourites: { label: 'My favourites' },
   onthisday: { label: 'On this day' },
   upcoming: { label: 'Coming up (birthdays, anniversaries)' },
+  yahrzeit: { label: 'Yahrzeits (Hebrew calendar)' },
   recent: { label: 'Recent changes' },
   comments: { label: 'Latest comments' },
   surnames: { label: 'Top surnames' },
@@ -82,6 +83,11 @@ function syncBlock(b) {
       const days = Number(o.days) || 21;
       const up = upcoming(days).filter((e) => e.in > 0 || o.today !== false).slice(0, Number(o.max) || 12);
       return card('Coming up', up.length ? `<ul class="pg-list">${up.map(eventLine).join('')}</ul>` : `<p class="muted small">No birthdays or anniversaries in the next ${days} days.</p>`, { more: moreLink('/calendar', 'Calendar') });
+    }
+    case 'yahrzeit': {
+      const list = yahrzeits().slice(0, Number(o.max) || 8);
+      const g = (j) => { const d = fromJdn(j); return `${d.d} ${MONTH_NAMES[d.m - 1]}`; };
+      return card('Yahrzeits', list.length ? `<ul class="pg-list">${list.map((q) => `<li>${recLink(q.x)} <span class="muted small">${esc(g(q.j))}, ${q.years} years</span></li>`).join('')}</ul>` : '<p class="muted small">None in the next year.</p>', { more: moreLink('/calendar?view=yahrzeit', 'All yahrzeits') });
     }
     case 'recent': {
       const recent = [...T().recs.values()].filter((r) => (r.type === 'INDI' || r.type === 'FAM') && !r.stub).sort((a, b) => b.rev - a.rev).slice(0, Number(o.max) || 8);

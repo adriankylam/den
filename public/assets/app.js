@@ -5,7 +5,7 @@ import { T, href, recHref, nameOf, lifespan, personLink, recLink, thumb, mainPho
 import { parse, first, find, all, parseName, nameWords, soundex, dmSoundex, formatDate, parseDate } from './gedcom.js';
 import { relationship } from './rel.js';
 import { recordPage, wireRecordPage, placeIndex, placePage, gallery } from './views.js';
-import { chartPage } from './charts.js';
+import { chartPage, CHART_KINDS } from './charts.js';
 import { calendarPage, upcoming, statsPage, mapPage, reportPage, toolsPage } from './tools.js';
 import { reviewPage, changesPage, membersPage, settingsPage, accountPage, notificationsPage, newTree, roleName } from './admin.js';
 import { pickPerson, newPerson, newSource, editRepo } from './edit.js';
@@ -31,7 +31,8 @@ function sidebar() {
       ${link('/mypage', 'person', 'My page')}
       ${link('/people', 'people', 'People')}
       ${link('/families', 'family', 'Families')}
-      ${t.person || t.home ? link(`/chart/pedigree/${encodeURIComponent(t.person || t.home)}`, 'chart', 'Charts') : ''}
+      ${link('/charts', 'chart', 'Charts')}
+      ${link('/lists', 'list', 'Lists')}
       ${link('/calendar', 'cake', 'Calendar')}
       ${link('/places', 'globe', 'Places')}
       ${link('/map', 'map', 'Map')}
@@ -167,6 +168,8 @@ function pageFor(sub, rest, params) {
     case 'places': return { title: 'Places', html: placePage(rest[0] || '') };
     case 'search': return searchPage(params);
     case 'chart': return chartPage(rest[0], rest[1], rest[2], params);
+    case 'charts': return chartsIndex(params);
+    case 'lists': return listsIndex();
     case 'calendar': return calendarPage(params);
     case 'stats': return statsPage();
     case 'map': return mapPage(params);
@@ -273,6 +276,61 @@ function peoplePage(params) {
 }
 
 // Everyone by the first letter of their first name (webtrees' given-name initials).
+function startPerson() {
+  const t = T(); const i = state.info || {};
+  for (const x of [i.person, i.home]) if (x && t.has(x)) return x;
+  const firstP = t.ofType('INDI').find((r) => !r.stub);
+  return firstP ? firstP.xref : '';
+}
+
+const CHART_HELP = {
+  tree: 'Walk out from one person: open and close branches of ancestors and descendants.',
+  pedigree: 'Parents, grandparents and further back, left to right.',
+  descendants: 'Children, grandchildren and their partners.',
+  hourglass: 'Ancestors above and descendants below one person.',
+  fan: 'Ancestors as a half circle, one ring per generation.',
+  family: 'Parents, grandparents, brothers and sisters, partners and children on one page.',
+  timeline: 'The events of a life on a line, with relatives\' events.',
+  compact: 'Five generations of ancestors in a small square.',
+  lifespans: 'Bars showing when each person lived.',
+  book: 'A page for each family, going down the generations.',
+  ancestorlist: 'Numbered list of ancestors (Ahnentafel).',
+  descendantlist: 'Numbered list of descendants (d\'Aboville).',
+  relationship: 'How two people are related, step by step.',
+  pedmap: 'Where ancestors were born, on a map.',
+  stats: 'Charts of the whole tree: ages, names, places, centuries.',
+};
+
+function chartsIndex(params) {
+  const x = params.get('x') && T().has(params.get('x')) ? params.get('x') : startPerson();
+  if (!x) return { title: 'Charts', html: '<div class="pg-page"><h1>Charts</h1><p class="muted">Add or import people first.</p></div>' };
+  const url = (k) => (k === 'pedmap' ? `/map?ancestors=${encodeURIComponent(x)}&g=5` : k === 'stats' ? '/stats' : k === 'relationship' ? `/chart/relationship/${encodeURIComponent(x)}/${encodeURIComponent(x)}` : `/chart/${k}/${encodeURIComponent(x)}`);
+  const kinds = [...Object.keys(CHART_KINDS), 'relationship', 'pedmap', 'stats'];
+  const title = (k) => (CHART_KINDS[k] ? CHART_KINDS[k].title : { relationship: 'Relationship', pedmap: 'Pedigree map', stats: 'Statistics' }[k]);
+  return { title: 'Charts', html: `<div class="pg-page wide"><h1>Charts</h1>
+    <div class="pg-row"><span class="muted">Starting from</span> <strong>${personLink(x)}</strong> <button type="button" class="btn small" data-pickstart>${ICONS.search}<span>Someone else</span></button></div>
+    <div class="pg-cards">${kinds.map((k) => `<a class="pg-card-link" href="${href(url(k))}"><strong>${esc(title(k))}</strong><span class="muted small">${esc(CHART_HELP[k] || '')}</span></a>`).join('')}</div></div>`,
+  wire: (el) => { const b = el.querySelector('[data-pickstart]'); b.onclick = async () => { const p = await pickPerson(b); if (p) location.hash = href(`/charts?x=${encodeURIComponent(p)}`); }; } };
+}
+
+function listsIndex() {
+  const t = T();
+  const n = (type) => t.ofType(type).filter((r) => !r.stub).length;
+  const items = [
+    ['/people', 'People', `${n('INDI')} people, by surname`],
+    ['/people?given=1', 'First names', 'Everyone by first name'],
+    ['/families', 'Families', `${n('FAM')} families`],
+    ['/branches', 'Branches', 'Everyone with one surname, as family branches'],
+    ['/places', 'Places', 'Places by country, state and town'],
+    ['/media', 'Pictures and documents', `${n('OBJE')} items`],
+    (atLeast('member') || state.info.settings.viewersSeeSources) && ['/sources', 'Sources', `${n('SOUR')} sources`],
+    (atLeast('member') || state.info.settings.viewersSeeSources) && ['/repos', 'Repositories', `${n('REPO')} archives and libraries`],
+    ['/notes', 'Shared notes', `${n('NOTE')} notes`],
+    ['/submitters', 'Submitters', 'Who sent in the research'],
+  ].filter(Boolean);
+  return { title: 'Lists', html: `<div class="pg-page wide"><h1>Lists</h1><div class="pg-cards">${items.map(([u, l, d]) => `<a class="pg-card-link" href="${href(u)}"><strong>${esc(l)}</strong><span class="muted small">${esc(d)}</span></a>`).join('')}</div></div>` };
+}
+
 function givenPage(params) {
   const firstName = (x) => (parseName(first(T().node(x), 'NAME')).given || '').trim();
   const xs = T().ofType('INDI').filter((r) => !r.stub).map((r) => r.xref);
@@ -401,12 +459,89 @@ function search(q, { sounds = false } = {}) {
   return hits.sort((a, b) => b.score - a.score || nameOf(a.x).localeCompare(nameOf(b.x))).map((h_) => h_.x);
 }
 
+const ADV_FIELDS = [
+  ['given', 'First names'], ['surname', 'Surname'], ['bplace', 'Birth place'], ['dplace', 'Death place'],
+  ['father', 'Father\'s name'], ['mother', 'Mother\'s name'], ['spouse', 'Partner\'s name'], ['occu', 'Occupation'],
+];
+function advancedSearch(params) {
+  const t = T();
+  const v = (k) => (params.get(k) || '').trim();
+  const sounds = params.get('sounds') === '1';
+  const words = (s) => nameWords(s);
+  const nameHit = (x, want) => {
+    if (!want) return true;
+    const have = words(nameOf(x));
+    return words(want).every((w) => have.some((h2) => (sounds ? soundex(h2) === soundex(w) || dmSoundex(h2).some((c) => dmSoundex(w).includes(c)) : h2.startsWith(w))));
+  };
+  const partHit = (x, want, part) => {
+    if (!want) return true;
+    const n = find(t.node(x), 'NAME'); const pn = n ? parseName(n.value, n) : { given: '', surname: '' };
+    const have = words(pn[part] || '');
+    return words(want).every((w) => have.some((h2) => (sounds ? soundex(h2) === soundex(w) : h2.startsWith(w))));
+  };
+  const factOf = (x, tags) => { const n = t.node(x); for (const tg of tags) { const f = find(n, tg); if (f) return f; } return null; };
+  const yearOk = (f, from, to) => { if (!from && !to) return true; const d = f ? parseDate(first(f, 'DATE')) : null; if (!d || !d.d1) return false; const y = d.d1.y; return (!from || y >= Number(from)) && (!to || y <= Number(to)); };
+  const placeOk = (f, want) => !want || (f && first(f, 'PLAC').toLowerCase().includes(want.toLowerCase()));
+  const any = ADV_FIELDS.some(([k]) => v(k)) || v('sex') || v('bfrom') || v('bto') || v('dfrom') || v('dto');
+  const out = !any ? [] : t.ofType('INDI').filter((r) => !r.stub && !isPrivateX(r.xref)).map((r) => r.xref).filter((x) => {
+    const p = t.person(x) || {};
+    if (v('sex') && p.sex !== v('sex')) return false;
+    if (!partHit(x, v('given'), 'given') || !partHit(x, v('surname'), 'surname')) return false;
+    const b = factOf(x, ['BIRT', 'CHR', 'BAPM']); const d = factOf(x, ['DEAT', 'BURI', 'CREM']);
+    if (!yearOk(b, v('bfrom'), v('bto')) || !placeOk(b, v('bplace'))) return false;
+    if (!yearOk(d, v('dfrom'), v('dto')) || !placeOk(d, v('dplace'))) return false;
+    if (v('father') && !(t.father(x) && nameHit(t.father(x), v('father')))) return false;
+    if (v('mother') && !(t.mother(x) && nameHit(t.mother(x), v('mother')))) return false;
+    if (v('spouse') && !t.spouses(x).some((sp) => nameHit(sp, v('spouse')))) return false;
+    if (v('occu') && !all(t.node(x), 'OCCU').some((o) => o.value.toLowerCase().includes(v('occu').toLowerCase()))) return false;
+    return true;
+  });
+  const inp = (k, l, extra = '') => `<label class="field">${l}<input name="${k}" value="${esc(v(k))}" autocomplete="off"${extra}></label>`;
+  return { title: 'Advanced search', html: `<div class="pg-page wide"><nav class="pg-tabs"><a href="${href('/search')}">Quick search</a><a class="on" href="${href('/search?adv=1')}">Advanced search</a><a href="${href('/search?all=1')}">Search everything</a></nav>
+    <h1>Advanced search</h1><form data-adv class="pg-grid2 pg-adv">
+    ${ADV_FIELDS.slice(0, 2).map(([k, l]) => inp(k, l)).join('')}
+    <label class="field">Sex<select name="sex"><option value="">Any</option>${[['M', 'Male'], ['F', 'Female'], ['U', 'Unknown']].map(([a, l]) => `<option value="${a}"${v('sex') === a ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="field">Born between<div class="pg-row"><input name="bfrom" value="${esc(v('bfrom'))}" inputmode="numeric" placeholder="year" aria-label="Born from year"><span class="muted">and</span><input name="bto" value="${esc(v('bto'))}" inputmode="numeric" placeholder="year" aria-label="Born to year"></div></div>
+    ${inp('bplace', 'Birth place')}
+    <div class="field">Died between<div class="pg-row"><input name="dfrom" value="${esc(v('dfrom'))}" inputmode="numeric" placeholder="year" aria-label="Died from year"><span class="muted">and</span><input name="dto" value="${esc(v('dto'))}" inputmode="numeric" placeholder="year" aria-label="Died to year"></div></div>
+    ${ADV_FIELDS.slice(3).map(([k, l]) => inp(k, l)).join('')}
+    <label class="pg-switch full"><input type="checkbox" name="sounds"${sounds ? ' checked' : ''}> Names that sound alike (Soundex and Daitch-Mokotoff)</label>
+    <div class="full"><button class="btn primary">${ICONS.search}<span>Search</span></button></div></form>
+    ${any ? `<h2>${out.length} ${out.length === 1 ? 'person' : 'people'}</h2>${out.length ? `<table class="pg-table pg-people"><thead><tr><th>Name</th><th>Born</th><th>Died</th><th></th></tr></thead><tbody>${out.slice(0, 500).map(personRow).join('')}</tbody></table>` : '<p class="muted">No one matches all of those.</p>'}` : ''}</div>`,
+  wire: (el) => { const f = $('[data-adv]', el); f.onsubmit = (e) => { e.preventDefault(); const q = new URLSearchParams({ adv: '1' }); for (const [k, val] of new FormData(f)) if (String(val).trim()) q.set(k, k === 'sounds' ? '1' : String(val).trim()); location.hash = href(`/search?${q}`); }; } };
+}
+
+// Search the full text of every record you can see: facts, notes, sources, places.
+function everythingSearch(params) {
+  const q = (params.get('q') || '').trim();
+  const t = T();
+  const hits = [];
+  if (q.length > 1) {
+    const ql = q.toLowerCase();
+    for (const r of t.recs.values()) {
+      if (r.stub || isPrivateX(r.xref) || !r.gedcom) continue;
+      const i = r.gedcom.toLowerCase().indexOf(ql);
+      if (i < 0) continue;
+      const line = r.gedcom.slice(r.gedcom.lastIndexOf('\n', i) + 1, (r.gedcom.indexOf('\n', i) + 1 || r.gedcom.length + 1) - 1).replace(/^\d+ (@[^@]+@ )?/, '').replace(/@[^@\s]+@/g, '');
+      hits.push({ x: r.xref, type: r.type, line });
+      if (hits.length >= 500) break;
+    }
+  }
+  const types = { INDI: 'Person', FAM: 'Family', SOUR: 'Source', NOTE: 'Note', OBJE: 'Picture', REPO: 'Repository', SUBM: 'Submitter' };
+  return { title: 'Search everything', html: `<div class="pg-page wide"><nav class="pg-tabs"><a href="${href('/search')}">Quick search</a><a href="${href('/search?adv=1')}">Advanced search</a><a class="on" href="${href('/search?all=1')}">Search everything</a></nav>
+    <h1>Search everything</h1><form class="pg-search big" data-all><input type="search" name="q" value="${esc(q)}" placeholder="Words in facts, notes, sources, places…" aria-label="Search everything"><button class="btn primary">${ICONS.search}<span>Search</span></button></form>
+    ${q ? `<h2>${hits.length}${hits.length >= 500 ? '+' : ''} records</h2>${hits.length ? `<table class="pg-table"><thead><tr><th>Record</th><th>Kind</th><th>Where it matched</th></tr></thead><tbody>${hits.map((hh) => `<tr><td>${recLink(hh.x)}</td><td class="muted small">${types[hh.type] || hh.type}</td><td class="small">${esc(hh.line.slice(0, 140))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nothing found.</p>'}` : ''}</div>`,
+  wire: (el) => { const f = $('[data-all]', el); f.onsubmit = (e) => { e.preventDefault(); location.hash = href(`/search?all=1&q=${encodeURIComponent(new FormData(f).get('q').trim())}`); }; } };
+}
+
 function searchPage(params) {
+  if (params.get('adv')) return advancedSearch(params);
+  if (params.get('all')) return everythingSearch(params);
   const q = params.get('q') || '';
   const sounds = params.get('sounds') === '1';
   const people = q ? search(q, { sounds }) : [];
   const other = q ? [...T().recs.values()].filter((r) => !r.stub && ['SOUR', 'NOTE', 'OBJE', 'REPO'].includes(r.type) && nameOf(r.xref).toLowerCase().includes(q.toLowerCase())).slice(0, 50) : [];
-  return { title: `Search: ${q}`, html: `<div class="pg-page wide"><form class="pg-search big" data-search><input type="search" name="q" value="${esc(q)}" placeholder="Search names, places, years" aria-label="Search" autofocus><label class="pg-switch small"><input type="checkbox" name="sounds"${sounds ? ' checked' : ''}> Sounds like</label><button class="btn primary">${ICONS.search}<span>Search</span></button></form>
+  return { title: q ? `Search: ${q}` : 'Search', html: `<div class="pg-page wide"><nav class="pg-tabs"><a class="on" href="${href('/search')}">Quick search</a><a href="${href('/search?adv=1')}">Advanced search</a><a href="${href('/search?all=1')}">Search everything</a></nav><form class="pg-search big" data-search><input type="search" name="q" value="${esc(q)}" placeholder="Search names, places, years" aria-label="Search" autofocus><label class="pg-switch small"><input type="checkbox" name="sounds"${sounds ? ' checked' : ''}> Sounds like</label><button class="btn primary">${ICONS.search}<span>Search</span></button></form>
     ${q ? `<h2>${people.length} ${people.length === 1 ? 'person' : 'people'}</h2>${people.length ? `<table class="pg-table pg-people"><thead><tr><th>Name</th><th>Born</th><th>Died</th><th></th></tr></thead><tbody>${people.slice(0, 300).map(personRow).join('')}</tbody></table>` : `<p class="muted">No one found.${sounds ? '' : ' Try "Sounds like" for spelling variations.'}</p>`}
     ${other.length ? `<h2>Other records</h2><ul class="pg-list">${other.map((r) => `<li>${recLink(r.xref)}</li>`).join('')}</ul>` : ''}` : '<p class="muted">Search by name ("john smith"), add a year ("smith 1880") or a place ("smith ballarat").</p>'}</div>`,
   wire: (el) => {

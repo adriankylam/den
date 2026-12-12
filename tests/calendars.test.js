@@ -18,3 +18,23 @@ test('French Republican and Julian dates', () => {
   assert.match(formatDate('@#DJULIAN@ 3 FEB 1700'), /13 February 1700/);
   assert.ok(parseDate('@#DJULIAN@ 3 FEB 1700').d1.min > 0);
 });
+
+test('relationship paths: shortest first, other routes, blood only', async () => {
+  const { paths } = await import('../public/assets/rel.js');
+  // A and B are cousins, and A's brother C also married B.
+  const P = { A: ['F1', 'M1'], C: ['F1', 'M1'], B: ['F2', 'M2'], F1: ['G', 'H'], F2: ['G', 'H'] };
+  const sp = { C: ['B'], B: ['C'] };
+  const tree = {
+    parents: (x) => P[x] || [],
+    children: (x) => Object.keys(P).filter((k) => P[k].includes(x)),
+    spouses: (x) => sp[x] || [],
+    person: () => ({}),
+  };
+  const all = paths(tree, 'A', 'B');
+  assert.ok(all.length >= 2);
+  assert.deepEqual(all[0], ['A', 'F1', 'C', 'B']);
+  assert.ok(all.every((p, i) => i === 0 || p.length >= all[i - 1].length));
+  const blood = paths(tree, 'A', 'B', { blood: true });
+  assert.ok(blood.every((p) => !p.includes('C')));
+  assert.equal(blood[0].length, 5);
+});
