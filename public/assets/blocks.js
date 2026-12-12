@@ -39,7 +39,7 @@ const BLOCKS = {
 };
 export const MY_PAGE = ['person', 'messages', 'myfavourites', 'journal', 'research', 'upcoming', 'review', 'relatives'].map((type) => ({ type }));
 
-const card = (title, body, { more = '', cls = '', actions = '' } = {}) => `<section class="pg-card pg-block ${cls}"><div class="pg-block-head"><h2>${esc(title)}</h2>${actions}</div>${body}${more}</section>`;
+const card = (title, body, { more = '', cls = '', actions = '', empty = false } = {}) => `<section class="pg-card pg-block ${cls}${empty ? ' is-empty' : ''}"><div class="pg-block-head"><h2>${esc(title)}</h2>${actions}</div>${body}${more}</section>`;
 const moreLink = (path, text) => `<a class="small" href="${href(path)}">${esc(text)}</a>`;
 
 // ---------- Draw a list of blocks ----------
@@ -68,7 +68,7 @@ function syncBlock(b) {
     case 'person': {
       const me = t.person && T().has(t.person) ? t.person : null;
       const home = t.home && T().has(t.home) ? t.home : me;
-      if (!home) return card('Starting person', `<p class="muted small">${atLeast('manager') ? 'Pick a starting person on someone\'s page (⋯ › Make this the home person).' : 'No starting person yet.'}</p>`);
+      if (!home) return card('Starting person', `<p class="muted small">${atLeast('manager') ? 'Pick a starting person on someone\'s page (⋯ › Make this the home person).' : 'No starting person yet.'}</p>`, { empty: true });
       const photo = mainPhoto(home);
       return `<section class="pg-card pg-block pg-home-person"><div class="pg-row">${photo ? thumb(home, { size: 72 }) : ''}<div><div class="muted small">${me === home ? 'You' : 'Starting person'}</div><a class="big" href="${recHref(home)}">${esc(nameOf(home))}</a><div class="muted small">${esc(lifespan(home))}</div></div></div>
         <div class="pg-row wrap">${[['pedigree', 'chart', 'Ancestors'], ['descendants', 'tree', 'Descendants'], ['tree', 'family', 'Family tree'], ['fan', 'fan', 'Fan'], ['compact', 'chart', 'Compact']].map(([k, ic, l]) => `<a class="btn small" href="${href(`/chart/${k}/${encodeURIComponent(home)}`)}">${ICONS[ic]}<span>${l}</span></a>`).join('')}</div>
@@ -77,12 +77,12 @@ function syncBlock(b) {
     case 'onthisday': {
       const now = new Date();
       const list = upcoming(0).filter((e) => e.in === 0);
-      return card(`On this day, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]}`, list.length ? `<ul class="pg-list">${list.map(eventLine).join('')}</ul>` : '<p class="muted small">Nothing recorded for today.</p>', { more: moreLink('/calendar?view=today', 'Calendar') });
+      return card(`On this day, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]}`, list.length ? `<ul class="pg-list">${list.map(eventLine).join('')}</ul>` : '<p class="muted small">Nothing recorded for today.</p>', { more: moreLink('/calendar?view=today', 'Calendar'), empty: !list.length });
     }
     case 'upcoming': {
       const days = Number(o.days) || 21;
       const up = upcoming(days).filter((e) => e.in > 0 || o.today !== false).slice(0, Number(o.max) || 12);
-      return card('Coming up', up.length ? `<ul class="pg-list">${up.map(eventLine).join('')}</ul>` : `<p class="muted small">No birthdays or anniversaries in the next ${days} days.</p>`, { more: moreLink('/calendar', 'Calendar') });
+      return card('Coming up', up.length ? `<ul class="pg-list">${up.map(eventLine).join('')}</ul>` : `<p class="muted small">No birthdays or anniversaries in the next ${days} days.</p>`, { more: moreLink('/calendar', 'Calendar'), empty: !up.length });
     }
     case 'yahrzeit': {
       const list = yahrzeits().slice(0, Number(o.max) || 8);
@@ -182,7 +182,7 @@ const ASYNC = {
     const p = d.posts.find((x) => x.title === 'welcome');
     const t = state.info;
     slot.innerHTML = card(`Welcome to ${t.name}`, `${p ? `<div class="pg-md">${md(p.body)}</div>` : `<p>${t.people.toLocaleString()} people and ${t.families.toLocaleString()} families${t.role !== 'manager' ? `. You're a ${esc(roleName(t.role).toLowerCase())} here` : ''}.</p>`}`,
-      { actions: atLeast('manager') ? `<button type="button" class="icon-btn small" data-edit-welcome aria-label="Edit welcome text">${ICONS.pencil}</button>` : '' });
+      { empty: !p, actions: atLeast('manager') ? `<button type="button" class="icon-btn small" data-edit-welcome aria-label="Edit welcome text">${ICONS.pencil}</button>` : '' });
     const b = $('[data-edit-welcome]', slot);
     if (b) b.onclick = async () => {
       const v = await formDialog('Welcome text', `<label class="field">Shown at the top of the home page. You can use **bold**, *italic*, lists and links.<textarea name="body" rows="10">${esc(p ? p.body : '')}</textarea></label>`, { wide: true });
@@ -203,14 +203,14 @@ const ASYNC = {
   async stories(slot) {
     const d = await api('GET', `/trees/${state.treeId}/posts?kind=story`);
     const list = d.posts.filter((p) => T().has(p.xref)).slice(0, 5);
-    slot.innerHTML = card('Latest stories', list.length ? `<ul class="pg-list">${list.map((p) => `<li><a href="${recHref(p.xref)}#stories">${esc(p.title || 'Story')}</a> · ${esc(nameOf(p.xref))}</li>`).join('')}</ul>` : '<p class="muted small">No stories yet. Add one from a person\'s page.</p>');
+    slot.innerHTML = card('Latest stories', list.length ? `<ul class="pg-list">${list.map((p) => `<li><a href="${recHref(p.xref)}#stories">${esc(p.title || 'Story')}</a> · ${esc(nameOf(p.xref))}</li>`).join('')}</ul>` : '<p class="muted small">No stories yet. Add one from a person\'s page.</p>', { empty: !list.length });
   },
   async favourites(slot) { await favBlock(slot, true); },
   async myfavourites(slot) { await favBlock(slot, false); },
   async comments(slot) {
     const d = await api('GET', `/trees/${state.treeId}/comments?recent=1`);
     const list = (d.comments || []).filter((c) => T().has(c.xref)).slice(0, 6);
-    slot.innerHTML = card('Latest comments', list.length ? `<ul class="pg-list">${list.map((c) => `<li><a href="${recHref(c.xref)}#comments">${esc(nameOf(c.xref))}</a>: <span>${esc(c.body.length > 90 ? `${c.body.slice(0, 90)}…` : c.body)}</span> <span class="muted small">${esc(c.authorName || '')}, ${esc(relTime(c.at))}</span></li>`).join('')}</ul>` : '<p class="muted small">No comments yet.</p>');
+    slot.innerHTML = card('Latest comments', list.length ? `<ul class="pg-list">${list.map((c) => `<li><a href="${recHref(c.xref)}#comments">${esc(nameOf(c.xref))}</a>: <span>${esc(c.body.length > 90 ? `${c.body.slice(0, 90)}…` : c.body)}</span> <span class="muted small">${esc(c.authorName || '')}, ${esc(relTime(c.at))}</span></li>`).join('')}</ul>` : '<p class="muted small">No comments yet.</p>', { empty: !list.length });
   },
   async messages(slot) {
     const d = await api('GET', '/messages');
@@ -263,7 +263,7 @@ async function postsBlock(slot, kind, title, max, { titles = false } = {}) {
   slot.innerHTML = card(title, list.length ? (titles ? `<ul class="pg-list">${list.map((p) => `<li><a href="${path}#p${p.id}">${esc(p.title || p.body.slice(0, 80))}</a></li>`).join('')}</ul>`
     : list.map((p) => `<article class="pg-post">${p.title ? `<h3>${esc(p.title)}</h3>` : ''}<div class="pg-md">${md(p.body.length > 600 ? `${p.body.slice(0, 600)}…` : p.body)}</div><div class="muted small">${esc(p.authorName)}, ${esc(relTime(p.at))}</div></article>`).join(''))
     : `<p class="muted small">${kind === 'journal' ? 'Your private notes. Only you see them.' : 'Nothing yet.'}</p>`,
-  { more: `<a class="small" href="${path}">${d.canWrite ? (list.length ? 'All, or write one' : 'Write one') : 'All'}</a>` });
+  { more: `<a class="small" href="${path}">${d.canWrite ? (list.length ? 'All, or write one' : 'Write one') : 'All'}</a>`, empty: !list.length && kind !== 'journal' });
 }
 
 async function favBlock(slot, shared) {
@@ -272,7 +272,7 @@ async function favBlock(slot, shared) {
   const canEdit = shared ? d.canTree : true;
   slot.innerHTML = card(shared ? 'Favourites' : 'My favourites', list.length ? `<ul class="pg-list pg-favs">${list.map((f) => `<li>${f.xref ? recLink(f.xref) : `<a href="${esc(f.url)}"${f.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(f.title || f.url)}</a>`}${f.note ? ` <span class="muted small">${esc(f.note)}</span>` : ''}${canEdit ? ` <button type="button" class="icon-btn small" data-del="${f.id}" aria-label="Remove">×</button>` : ''}</li>`).join('')}</ul>`
     : `<p class="muted small">${shared ? 'Managers can add people and links everyone should find quickly.' : 'Star people you look at often (⋯ › Add to my favourites).'}</p>`,
-  { actions: canEdit ? `<button type="button" class="icon-btn small" data-add aria-label="Add">${ICONS.plus}</button>` : '' });
+  { actions: canEdit ? `<button type="button" class="icon-btn small" data-add aria-label="Add">${ICONS.plus}</button>` : '', empty: !list.length && shared });
   const add = $('[data-add]', slot);
   if (add) add.onclick = (e) => addFavourite(e.currentTarget, shared).then(() => favBlock(slot, shared));
   for (const b of $$('[data-del]', slot)) b.onclick = async () => { await api('DELETE', `/trees/${state.treeId}/favourites/${b.dataset.del}`); favBlock(slot, shared); };
@@ -305,12 +305,27 @@ export function homePage() {
       ${atLeast('manager') ? `<div class="pg-row"><a class="btn primary" href="${href('/tools/import')}">${ICONS.import}<span>Import a GEDCOM file</span></a>${atLeast('editor') ? `<button type="button" class="btn" data-add>${ICONS.plus}<span>Add the first person</span></button>` : ''}</div>` : atLeast('editor') ? `<button type="button" class="btn primary" data-add>${ICONS.plus}<span>Add the first person</span></button>` : '<p class="muted">Nothing has been added yet.</p>'}</div>`,
     wire: (el) => { const b = $('[data-add]', el); if (b) b.onclick = newPerson; } };
   }
-  const list = homeBlocks();
-  return { title: t.name, html: `<div class="pg-page wide pg-home">
-    <div class="pg-chart-head"><h1>${esc(t.name)}</h1><span class="pg-grow"></span>
-      <button type="button" class="btn" data-act="find">${ICONS.search}<span>Find a person</span></button>
-      ${atLeast('editor') ? `<button type="button" class="btn" data-act="add">${ICONS.plus}<span>Add</span></button>` : ''}
-      ${atLeast('manager') ? `<button type="button" class="btn ghost" data-layout title="Choose what the home page shows">${ICONS.settings || ICONS.pencil}<span>Arrange</span></button>` : ''}</div>
+  const list = homeBlocks().filter((b) => b.type !== 'person');
+  const me = t.person && T().has(t.person) ? t.person : null;
+  const start = (t.home && T().has(t.home) ? t.home : me) || (people()[0] || '');
+  const surnameCount = new Set(people().map((x) => (T().sum(x).sort || '').split(',')[0]).filter((n) => n && !n.startsWith('@'))).size;
+  const quick = [['/charts', 'chart', 'Charts'], ['/people', 'people', 'People'], ['/calendar', 'cake', 'Calendar'], ['/map', 'map', 'Map'], ['/media', 'gallery', 'Pictures'], ['/reports', 'print', 'Reports']];
+  return { title: t.name, html: `<div class="pg-page wide pg-home pg-home-tree">
+    <section class="pg-hero">
+      <div class="pg-hero-main">
+        <h1>${esc(t.name)}</h1>
+        <p class="muted">${people().length.toLocaleString()} people · ${(t.families || T().ofType('FAM').length).toLocaleString()} families · ${surnameCount.toLocaleString()} surnames</p>
+        <button type="button" class="pg-hero-search" data-act="find">${ICONS.search}<span>Find someone in the tree</span><kbd>Ctrl K</kbd></button>
+        <nav class="pg-quick">${quick.map(([u, ic, l]) => `<a href="${href(u)}">${ICONS[ic] || ''}<span>${l}</span></a>`).join('')}</nav>
+      </div>
+      ${start ? `<div class="pg-hero-person"><div class="muted small">${me && me === start ? 'You' : 'Start from'}</div>
+        <div class="pg-row">${thumb(start, { size: 56 })}<div><a class="big" href="${recHref(start)}">${esc(nameOf(start))}</a><div class="muted small">${esc(lifespan(start))}</div></div></div>
+        <div class="pg-row wrap"><a class="btn small primary" href="${href(`/chart/tree/${encodeURIComponent(start)}`)}">${ICONS.family}<span>Interactive tree</span></a><a class="btn small" href="${href(`/chart/pedigree/${encodeURIComponent(start)}`)}">${ICONS.chart}<span>Ancestors</span></a><a class="btn small" href="${href(`/chart/descendants/${encodeURIComponent(start)}`)}">${ICONS.tree}<span>Descendants</span></a></div>
+        ${!t.home && atLeast('manager') ? '<p class="muted small">Choose who the tree starts from in Tree settings.</p>' : ''}</div>` : ''}
+    </section>
+    <div class="pg-row pg-home-tools"><span class="pg-grow"></span>
+      ${atLeast('editor') ? `<button type="button" class="btn small ghost" data-act="add">${ICONS.plus}<span>Add</span></button>` : ''}
+      ${atLeast('manager') ? `<button type="button" class="btn small ghost" data-layout title="Choose what the home page shows">${ICONS.settings || ICONS.pencil}<span>Arrange</span></button>` : ''}</div>
     ${blocksHtml(list)}</div>`,
   wire: (el) => {
     wireBlocks(el, list);

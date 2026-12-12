@@ -315,14 +315,16 @@ export function chartPage(kind, x, b, params) {
     : kind === 'tree' ? treeView(x, box) : kind === 'family' ? family(x) : kind === 'compact' ? compact(x, gens) : kind === 'lifespans' ? lifespans([...new Set([...closeFamily(x), ...extra])]) : timeline(x);
   const body = kind === 'book' ? `<div class="pg-book">${familyBook(x, gens)}</div>` : kind === 'ancestorlist' ? `<div class="pg-anc">${ancestorList(x, gens)}</div>` : kind === 'descendantlist' ? `<div class="pg-anc">${descendantList(x, gens)}</div>`
     : c ? chartFrame(c, kind) : '<p class="muted">Nothing to show yet.</p>';
-  const tabs = Object.entries(KINDS).map(([id, kk]) => `<a class="${id === kind ? 'on' : ''}" href="${href(`/chart/${id}/${encodeURIComponent(x)}`)}">${kk.title}</a>`).join('');
+  const relHref = href(`/chart/relationship/${encodeURIComponent((state.info && state.info.person) || x)}/${encodeURIComponent(x)}`);
+  const opts = Object.entries(KINDS).map(([id, kk]) => `<option value="${href(`/chart/${id}/${encodeURIComponent(x)}`)}"${id === kind ? ' selected' : ''}>${esc(kk.title)}</option>`).join('') + `<option value="${relHref}">Relationship</option>`;
   return { title: `${k.title}: ${nameOf(x)}`, html: `<div class="pg-page wide pg-chartpage">
-    <nav class="pg-tabs">${tabs}<a href="${href(`/chart/relationship/${encodeURIComponent((state.info && state.info.person) || x)}/${encodeURIComponent(x)}`)}">Relationship</a></nav>
-    <div class="pg-chart-head"><h1><a href="${recHref(x)}">${esc(nameOf(x))}</a></h1>
-      ${k.opt ? `<label class="pg-inline">Generations <select data-gens>${Array.from({ length: k.max - 1 }, (_, i) => i + 2).map((n) => `<option${n === gens ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
-      <button type="button" class="btn small ghost" data-pick="root">${ICONS.search}<span>Someone else</span></button>
+    <div class="pg-chartbar">
+      <label class="pg-chartpick">${ICONS.chart}<select data-kind aria-label="Chart">${opts}</select></label>
+      <div class="pg-chartwho"><a href="${recHref(x)}">${esc(nameOf(x))}</a> <span class="muted small">${esc(lifespan(x))}</span></div>
+      <button type="button" class="btn small" data-pick="root">${ICONS.search}<span>Someone else</span></button>
+      ${k.opt ? `<label class="pg-inline small">Generations <select data-gens>${Array.from({ length: k.max - 1 }, (_, i) => i + 2).map((n) => `<option${n === gens ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
       ${kind === 'lifespans' ? `<button type="button" class="btn small ghost" data-pick="add">${ICONS.plus}<span>Add a person</span></button>` : ''}
-      ${kind === 'tree' ? `<button type="button" class="btn small ghost" data-tv="up">Open all ancestors</button><button type="button" class="btn small ghost" data-tv="down">Open 3 generations down</button><button type="button" class="btn small ghost" data-tv="reset">Reset</button>` : ''}
+      ${kind === 'tree' ? `<span class="pg-grow"></span><button type="button" class="btn small ghost" data-tv="up">All ancestors</button><button type="button" class="btn small ghost" data-tv="down">3 generations down</button><button type="button" class="btn small ghost" data-tv="reset">Reset</button>` : ''}
       ${k.html ? `<button type="button" class="btn small ghost" data-printpage>${ICONS.print}<span>Print</span></button>` : ''}</div>
     ${body}
     ${k.html ? '' : `<p class="muted small">Drag to move, scroll or pinch to zoom. ${kind === 'tree' ? 'Use + and − to open and close branches. Click a person for details.' : `Click a person to ${kind === 'lifespans' ? 'open their page' : 'centre the chart on them'}.`}</p>`}</div>`, wire: (el) => wireChart(el, kind, x, b, params) };
@@ -343,6 +345,8 @@ function chartFrame(c, kind) {
 }
 
 function wireChart(el, kind, x, b, params) {
+  const kp = el.querySelector('[data-kind]');
+  if (kp) kp.onchange = () => { location.hash = kp.value; };
   const bl = el.querySelector('[data-blood]');
   if (bl) bl.onchange = () => { location.hash = href(`/chart/relationship/${encodeURIComponent(x)}/${encodeURIComponent(b)}${bl.checked ? '?blood=1' : ''}`); };
   const pr = el.querySelector('[data-printpage]');
@@ -366,6 +370,8 @@ function wireChart(el, kind, x, b, params) {
   // Fit, but never blow a small chart up past its real size.
   const fit = () => { vb = svg.dataset.vb.split(' ').map(Number); set(); const r = svg.getBoundingClientRect(); const f = Math.min(r.width / vb[2], r.height / vb[3]); if (f > 1) zoom(f); };
   fit();
+  // A big tree on a small screen: start at a readable size around the chosen person instead.
+  if (kind === 'tree') { const r = svg.getBoundingClientRect(); const f = r.width / vb[2]; if (f < 0.7) { const w = r.width / 0.8; const hh = (r.height / r.width) * w; vb = [-w / 2 + 95, -hh / 2, w, hh]; set(); } }
   el.querySelector('.pg-chart-tools').onclick = (e) => {
     const z = e.target.closest('[data-z]');
     if (!z) return;

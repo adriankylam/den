@@ -1,7 +1,7 @@
 // Record pages: person, family, source, repository, note, media, place.
 import { esc, h, $, $$, ICONS, menu, toast, relTime, dateTime } from './ui.js';
 import { state, api, mediaUrl, atLeast } from './store.js';
-import { T, tid, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, placeHref, thumb, factRow, facts, birthOf, noteText, linkify, sexWord, isPrivate, parse, first, all, find, ptr, formatDate, parseDate, md } from './fmt.js';
+import { T, tid, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, placeHref, thumb, factRow, facts, birthOf, noteText, linkify, sexWord, isPrivate, parse, first, all, find, ptr, formatDate, parseDate, md, sexClass } from './fmt.js';
 import { relationship } from './rel.js';
 import { parseName, readFact } from './gedcom.js';
 import * as edit from './edit.js';
@@ -107,6 +107,7 @@ export function personPage(x) {
       <div class="pg-head-main">
         <h1>${esc(nm.prefix ? `${nm.prefix} ` : '')}${esc(nm.full || '(no name)')}${nm.nick ? ` <span class="muted">“${esc(nm.nick)}”</span>` : ''}</h1>
         <p class="pg-head-sub">${esc(lifespan(x))}${living ? ' <span class="pg-badge">living</span>' : ''}${resn ? ` <span class="pg-badge warn" title="Restriction">${ICONS.shield}${esc(resn)}</span>` : ''} <span class="muted small">${sex === 'M' ? 'Male' : sex === 'F' ? 'Female' : sex === 'X' ? 'Other' : ''}</span></p>
+        ${headFacts(x)}
         ${rel ? `<p class="pg-rel">${rel}</p>` : ''}
         <div class="pg-head-actions">
           ${atLeast('editor') ? `<button type="button" class="btn small" data-act="edit-menu">${ICONS.pencil}<span>Edit</span></button>` : ''}
@@ -141,6 +142,15 @@ export function personPage(x) {
     </div>${famNavigator(x)}</div>
   </article>`;
   return html;
+}
+
+// Born and died, one line each, under the name.
+function headFacts(x) {
+  const n = T().node(x);
+  const pick = (tags) => { for (const tg of tags) { const f = find(n, tg); if (f) { const d = first(f, 'DATE'); const pl = first(f, 'PLAC'); if (d || pl) return [d ? formatDate(parseDate(d), { short: true }) : '', pl ? pl.split(',').slice(0, 2).join(',').trim() : ''].filter(Boolean).join(', '); } } return ''; };
+  const b = pick(['BIRT', 'CHR', 'BAPM']); const d = pick(['DEAT', 'BURI', 'CREM']);
+  if (!b && !d) return '';
+  return `<p class="pg-head-facts">${b ? `<b><span>Born</span> ${esc(b)}</b>` : ''}${d ? `<b><span>Died</span> ${esc(d)}</b>` : ''}</p>`;
 }
 
 // The family navigator (webtrees sidebar): every close relative, one click away.
@@ -231,7 +241,7 @@ function famDate(f) {
 
 function partnerCard(x, label) {
   if (!x) return `<div class="pg-pcard empty"><span class="muted small">${esc(label)}</span><span class="muted">Unknown</span></div>`;
-  return `<a class="pg-pcard ${isPrivate(x) ? 'private' : ''}" href="${recHref(x)}">${thumb(x, { size: 40 })}<span><span class="muted small">${esc(label)}</span><strong>${esc(nameOf(x))}</strong><span class="muted small">${esc(lifespan(x))}</span></span></a>`;
+  return `<a class="pg-pcard ${isPrivate(x) ? 'private' : sexClass(x)}" href="${recHref(x)}">${thumb(x, { size: 40 })}<span><span class="muted small">${esc(label)}</span><strong>${esc(nameOf(x))}</strong><span class="muted small">${esc(lifespan(x))}</span></span></a>`;
 }
 
 export function gallery(list) {

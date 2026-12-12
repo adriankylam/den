@@ -24,33 +24,36 @@ function sidebar() {
   const t = state.info;
   const link = (path, icon, label, extra = '') => `<a class="pg-nav" href="${href(path)}" data-path="${esc(path)}">${ICONS[icon] || ''}<span>${label}</span>${extra}</a>`;
   const trees = state.me.trees;
+  const fold = (id, label, inner) => `<details class="pg-nav-group pg-fold" data-fold="${id}"${localStorage.getItem(`pg-fold-${id}`) === '1' ? ' open' : ''}><summary class="pg-fold-head">${ICONS.chevron || ''}<span>${label}</span></summary>${inner}</details>`;
   body.innerHTML = `${t ? `
     <button type="button" class="pg-tree-switch" data-act="trees" title="Switch tree">${ICONS.tree}<span>${esc(t.name)}</span>${trees.length > 1 || state.me.admin ? ICONS.chevron || '' : ''}</button>
     <div class="pg-nav-group">
       ${link('', 'home', 'Home')}
-      ${link('/mypage', 'person', 'My page')}
       ${link('/people', 'people', 'People')}
       ${link('/families', 'family', 'Families')}
       ${link('/charts', 'chart', 'Charts')}
       ${link('/lists', 'list', 'Lists')}
       ${link('/calendar', 'cake', 'Calendar')}
-      ${link('/places', 'globe', 'Places')}
       ${link('/map', 'map', 'Map')}
       ${link('/media', 'gallery', 'Pictures')}
+      ${link('/reports', 'print', 'Reports')}
+      ${state.pending && (atLeast('reviewer') || atLeast('editor')) ? link('/review', 'review', 'Review', ` <span class="pg-count">${state.pending}</span>`) : ''}
+    </div>
+    ${fold('more', 'More', `
+      ${link('/mypage', 'person', 'My page')}
+      ${link('/places', 'globe', 'Places')}
       ${atLeast('member') || t.settings.viewersSeeSources ? link('/sources', 'source', 'Sources') : ''}
       ${link('/stats', 'stats', 'Statistics')}
-      ${link('/reports', 'print', 'Reports')}
-    </div>
-    <div class="pg-nav-group">
-      ${atLeast('reviewer') || atLeast('editor') ? link('/review', 'review', 'Review', state.pending ? ` <span class="pg-count">${state.pending}</span>` : '') : ''}
-      ${link('/changes', 'history', 'Recent changes')}
       ${link('/news', 'note', 'News')}
       ${link('/faq', 'comment', 'Questions')}
-      ${link('/tools', 'settings', 'Tools')}
+      ${link('/changes', 'history', 'Recent changes')}
       ${link('/cart', 'export', 'Clippings cart')}
+      ${link('/search?adv=1', 'search', 'Advanced search')}`)}
+    ${atLeast('editor') || atLeast('reviewer') || atLeast('manager') ? fold('manage', 'Manage', `
+      ${!state.pending && (atLeast('reviewer') || atLeast('editor')) ? link('/review', 'review', 'Review') : ''}
+      ${atLeast('editor') ? link('/tools', 'settings', 'Tools') : ''}
       ${atLeast('manager') ? link('/members', 'shield', 'Who can see it') : ''}
-      ${atLeast('manager') ? link('/settings', 'pencil', 'Tree settings') : ''}
-    </div>` : ''}
+      ${atLeast('manager') ? link('/settings', 'pencil', 'Tree settings') : ''}`) : ''}` : ''}
     <div class="pg-nav-group pg-nav-me">
       <a class="pg-nav" href="#/messages" data-path="#messages">${ICONS.mail || ICONS.comment}<span>Messages</span>${state.me.messages ? ` <span class="pg-count">${state.me.messages}</span>` : ''}</a>
       <a class="pg-nav" href="#/notifications" data-path="#notifications">${ICONS.bell}<span>Notifications</span>${state.me.unread ? ` <span class="pg-count">${state.me.unread}</span>` : ''}</a>
@@ -70,7 +73,10 @@ function markNav() {
     if (hit && (!best || p.length > best.dataset.path.length)) best = a;
   }
   $$('.pg-nav', side).forEach((a) => a.classList.toggle('on', a === best));
+  if (best) { const f = best.closest('details.pg-fold'); if (f) f.open = true; }
 }
+
+side.addEventListener('toggle', (e) => { const f = e.target.closest && e.target.closest('details.pg-fold'); if (f) localStorage.setItem(`pg-fold-${f.dataset.fold}`, f.open ? '1' : '0'); }, true);
 
 side.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
@@ -264,18 +270,36 @@ function peoplePage(params) {
     return { title: surname || 'No surname', html: `<div class="pg-page wide"><p class="pg-crumbs small"><a href="${href('/people')}">All surnames</a></p><h1>${esc(surname || 'No surname')} <span class="muted">${xs.length}</span></h1>
       <table class="pg-table pg-people"><thead><tr><th>Name</th><th>Born</th><th>Died</th><th></th></tr></thead><tbody>${xs.map(personRow).join('')}</tbody></table></div>` };
   }
-  const pick = letter || (all_.length > 60 ? letters[0] : null);
-  const shown = pick ? all_.filter((s) => s.name[0].toUpperCase() === pick) : all_;
-  const noSurname = T().ofType('INDI').filter((r) => !r.stub && !all(T().node(r.xref), 'NAME').some((nm) => parseName(nm.value, nm).surname)).length;
-  const priv = T().ofType('INDI').filter((r) => r.stub).length;
-  return { title: 'People', html: `<div class="pg-page wide"><div class="pg-chart-head"><h1>People</h1><span class="pg-grow"></span><form class="pg-search" data-search><input type="search" name="q" placeholder="Search names, places, dates" aria-label="Search"><button class="btn">${ICONS.search}</button></form></div>
-    <p class="muted small">${T().ofType('INDI').length - priv} people${priv ? `, ${priv} private` : ''}, ${all_.length} surnames · <a href="${href('/people?given=1')}">By first name</a> · <a href="${href('/branches')}">Branches</a></p>
-    ${all_.length > 60 ? letterBar(letters, href('/people?l='), pick) : ''}
-    <ul class="pg-list cols pg-surnames">${shown.map((s) => `<li><a href="${href(`/people?surname=${encodeURIComponent(s.name)}`)}">${esc(s.name)}</a> <span class="muted small">${s.n}</span></li>`).join('')}${noSurname && !pick ? `<li><a href="${href('/people?surname=')}"><em>No surname</em></a> <span class="muted small">${noSurname}</span></li>` : ''}</ul></div>`,
-  wire: wireSearchForm };
+  const everyone = T().ofType('INDI').filter((r) => !r.stub).map((r) => r.xref);
+  const priv = T().ofType('INDI').length - everyone.length;
+  const big = everyone.length > 2000;
+  const pick = letter || (big ? letters[0] : null);
+  const inLetter = (x) => !pick || (T().sum(x).sort || '').toUpperCase().startsWith(pick);
+  const rows = everyone.filter(inLetter).sort((a, b) => (T().sum(a).sort || '').localeCompare(T().sum(b).sort || '') || ((T().sum(a).bsort ?? 9e9) - (T().sum(b).bsort ?? 9e9)));
+  const top = [...all_].sort((a, b) => b.n - a.n).slice(0, 24);
+  return { title: 'People', html: `<div class="pg-page wide"><div class="pg-chart-head"><h1>People <span class="muted">${everyone.length}</span></h1><span class="pg-grow"></span>
+    <nav class="pg-seg"><a class="on" href="${href('/people')}">By surname</a><a href="${href('/people?given=1')}">By first name</a><a href="${href('/branches')}">Branches</a></nav></div>
+    <div class="pg-filterbar"><label class="pg-filter">${ICONS.search}<input type="search" data-filter placeholder="Filter by name, year or place" aria-label="Filter people"></label>
+      <select data-sex aria-label="Sex"><option value="">Everyone</option><option value="sex-m">Men</option><option value="sex-f">Women</option></select>
+      <a class="btn small ghost" href="${href('/search?adv=1')}">Advanced search</a></div>
+    <div class="pg-chips">${top.map((sn) => `<a class="pg-chip" href="${href(`/people?surname=${encodeURIComponent(sn.name)}`)}">${esc(sn.name)} <span>${sn.n}</span></a>`).join('')}${all_.length > top.length ? `<a class="pg-chip ghost" href="${href('/lists')}" data-allsurnames>All ${all_.length} surnames</a>` : ''}</div>
+    ${big ? letterBar(letters, href('/people?l='), pick) : ''}
+    <table class="pg-table pg-people"><thead><tr><th>Name</th><th>Born</th><th>Died</th><th></th></tr></thead><tbody data-rows>${rows.map(personRow).join('')}</tbody></table>
+    <p class="muted small" data-none hidden>No one matches.</p>
+    ${priv ? `<p class="muted small">${priv} private ${priv === 1 ? 'person is' : 'people are'} not shown.</p>` : ''}
+    <details class="pg-sec"><summary>All surnames</summary><ul class="pg-list cols pg-surnames">${all_.map((sn) => `<li><a href="${href(`/people?surname=${encodeURIComponent(sn.name)}`)}">${esc(sn.name)}</a> <span class="muted small">${sn.n}</span></li>`).join('')}</ul></details></div>`,
+  wire: (el) => {
+    const f = el.querySelector('[data-filter]'); const sx = el.querySelector('[data-sex]');
+    const trs = [...el.querySelectorAll('[data-rows] tr')];
+    const run = () => {
+      const q = f.value.trim().toLowerCase(); const want = sx.value; let n = 0;
+      for (const tr of trs) { const ok = (!q || tr.textContent.toLowerCase().includes(q)) && (!want || !!tr.querySelector(`.${want}`)); tr.hidden = !ok; if (ok) n++; }
+      el.querySelector('[data-none]').hidden = n > 0;
+    };
+    f.oninput = debounce(run, 120); sx.onchange = run;
+    const all2 = el.querySelector('[data-allsurnames]'); if (all2) all2.onclick = (e) => { e.preventDefault(); const d = el.querySelector('details.pg-sec'); d.open = true; d.scrollIntoView({ behavior: 'smooth' }); };
+  } };
 }
-
-// Everyone by the first letter of their first name (webtrees' given-name initials).
 function startPerson() {
   const t = T(); const i = state.info || {};
   for (const x of [i.person, i.home]) if (x && t.has(x)) return x;
@@ -573,6 +597,15 @@ document.addEventListener('error', (e) => {
   const img = e.target;
   if (img.tagName !== 'IMG' || img.dataset.failed || !img.closest('#main')) return;
   img.dataset.failed = '1';
+  if (img.classList.contains('pg-thumb')) {
+    const w = img.getAttribute('width') || 40;
+    const span = document.createElement('span');
+    span.className = `${img.className} pg-thumb-none`;
+    span.style.cssText = `width:${w}px;height:${w}px`;
+    span.innerHTML = ICONS.person;
+    img.replaceWith(span);
+    return;
+  }
   img.removeAttribute('src');
   img.classList.add('pg-img-missing');
   img.alt = 'File not uploaded';
