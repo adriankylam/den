@@ -1,7 +1,7 @@
 // Run with: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const M = require('../public/mahjong/assets/1.3.1/mahjong.js');
+const M = require('../public/mahjong/assets/1.3.2/mahjong.js');
 
 test('layouts have an even number of tiles, no overlaps, and nothing floating', () => {
   for (const L of M.LAYOUTS) {
@@ -77,8 +77,8 @@ function replay(start, order) {
   return M.won(st);
 }
 
-const Ls = require('../public/mahjong/assets/1.3.1/layouts.js');
-const D = require('../public/mahjong/assets/1.3.1/daily.js');
+const Ls = require('../public/mahjong/assets/1.3.2/layouts.js');
+const D = require('../public/mahjong/assets/1.3.2/daily.js');
 
 test('built-in layouts come in groups and have unique ids', () => {
   const ids = new Set();

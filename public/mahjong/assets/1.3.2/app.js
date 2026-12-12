@@ -149,6 +149,7 @@
     els = pos.map(function (p, i) {
       var el = document.createElement('div');
       el.className = 'tile';
+      el.setAttribute('role', 'button');
       el.id = 't' + i;
       el.dataset.i = i;
       el.style.zIndex = i + 1;

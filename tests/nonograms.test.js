@@ -1,8 +1,8 @@
 // Run with: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const N = require('../public/nonograms/assets/1.8.1/nonogram.js');
-const pack = require('../public/nonograms/assets/1.8.1/puzzles.js');
+const N = require('../public/nonograms/assets/1.8.2/nonogram.js');
+const pack = require('../public/nonograms/assets/1.8.2/puzzles.js');
 
 test('clues are the runs of filled cells', () => {
   const p = N.parse(['##.#.', '.....', '#####']);
@@ -67,7 +67,7 @@ test('lookahead solves what line logic alone cannot, and rates it', () => {
   assert.equal(N.rate(heart.w, heart.h, N.clues(heart)), 'easy');
 });
 
-const big = require('../public/nonograms/assets/1.8.1/big.js');
+const big = require('../public/nonograms/assets/1.8.2/big.js');
 function unpack(b64, size) {
   const bytes = Buffer.from(b64, 'base64'), rows = [];
   for (let r = 0; r < size; r++) {
@@ -108,7 +108,7 @@ test('the hard pools hold hard grids with one logical answer', () => {
   }
 });
 
-const chapters = require('../public/nonograms/assets/1.8.1/chapters.js');
+const chapters = require('../public/nonograms/assets/1.8.2/chapters.js');
 const KEY = '123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 test('every colour chapter picture has one logical answer and a colour for each cell', () => {
@@ -146,7 +146,7 @@ test('clue numbers grey once their run is closed off from either end', () => {
 
 test('made puzzles round-trip through a share code', () => {
   global.Nonogram = N;
-  const M = require('../public/nonograms/assets/1.8.1/maker.js');
+  const M = require('../public/nonograms/assets/1.8.2/maker.js');
   const p = { w: 7, h: 5, color: 3, name: 'Café ☕', cells: Array.from({ length: 35 }, (_, i) => (i * 7) % 3 === 0 ? 1 : 0) };
   const code = M.encode(p);
   assert.match(code, /^[A-Za-z0-9_\-.]+$/);

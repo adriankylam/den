@@ -16,7 +16,7 @@
 // pages no longer use are pruned, so VERSION only needs a bump to start afresh.
 self.MINI_SW = {
   name: 'kibble',
-  version: '1.19.1',
+  version: '1.19.2',
   pages: ['/', '/letters/', '/sudoku/', '/nonograms/', '/minesweeper/', '/solitaire/', '/mahjong/', '/2048/'],
   files: [
     '/', '/2048/', '/sudoku/', '/manifest.v7.webmanifest', '/favicon.ico',
@@ -24,11 +24,11 @@ self.MINI_SW = {
     '/2048/assets/1.4.0/style.css', '/2048/assets/1.4.0/game.js', '/2048/assets/1.4.0/app.js',
     '/sudoku/assets/1.4.0/style.css', '/sudoku/assets/1.4.0/boards.js', '/sudoku/assets/1.4.0/app.js',
     '/letters/assets/1.3.1/style.css', '/letters/assets/1.3.1/words.js', '/letters/assets/1.3.1/letters.js', '/letters/assets/1.3.1/app.js',
-    '/nonograms/assets/1.8.1/style.css', '/nonograms/assets/1.8.1/nonogram.js', '/nonograms/assets/1.8.1/puzzles.js', '/nonograms/assets/1.8.1/big.js', '/nonograms/assets/1.8.1/chapters.js', '/nonograms/assets/1.8.1/maker.js', '/nonograms/assets/1.8.1/app.js',
+    '/nonograms/assets/1.8.2/style.css', '/nonograms/assets/1.8.2/nonogram.js', '/nonograms/assets/1.8.2/puzzles.js', '/nonograms/assets/1.8.2/big.js', '/nonograms/assets/1.8.2/chapters.js', '/nonograms/assets/1.8.2/maker.js', '/nonograms/assets/1.8.2/app.js',
     '/minesweeper/assets/1.3.0/style.css', '/minesweeper/assets/1.3.0/mines.js', '/minesweeper/assets/1.3.0/app.js',
     '/solitaire/assets/1.4.0/style.css', '/solitaire/assets/1.4.0/cards.js', '/solitaire/assets/1.4.0/app.js',
-    '/mahjong/assets/1.3.1/style.css', '/mahjong/assets/1.3.1/tiles.js', '/mahjong/assets/1.3.1/layouts.js', '/mahjong/assets/1.3.1/mahjong.js',
-    '/mahjong/assets/1.3.1/daily.js', '/mahjong/assets/1.3.1/sound.js', '/mahjong/assets/1.3.1/app.js',
+    '/mahjong/assets/1.3.2/style.css', '/mahjong/assets/1.3.2/tiles.js', '/mahjong/assets/1.3.2/layouts.js', '/mahjong/assets/1.3.2/mahjong.js',
+    '/mahjong/assets/1.3.2/daily.js', '/mahjong/assets/1.3.2/sound.js', '/mahjong/assets/1.3.2/app.js',
     '/shared/mini.1.4.0.js', '/shared/mini-stats.1.2.0.js',
     '/common/kibble.1.2.0.css', '/common/kibble.1.3.0.js', '/common/game-head.1.1.0.css', '/common/options.1.0.0.css', '/common/options.1.1.0.js',
     '/common/sync.1.0.0.js', '/common/sync.1.0.0.css',
