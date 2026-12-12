@@ -111,6 +111,7 @@ export function personPage(x) {
         ${rel ? `<p class="pg-rel">${rel}</p>` : ''}
         <div class="pg-head-actions">
           ${atLeast('editor') ? `<button type="button" class="btn small" data-act="edit-menu">${ICONS.pencil}<span>Edit</span></button>` : ''}
+          <a class="btn small primary" href="${href(`?p=${encodeURIComponent(x)}&sel=${encodeURIComponent(x)}`)}">${ICONS.family}<span>View in tree</span></a>
           <button type="button" class="btn small" data-act="charts">${ICONS.chart}<span>Charts</span></button>
           <button type="button" class="btn small ghost" data-act="more">${ICONS.dots}</button>
         </div>

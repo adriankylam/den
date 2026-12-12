@@ -320,7 +320,7 @@ export function homePage() {
       </div>
       ${start ? `<div class="pg-hero-person"><div class="muted small">${me && me === start ? 'You' : 'Start from'}</div>
         <div class="pg-row">${thumb(start, { size: 56 })}<div><a class="big" href="${recHref(start)}">${esc(nameOf(start))}</a><div class="muted small">${esc(lifespan(start))}</div></div></div>
-        <div class="pg-row wrap"><a class="btn small primary" href="${href(`/chart/tree/${encodeURIComponent(start)}`)}">${ICONS.family}<span>Interactive tree</span></a><a class="btn small" href="${href(`/chart/pedigree/${encodeURIComponent(start)}`)}">${ICONS.chart}<span>Ancestors</span></a><a class="btn small" href="${href(`/chart/descendants/${encodeURIComponent(start)}`)}">${ICONS.tree}<span>Descendants</span></a></div>
+        <div class="pg-row wrap"><a class="btn small primary" href="${href(`?p=${encodeURIComponent(start)}`)}">${ICONS.family}<span>Open the tree</span></a><a class="btn small" href="${href(`/chart/pedigree/${encodeURIComponent(start)}`)}">${ICONS.chart}<span>Ancestors</span></a><a class="btn small" href="${href(`/chart/descendants/${encodeURIComponent(start)}`)}">${ICONS.tree}<span>Descendants</span></a></div>
         ${!t.home && atLeast('manager') ? '<p class="muted small">Choose who the tree starts from in Tree settings.</p>' : ''}</div>` : ''}
     </section>
     <div class="pg-row pg-home-tools"><span class="pg-grow"></span>

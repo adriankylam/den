@@ -1,26 +1,34 @@
 // Charts as SVG: ancestors (pedigree), descendants, hourglass, fan, family tree (interactive),
 // relationship path and a life timeline. Every chart can be dragged, zoomed, printed and saved.
 import { esc, ICONS, toast } from './ui.js';
-import { state } from './store.js';
-import { T, href, recHref, nameOf, lifespan, isPrivate, shortName, facts, birthOf, formatDate, parseDate } from './fmt.js';
+import { state, mediaUrl } from './store.js';
+import { T, tid, href, recHref, nameOf, lifespan, isPrivate, shortName, facts, birthOf, formatDate, parseDate, mainPhoto } from './fmt.js';
+
 import { relationship, path as relPath, paths as relPaths, step } from './rel.js';
 import { compact, lifespans, closeFamily, ancestorList, descendantList, familyBook } from './charts2.js';
 import { treeView, toggle, expandAll, resetTree, personCard } from './treeview.js';
 
 const BW = 190; const BH = 52; const GX = 40; const GY = 34;
 
+let clipN = 0;
 function box(x, px, py, { root = false, w = BW, small = false } = {}) {
-  if (!x) return `<g transform="translate(${px},${py})" class="cb empty"><rect width="${w}" height="${BH}" rx="8"/><text x="${w / 2}" y="${BH / 2 + 4}" text-anchor="middle">Unknown</text></g>`;
+  if (!x) return `<g transform="translate(${px},${py})" class="cb empty"><rect width="${w}" height="${BH}" rx="10"/><text x="${w / 2}" y="${BH / 2 + 4}" text-anchor="middle">Unknown</text></g>`;
   const priv = isPrivate(x);
   const p = T().person(x) || {};
   const sex = priv ? 'u' : (p.sex || 'U').toLowerCase();
   const name = priv ? 'Private' : small ? shortName(x) : nameOf(x);
   const ls = priv ? '' : lifespan(x);
   const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+  const photo = priv ? null : mainPhoto(x);
+  const initials = priv ? '?' : name.split(/\s+/).filter(Boolean).map((q) => q[0]).filter((c) => /\p{L}/u.test(c)).slice(0, 2).join('').toUpperCase();
+  const id = `cbc${++clipN}`;
+  const av = photo
+    ? `<clipPath id="${id}"><circle cx="24" cy="${BH / 2}" r="16"/></clipPath><circle class="av" cx="24" cy="${BH / 2}" r="16"/><text class="ini" x="24" y="${BH / 2 + 4}" text-anchor="middle">${esc(initials)}</text><image href="${mediaUrl(tid(), photo, { thumb: true, v: T().get(photo).rev })}" x="8" y="${BH / 2 - 16}" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+    : `<circle class="av" cx="24" cy="${BH / 2}" r="16"/><text class="ini" x="24" y="${BH / 2 + 4}" text-anchor="middle">${esc(initials)}</text>`;
   return `<g transform="translate(${px},${py})" class="cb sex-${sex}${root ? ' root' : ''}${priv ? ' private' : ''}" data-x="${esc(x)}" tabindex="0" role="link" aria-label="${esc(name)}">
-    <rect width="${w}" height="${BH}" rx="8"/><rect class="stripe" width="5" height="${BH}" rx="2"/>
-    <text x="14" y="22" class="nm">${esc(clip(name, Math.floor(w / 7.4)))}</text>
-    <text x="14" y="40" class="ls">${esc(ls)}</text></g>`;
+    <rect width="${w}" height="${BH}" rx="10"/>${av}
+    <text x="48" y="22" class="nm">${esc(clip(name, Math.floor((w - 50) / 7.2)))}</text>
+    <text x="48" y="39" class="ls">${esc(ls)}</text></g>`;
 }
 const line = (x1, y1, x2, y2) => `<path class="cl" d="M${x1},${y1}H${(x1 + x2) / 2}V${y2}H${x2}"/>`;
 const vline = (x1, y1, x2, y2) => `<path class="cl" d="M${x1},${y1}V${(y1 + y2) / 2}H${x2}V${y2}"/>`;
@@ -290,6 +298,13 @@ const KINDS = {
 
 export { KINDS as CHART_KINDS };
 
+// The interactive tree on its own, for the tree-first home screen.
+export function treeStage(x) { return chartFrame(treeView(x, box), 'tree'); }
+export function wireTreeStage(el, x, { onPick, onDouble } = {}) {
+  const params = new URLSearchParams(); params.onPick = onPick; params.onDouble = onDouble;
+  wireChart(el, 'tree', x, null, params);
+}
+
 export function chartPage(kind, x, b, params) {
   if (kind === 'relationship') {
     const r = relationship(T(), x, b);
@@ -371,7 +386,9 @@ function wireChart(el, kind, x, b, params) {
   const fit = () => { vb = svg.dataset.vb.split(' ').map(Number); set(); const r = svg.getBoundingClientRect(); const f = Math.min(r.width / vb[2], r.height / vb[3]); if (f > 1) zoom(f); };
   fit();
   // A big tree on a small screen: start at a readable size around the chosen person instead.
-  if (kind === 'tree') { const r = svg.getBoundingClientRect(); const f = r.width / vb[2]; if (f < 0.7) { const w = r.width / 0.8; const hh = (r.height / r.width) * w; vb = [-w / 2 + 95, -hh / 2, w, hh]; set(); } }
+  // The tree starts at a readable size, centred on the chosen person.
+  const centreTree = () => { const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return; const sc = r.width < 700 ? 0.85 : 1; const w = r.width / sc; const hh = r.height / sc; vb = [95 - w / 2, -hh / 2, w, hh]; set(); };
+  if (kind === 'tree') { centreTree(); if (!svg.getBoundingClientRect().height) requestAnimationFrame(centreTree); }
   el.querySelector('.pg-chart-tools').onclick = (e) => {
     const z = e.target.closest('[data-z]');
     if (!z) return;
@@ -421,13 +438,16 @@ function wireChart(el, kind, x, b, params) {
       const g = e.target.closest('[data-x]');
       if (!g) return;
       if (isPrivate(g.dataset.x)) { toast('This person is private'); return; }
+      if (params.onPick) { svg.querySelectorAll('.cb.sel').forEach((n) => n.classList.remove('sel')); g.classList.add('sel'); params.onPick(g.dataset.x); return; }
       const wrap = el.querySelector('.pg-chart');
       wrap.insertAdjacentHTML('beforeend', personCard(g.dataset.x));
       const r = wrap.getBoundingClientRect(); const cd = card();
       cd.style.left = `${Math.min(e.clientX - r.left + 8, r.width - cd.offsetWidth - 8)}px`;
       cd.style.top = `${Math.min(e.clientY - r.top + 8, r.height - cd.offsetHeight - 8)}px`;
     });
-    svg.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const tg = e.target.closest('[data-tog]'); if (tg) { toggle(x, tg.dataset.tog); redraw(); } } });
+    svg.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const tg = e.target.closest('[data-tog]'); if (tg) { toggle(x, tg.dataset.tog); redraw(); return; } const g = e.target.closest('[data-x]'); if (g && params.onPick && !isPrivate(g.dataset.x)) params.onPick(g.dataset.x); } });
+    if (params.onDouble) svg.addEventListener('dblclick', (e) => { const g = e.target.closest('[data-x]'); if (g && !isPrivate(g.dataset.x)) params.onDouble(g.dataset.x); });
+    el.treeApi = { fit, redraw, centre: centreTree, panBy: (dx, dy) => { const r = svg.getBoundingClientRect(); const k = vb[2] / r.width; vb = [vb[0] + dx * k, vb[1] + dy * k, vb[2], vb[3]]; set(); } };
     return;
   }
   svg.addEventListener('click', (e) => {
@@ -446,7 +466,7 @@ function wireChart(el, kind, x, b, params) {
 function saveSvg(svg, name) {
   const clone = svg.cloneNode(true);
   clone.setAttribute('viewBox', svg.dataset.vb);
-  const css = `.cb rect{fill:#fff;stroke:#c9ced6}.cb .stripe{stroke:none}.sex-m .stripe,.fs.sex-m path,.fs.sex-m circle{fill:#9cc0f5}.sex-f .stripe,.fs.sex-f path,.fs.sex-f circle{fill:#f3b4c8}.sex-u .stripe,.sex-x .stripe,.fs.sex-u path{fill:#cfd5dd}.fs path,.fs circle{stroke:#fff}.fs.sex-none path{fill:#f2f4f7}.cl{fill:none;stroke:#9aa3ad;stroke-width:1.5}text{font:13px sans-serif;fill:#222}.ls{font-size:11px;fill:#666}.nm{font-weight:600}`;
+  const css = `.cb rect{fill:#fff;stroke:#c9ced6}.cb .stripe{stroke:none}.av{fill:#e8edf5}.sex-m .av{fill:#9cc0f5}.sex-f .av{fill:#f3b4c8}.ini{font-size:12px;font-weight:600;fill:#fff}.sex-m .stripe,.fs.sex-m path,.fs.sex-m circle{fill:#9cc0f5}.sex-f .stripe,.fs.sex-f path,.fs.sex-f circle{fill:#f3b4c8}.sex-u .stripe,.sex-x .stripe,.fs.sex-u path{fill:#cfd5dd}.fs path,.fs circle{stroke:#fff}.fs.sex-none path{fill:#f2f4f7}.cl{fill:none;stroke:#9aa3ad;stroke-width:1.5}text{font:13px sans-serif;fill:#222}.ls{font-size:11px;fill:#666}.nm{font-weight:600}`;
   clone.insertAdjacentHTML('afterbegin', `<style>${css}</style>`);
   const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
   const a = document.createElement('a');

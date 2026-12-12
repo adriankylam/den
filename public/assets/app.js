@@ -11,6 +11,7 @@ import { reviewPage, changesPage, membersPage, settingsPage, accountPage, notifi
 import { pickPerson, newPerson, newSource, editRepo } from './edit.js';
 import { homePage, myPage, postsPage, messagesPage, researchPage } from './blocks.js';
 import { cartPage } from './cart.js';
+import { treeHome } from './treehome.js';
 import { reportsIndex, listReport, REPORTS } from './reports.js';
 
 const main = $('#main');
@@ -28,7 +29,8 @@ function sidebar() {
   body.innerHTML = `${t ? `
     <button type="button" class="pg-tree-switch" data-act="trees" title="Switch tree">${ICONS.tree}<span>${esc(t.name)}</span>${trees.length > 1 || state.me.admin ? ICONS.chevron || '' : ''}</button>
     <div class="pg-nav-group">
-      ${link('', 'home', 'Home')}
+      ${link('', 'family', 'Tree')}
+      ${link('/dashboard', 'home', 'Dashboard')}
       ${link('/people', 'people', 'People')}
       ${link('/families', 'family', 'Families')}
       ${link('/charts', 'chart', 'Charts')}
@@ -119,8 +121,8 @@ function show(page) {
   document.title = page.title ? `${page.title} · Pedigree` : 'Pedigree';
   $('.pg-menu-btn', main).onclick = openSide;
   if (page.wire) page.wire(main);
-  for (const b of $$('.pg-home [data-act="find"]', main)) b.onclick = (e) => findPerson(e.currentTarget);
-  for (const b of $$('.pg-home [data-act="add"]', main)) b.onclick = (e) => addMenu(e.currentTarget);
+  for (const b of $$('.pg-home [data-act="find"], .th [data-act="find"]', main)) b.onclick = (e) => findPerson(e.currentTarget);
+  for (const b of $$('.pg-home [data-act="add"], .th [data-act="add"]', main)) b.onclick = (e) => addMenu(e.currentTarget);
   markNav();
 }
 
@@ -161,7 +163,8 @@ async function route() {
 
 function pageFor(sub, rest, params) {
   switch (sub) {
-    case '': return homePage();
+    case '': return treeHome(params) || homePage();
+    case 'dashboard': return homePage();
     case 'x': return recordPage(rest[0]);
     case 'people': return peoplePage(params);
     case 'families': return familiesPage(params);
@@ -595,6 +598,7 @@ window.addEventListener('hashchange', route);
 // A picture whose file isn't uploaded yet: show the empty frame instead of a broken image.
 document.addEventListener('error', (e) => {
   const img = e.target;
+  if (img.tagName === 'image' && img.closest && img.closest('#main')) { img.remove(); return; }
   if (img.tagName !== 'IMG' || img.dataset.failed || !img.closest('#main')) return;
   img.dataset.failed = '1';
   if (img.classList.contains('pg-thumb')) {
