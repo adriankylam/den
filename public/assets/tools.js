@@ -126,7 +126,81 @@ export function statsPage() {
       <section class="pg-sec"><h2>Popular names for girls</h2>${bars(topN(givenF, 10))}</section>
       <section class="pg-sec full"><h2>Births by decade</h2>${bars(dec.map(([k, v]) => [`${k}s`, v]))}</section>
       ${most ? `<section class="pg-sec"><h2>Largest family</h2><p>${recLink(most)} with ${t.family(most).chil.length} children.</p></section>` : ''}
+      ${moreStats(ps, fams)}
     </div></div>` };
+}
+
+// The rest of webtrees' statistics: by century and month, ages, places, families.
+function moreStats(ps, fams) {
+  const t = T();
+  const nowY = new Date().getFullYear();
+  const inc = (m, k, n = 1) => m.set(k, (m.get(k) || 0) + n);
+  const ordinal = (n) => { const t2 = n % 100; const t1 = n % 10; return `${n}${t2 >= 11 && t2 <= 13 ? 'th' : t1 === 1 ? 'st' : t1 === 2 ? 'nd' : t1 === 3 ? 'rd' : 'th'}`; };
+  const cent = (y) => `${ordinal(Math.floor(y / 100) + 1)} century`;
+  const bCent = new Map(); const dCent = new Map(); const mCent = new Map(); const ageByCent = new Map();
+  const bMonth = new Array(12).fill(0); const dMonth = new Array(12).fill(0); const mMonth = new Array(12).fill(0);
+  const bPlace = new Map(); const dPlace = new Map(); const mPlace = new Map();
+  const ageBands = new Map(); const kidsDist = new Map(); const firstChild = [];
+  const oldestLiving = []; const grandkids = []; const marriages = new Map();
+  let withSources = 0;
+  const factOf = (n, tags) => tags.map((tag) => find(n, tag)).find((f) => f && (first(f, 'DATE') || first(f, 'PLAC')));
+  for (const x of ps) {
+    const n = t.node(x); const s = t.person(x);
+    if (n.children.some((c) => c.tag === 'SOUR' || (c.children || []).some((k) => k.tag === 'SOUR'))) withSources++;
+    const b = factOf(n, ['BIRT', 'CHR', 'BAPM']); const d = factOf(n, ['DEAT', 'BURI', 'CREM']);
+    const bd = b ? parseDate(first(b, 'DATE')) : null; const dd = d ? parseDate(first(d, 'DATE')) : null;
+    if (bd && bd.year) inc(bCent, Math.floor(bd.year / 100));
+    if (dd && dd.year) inc(dCent, Math.floor(dd.year / 100));
+    if (bd && bd.d1 && bd.d1.m && !bd.qual) bMonth[bd.d1.m - 1]++;
+    if (dd && dd.d1 && dd.d1.m && !dd.qual) dMonth[dd.d1.m - 1]++;
+    if (b && first(b, 'PLAC')) inc(bPlace, placeParts(first(b, 'PLAC'))[0]);
+    if (d && first(d, 'PLAC')) inc(dPlace, placeParts(first(d, 'PLAC'))[0]);
+    if (s.by != null && s.dy != null && s.dy >= s.by && s.dy - s.by < 125) {
+      const age = s.dy - s.by;
+      const c = Math.floor(s.dy / 100); const e = ageByCent.get(c) || [0, 0]; ageByCent.set(c, [e[0] + age, e[1] + 1]);
+      inc(ageBands, Math.min(10, Math.floor(age / 10)));
+    }
+    if (t.isLiving(x) && s.by != null && nowY - s.by < 120) oldestLiving.push({ x, age: nowY - s.by });
+    const nk = t.children(x).length;
+    if (nk) { const g = t.children(x).reduce((sum, c) => sum + t.children(c).length, 0); if (g) grandkids.push({ x, n: g }); }
+    inc(marriages, Math.min(4, t.fams(x).length));
+    const kidYears = t.children(x).map((c) => t.person(c) && t.person(c).by).filter((y) => y != null);
+    if (s.by != null && kidYears.length) { const a = Math.min(...kidYears) - s.by; if (a > 12 && a < 70) firstChild.push(a); }
+  }
+  for (const f of fams) {
+    const fam = t.family(f.xref);
+    inc(kidsDist, Math.min(10, fam.chil.length));
+    const m = find(t.node(f.xref), 'MARR');
+    const md = m ? parseDate(first(m, 'DATE')) : null;
+    if (md && md.year) inc(mCent, Math.floor(md.year / 100));
+    if (md && md.d1 && md.d1.m && !md.qual) mMonth[md.d1.m - 1]++;
+    if (m && first(m, 'PLAC')) inc(mPlace, placeParts(first(m, 'PLAC'))[0]);
+  }
+  const byKey = (m, label) => [...m.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [label(k), v]);
+  const top = (m, n = 10) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+  const months = (arr) => arr.map((v, i) => [MONTH_NAMES[i].slice(0, 3), v]);
+  const sec = (title, body, full = false) => `<section class="pg-sec${full ? ' full' : ''}"><h2>${title}</h2>${body}</section>`;
+  const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : '–');
+  const name = (c) => cent(c * 100);
+  return [
+    sec('People with a source', `<p><strong>${ps.length ? Math.round((withSources / ps.length) * 100) : 0}%</strong> of people have at least one source cited.</p>`),
+    sec('Average age when first becoming a parent', `<p><strong>${avg(firstChild)}</strong> years</p>`),
+    sec('Births by century', bars(byKey(bCent, name))),
+    sec('Deaths by century', bars(byKey(dCent, name))),
+    sec('Average age at death, by century', bars([...ageByCent.entries()].sort((a, b) => a[0] - b[0]).map(([c, [sum, n]]) => [name(c), Math.round(sum / n)]), { unit: ' yrs' })),
+    sec('Age at death', bars([...ageBands.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k === 10 ? '100+' : `${k * 10}–${k * 10 + 9}`, v]))),
+    sec('Marriages by century', bars(byKey(mCent, name))),
+    sec('Children per family', bars([...kidsDist.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k === 10 ? '10+' : String(k), v]))),
+    sec('Number of marriages per person', bars([...marriages.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k === 4 ? '4+' : String(k), v]))),
+    sec('Month of birth', bars(months(bMonth))),
+    sec('Month of death', bars(months(dMonth))),
+    sec('Month of marriage', bars(months(mMonth))),
+    sec('Where people were born', bars(top(bPlace))),
+    sec('Where people died', bars(top(dPlace))),
+    sec('Where people married', bars(top(mPlace))),
+    sec('Oldest living people', oldestLiving.length ? `<ol class="pg-list">${oldestLiving.sort((a, b) => b.age - a.age).slice(0, 10).map((o) => `<li>${personLink(o.x)} <span class="muted">about ${o.age}</span></li>`).join('')}</ol>` : '<p class="muted small">None you can see.</p>'),
+    sec('Most grandchildren', grandkids.length ? `<ol class="pg-list">${grandkids.sort((a, b) => b.n - a.n).slice(0, 10).map((o) => `<li>${personLink(o.x)} <span class="muted">${o.n}</span></li>`).join('')}</ol>` : '<p class="muted small">None recorded.</p>'),
+  ].join('');
 }
 
 // ---------- Map (OpenStreetMap tiles, places that have coordinates) ----------

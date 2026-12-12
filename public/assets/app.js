@@ -11,6 +11,7 @@ import { reviewPage, changesPage, membersPage, settingsPage, accountPage, notifi
 import { pickPerson, newPerson, newSource, editRepo } from './edit.js';
 import { homePage, myPage, postsPage, messagesPage, researchPage } from './blocks.js';
 import { cartPage } from './cart.js';
+import { reportsIndex, listReport, REPORTS } from './reports.js';
 
 const main = $('#main');
 const side = $('#side');
@@ -37,6 +38,7 @@ function sidebar() {
       ${link('/media', 'gallery', 'Pictures')}
       ${atLeast('member') || t.settings.viewersSeeSources ? link('/sources', 'source', 'Sources') : ''}
       ${link('/stats', 'stats', 'Statistics')}
+      ${link('/reports', 'print', 'Reports')}
     </div>
     <div class="pg-nav-group">
       ${atLeast('reviewer') || atLeast('editor') ? link('/review', 'review', 'Review', state.pending ? ` <span class="pg-count">${state.pending}</span>` : '') : ''}
@@ -166,7 +168,8 @@ function pageFor(sub, rest, params) {
     case 'calendar': return calendarPage(params);
     case 'stats': return statsPage();
     case 'map': return mapPage(params);
-    case 'report': return reportPage(rest[0], rest[1]);
+    case 'reports': return reportsIndex();
+    case 'report': return REPORTS[rest[0]] && !['person', 'family', 'ancestors', 'descendants'].includes(rest[0]) ? listReport(rest[0], rest[1], params) : reportPage(rest[0], rest[1]);
     case 'tools': return toolsPage(rest[0], params);
     case 'mypage': return myPage();
     case 'news': return postsPage('news', params);

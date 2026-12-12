@@ -431,3 +431,9 @@ blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--min
 .pg-book-page h2 { margin: 0 0 2px; font-size: 18px; }
 .pg-book-fam h3 { font-size: 15px; margin: 10px 0 4px; }
 @media print { .pg-book-page { border: 0; padding: 0; page-break-inside: avoid; } }
+
+/* ---------- Reports index ---------- */
+.pg-report-card summary { cursor: pointer; display: grid; gap: 2px; list-style: none; }
+.pg-report-card summary::-webkit-details-marker { display: none; }
+.pg-report-card[open] summary { margin-bottom: 10px; }
+.pg-report-card form { display: grid; gap: 6px; }
