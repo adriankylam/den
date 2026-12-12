@@ -4,7 +4,7 @@
 
 import { router, json, error } from './lib/http.js';
 import { getGraph, dropGraph } from './graph.js';
-import { visibility, stub, redact, can, treeSettings, DEFAULT_SETTINGS } from './privacy.js';
+import { visibility, stub, redact, can, treeSettings, DEFAULT_SETTINGS, HISTORIC_LISTS, cleanBlocks, cleanFactRules } from './privacy.js';
 import { columns } from './records.js';
 import { changeRoutes, userNames } from './changes.js';
 import { inboxRoutes, notify, unread } from './inbox.js';
@@ -12,9 +12,15 @@ import { pushRoutes, vapidKeys } from './push.js';
 import { peopleRoutes } from './people.js';
 import { mediaRoutes } from './media.js';
 import { deviceRoutes } from './devices.js';
+import { extraRoutes, messageRoutes } from './extras.js';
 import { ROLES, membership, treeRole, treeIds } from './roles.js';
 
-const PAGE = 1000; // records per sync page
+const PAGE = 1000;
+
+async function unreadMessages(env, email) {
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM (SELECT 1 FROM messages WHERE recipient = ? AND read = 0 AND gone_recipient = 0 ORDER BY id DESC LIMIT 100)').bind(email).first();
+  return r ? r.n : 0;
+} // records per sync page
 
 const clean = (s, n) => String(s ?? '').trim().slice(0, n);
 async function body(req) { try { return await req.json(); } catch { return null; } }
@@ -117,9 +123,17 @@ const treeRoutes = {
     if (b.settings && typeof b.settings === 'object') {
       for (const k of Object.keys(DEFAULT_SETTINGS)) {
         if (b.settings[k] === undefined) continue;
-        settings[k] = typeof DEFAULT_SETTINGS[k] === 'boolean' ? !!b.settings[k] : String(b.settings[k]).slice(0, 40);
+        const d = DEFAULT_SETTINGS[k];
+        const v = b.settings[k];
+        if (typeof d === 'boolean') settings[k] = !!v;
+        else if (typeof d === 'number') settings[k] = Number.isFinite(Number(v)) ? Number(v) : d;
+        else if (k === 'blocks') settings[k] = Array.isArray(v) ? cleanBlocks(v) : d;
+        else if (k === 'factRules') settings[k] = cleanFactRules(v);
+        else if (k === 'historic') settings[k] = Array.isArray(v) ? [...new Set(v.map(String))].filter((id) => HISTORIC_LISTS.includes(id)) : d;
+        else settings[k] = String(v).slice(0, 200);
       }
       if (!['private', 'hidden'].includes(settings.privateAs)) settings.privateAs = 'private';
+      settings.maxAge = Math.max(80, Math.min(150, Math.round(settings.maxAge)));
     }
     const home = b.home !== undefined ? clean(b.home, 32) || null : t.home;
     await env.DB.prepare('UPDATE trees SET name = ?, settings = ?, home = ?, updated_at = ? WHERE id = ?').bind(name, JSON.stringify(settings), home, Date.now(), t.id).run();
@@ -138,6 +152,9 @@ const treeRoutes = {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM members WHERE tree = ?').bind(t),
       env.DB.prepare('DELETE FROM comments WHERE tree = ?').bind(t),
+      env.DB.prepare('DELETE FROM posts WHERE tree = ?').bind(t),
+      env.DB.prepare('DELETE FROM favs WHERE tree = ?').bind(t),
+      env.DB.prepare('DELETE FROM places WHERE tree = ?').bind(t),
       env.DB.prepare('DELETE FROM trees WHERE id = ?').bind(t),
     ]);
     return json({ ok: true });
@@ -252,7 +269,7 @@ const topRoutes = {
       const x = extra[t.id] || {};
       return role && treeOut(t, { role, person: x.person || null, steps: role === 'manager' ? 0 : x.steps || 0, trusted: role === 'manager' || x.trusted ? 1 : 0 });
     }).filter(Boolean);
-    return json({ email: u.email, name: u.name, admin: u.admin, owner: u.owner, prefs: u.prefs, trees, unread: await unread(env, u.email), roles: ROLES });
+    return json({ email: u.email, name: u.name, admin: u.admin, owner: u.owner, prefs: u.prefs, trees, unread: await unread(env, u.email), messages: await unreadMessages(env, u.email), roles: ROLES });
   },
 
   'PATCH /api/v1/me': async (req, env, ctx) => {
@@ -263,8 +280,10 @@ const topRoutes = {
       if (b.prefs.email !== undefined) prefs.email = !!b.prefs.email;
       if (b.prefs.kinds && typeof b.prefs.kinds === 'object') {
         prefs.kinds = {};
-        for (const k of ['pending', 'accepted', 'rejected', 'comment', 'birthday', 'member']) if (b.prefs.kinds[k] !== undefined) prefs.kinds[k] = !!b.prefs.kinds[k];
+        for (const k of ['pending', 'accepted', 'rejected', 'comment', 'birthday', 'member', 'news', 'message']) if (b.prefs.kinds[k] !== undefined) prefs.kinds[k] = !!b.prefs.kinds[k];
       }
+      // The blocks on "My page", in order.
+      if (Array.isArray(b.prefs.blocks)) prefs.blocks = cleanBlocks(b.prefs.blocks);
     }
     const name = b.name !== undefined ? clean(b.name, 80) : ctx.user.name;
     await env.DB.prepare('INSERT INTO users (email, name, prefs, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, prefs = excluded.prefs')
@@ -323,7 +342,7 @@ function withTree(routes) {
 
 export function makeApi() {
   return router(withTree({
-    ...topRoutes, ...treeRoutes, ...changeRoutes, ...inboxRoutes, ...pushRoutes, ...peopleRoutes, ...mediaRoutes, ...deviceRoutes,
+    ...topRoutes, ...treeRoutes, ...changeRoutes, ...inboxRoutes, ...pushRoutes, ...peopleRoutes, ...mediaRoutes, ...deviceRoutes, ...extraRoutes, ...messageRoutes,
   }));
 }
 

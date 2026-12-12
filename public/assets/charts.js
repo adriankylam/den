@@ -4,6 +4,7 @@ import { esc, ICONS, toast } from './ui.js';
 import { state } from './store.js';
 import { T, href, recHref, nameOf, lifespan, isPrivate, shortName, facts, birthOf, formatDate, parseDate } from './fmt.js';
 import { relationship, path as relPath, step } from './rel.js';
+import { compact, lifespans, closeFamily, ancestorList, descendantList, familyBook } from './charts2.js';
 
 const BW = 190; const BH = 52; const GX = 40; const GY = 34;
 
@@ -278,6 +279,11 @@ const KINDS = {
   fan: { title: 'Fan chart', opt: 'gens', def: 5, max: 8 },
   tree: { title: 'Family tree' },
   timeline: { title: 'Timeline' },
+  compact: { title: 'Compact tree', opt: 'gens', def: 4, max: 6 },
+  lifespans: { title: 'Lifespans' },
+  book: { title: 'Family book', opt: 'gens', def: 3, max: 6, html: true },
+  ancestorlist: { title: 'Ancestors list', opt: 'gens', def: 5, max: 12, html: true },
+  descendantlist: { title: 'Descendants list', opt: 'gens', def: 4, max: 12, html: true },
 };
 
 export function chartPage(kind, x, b, params) {
@@ -292,15 +298,21 @@ export function chartPage(kind, x, b, params) {
   const k = KINDS[kind];
   if (!k || !T().has(x)) return { html: '<div class="pg-page"><h1>Chart not found</h1></div>' };
   const gens = Math.max(2, Math.min(k.max || 4, Number(params.get('g')) || k.def || 4));
-  const c = kind === 'pedigree' ? pedigree(x, gens) : kind === 'descendants' ? descendants(x, gens) : kind === 'hourglass' ? hourglass(x, gens, gens) : kind === 'fan' ? fan(x, gens) : kind === 'tree' ? family(x) : timeline(x);
+  const extra = kind === 'lifespans' ? (params.get('p') || '').split(',').filter((y) => y && T().has(y)) : [];
+  const c = k.html ? null : kind === 'pedigree' ? pedigree(x, gens) : kind === 'descendants' ? descendants(x, gens) : kind === 'hourglass' ? hourglass(x, gens, gens) : kind === 'fan' ? fan(x, gens)
+    : kind === 'tree' ? family(x) : kind === 'compact' ? compact(x, gens) : kind === 'lifespans' ? lifespans([...new Set([...closeFamily(x), ...extra])]) : timeline(x);
+  const body = kind === 'book' ? `<div class="pg-book">${familyBook(x, gens)}</div>` : kind === 'ancestorlist' ? `<div class="pg-anc">${ancestorList(x, gens)}</div>` : kind === 'descendantlist' ? `<div class="pg-anc">${descendantList(x, gens)}</div>`
+    : c ? chartFrame(c, kind) : '<p class="muted">Nothing to show yet.</p>';
   const tabs = Object.entries(KINDS).map(([id, kk]) => `<a class="${id === kind ? 'on' : ''}" href="${href(`/chart/${id}/${encodeURIComponent(x)}`)}">${kk.title}</a>`).join('');
   return { title: `${k.title}: ${nameOf(x)}`, html: `<div class="pg-page wide pg-chartpage">
     <nav class="pg-tabs">${tabs}<a href="${href(`/chart/relationship/${encodeURIComponent((state.info && state.info.person) || x)}/${encodeURIComponent(x)}`)}">Relationship</a></nav>
     <div class="pg-chart-head"><h1><a href="${recHref(x)}">${esc(nameOf(x))}</a></h1>
       ${k.opt ? `<label class="pg-inline">Generations <select data-gens>${Array.from({ length: k.max - 1 }, (_, i) => i + 2).map((n) => `<option${n === gens ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
-      <button type="button" class="btn small ghost" data-pick="root">${ICONS.search}<span>Someone else</span></button></div>
-    ${c ? chartFrame(c, kind) : '<p class="muted">Nothing to show yet.</p>'}
-    <p class="muted small">Drag to move, scroll or pinch to zoom. Click a person to centre the chart on them.</p></div>`, wire: (el) => wireChart(el, kind, x, b, params) };
+      <button type="button" class="btn small ghost" data-pick="root">${ICONS.search}<span>Someone else</span></button>
+      ${kind === 'lifespans' ? `<button type="button" class="btn small ghost" data-pick="add">${ICONS.plus}<span>Add a person</span></button>` : ''}
+      ${k.html ? `<button type="button" class="btn small ghost" data-printpage>${ICONS.print}<span>Print</span></button>` : ''}</div>
+    ${body}
+    ${k.html ? '' : `<p class="muted small">Drag to move, scroll or pinch to zoom. Click a person to ${kind === 'lifespans' ? 'open their page' : 'centre the chart on them'}.</p>`}</div>`, wire: (el) => wireChart(el, kind, x, b, params) };
 }
 
 function chartFrame(c, kind) {
@@ -316,6 +328,8 @@ function chartFrame(c, kind) {
 }
 
 function wireChart(el, kind, x, b, params) {
+  const pr = el.querySelector('[data-printpage]');
+  if (pr) pr.onclick = () => window.print();
   const svg = el.querySelector('.pg-chart-svg');
   const sel = el.querySelector('[data-gens]');
   if (sel) sel.onchange = () => { location.hash = href(`/chart/${kind}/${encodeURIComponent(x)}?g=${sel.value}`); };
@@ -325,6 +339,7 @@ function wireChart(el, kind, x, b, params) {
     if (!p) return;
     if (btn.dataset.pick === 'a') location.hash = href(`/chart/relationship/${encodeURIComponent(p)}/${encodeURIComponent(b)}`);
     else if (btn.dataset.pick === 'b') location.hash = href(`/chart/relationship/${encodeURIComponent(x)}/${encodeURIComponent(p)}`);
+    else if (btn.dataset.pick === 'add') location.hash = href(`/chart/${kind}/${encodeURIComponent(x)}?p=${encodeURIComponent([...(params.get('p') || '').split(',').filter(Boolean), p].join(','))}`);
     else location.hash = href(`/chart/${kind}/${encodeURIComponent(p)}${params.get('g') ? `?g=${params.get('g')}` : ''}`);
   }; });
   if (!svg) return;
@@ -377,7 +392,7 @@ function wireChart(el, kind, x, b, params) {
     if (!g) return;
     const p = g.dataset.x;
     if (isPrivate(p)) { toast('This person is private'); return; }
-    if (kind === 'relationship' || kind === 'timeline' || e.metaKey || e.ctrlKey) location.hash = recHref(p);
+    if (kind === 'relationship' || kind === 'timeline' || kind === 'lifespans' || e.metaKey || e.ctrlKey) location.hash = recHref(p);
     else if (p === x) location.hash = recHref(p);
     else location.hash = href(`/chart/${kind}/${encodeURIComponent(p)}${params.get('g') ? `?g=${params.get('g')}` : ''}`);
   });

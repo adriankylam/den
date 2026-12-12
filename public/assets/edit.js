@@ -155,6 +155,8 @@ export function personMenu(x) {
     { label: 'Add a picture or document', icon: ICONS.gallery, onClick: () => addMedia(x) },
     { label: 'Cite a source', icon: ICONS.source, onClick: () => addCitation(x) },
     { label: 'Add a note', icon: ICONS.note, onClick: () => addNote(x) },
+    { label: 'Add a research task', icon: ICONS.review, onClick: () => addTask(x) },
+    { label: 'Census assistant', icon: ICONS.people, onClick: () => censusAssistant(x) },
     '-',
     { label: 'Privacy', icon: ICONS.shield, onClick: () => setRestriction(x) },
     { label: 'Edit as GEDCOM', icon: ICONS.page, onClick: () => editRaw(x) },
@@ -168,6 +170,7 @@ export function familyMenu(f) {
     { label: 'Change partners', icon: ICONS.people, onClick: () => editPartners(f) },
     { label: 'Add a child', icon: ICONS.plus, onClick: () => addRelative(f, 'child', f) },
     { label: 'Add a note', icon: ICONS.note, onClick: () => addNote(f) },
+    { label: 'Add a research task', icon: ICONS.review, onClick: () => addTask(f) },
     { label: 'Add a picture or document', icon: ICONS.gallery, onClick: () => addMedia(f) },
     { label: 'Cite a source', icon: ICONS.source, onClick: () => addCitation(f) },
     { label: 'Privacy', icon: ICONS.shield, onClick: () => setRestriction(f) },
@@ -571,13 +574,107 @@ export async function addCitation(x) {
   await send(ops, 'Citation');
 }
 
-export async function addNote(x) {
-  const v = await formDialog('Add a note', '<label class="field">Note<textarea name="note" rows="6" required></textarea></label>');
-  if (!v || !v.note) return;
-  const next = clone(T().node(x));
-  next.children.push(node('NOTE', v.note));
-  await send([put(x, next)], 'Note');
+// Research tasks: webtrees' _TODO fact ("1 _TODO text / 2 DATE / 2 _WT_USER / 2 _WT_DONE Y").
+export async function addTask(x, i = null) {
+  const n = T().node(x);
+  const old = i != null ? n.children[i] : null;
+  const v = await formDialog(old ? 'Research task' : 'Add a research task', `<label class="field">What needs finding out<textarea name="text" rows="3" required>${esc(old ? old.value : '')}</textarea></label>
+    ${dateField('date', old ? first(old, 'DATE') : '', 'Date (optional)')}
+    ${old ? `<label class="pg-switch"><input type="checkbox" name="done"${first(old, '_WT_DONE') ? ' checked' : ''}> Done</label>` : ''}`, { danger: old ? 'Delete' : null, onOpen: wireDates });
+  if (!v) return;
+  const next = clone(n);
+  if (v.danger) next.children.splice(i, 1);
+  else {
+    const t = node('_TODO', v.text.replace(/\n+/g, ' '), []);
+    const d = toGedcomDate(v.date);
+    if (d) t.children.push(node('DATE', d));
+    t.children.push(node('_WT_USER', state.me.name || state.me.email));
+    if (v.done) t.children.push(node('_WT_DONE', 'Y'));
+    if (old) next.children[i] = t; else next.children.push(t);
+  }
+  await send([put(x, next)], 'Research task');
 }
+
+// A note on this record, or a shared note (a NOTE record that several people can point to).
+export async function addNote(x) {
+  const shared = T().ofType('NOTE').filter((r) => !r.stub).map((r) => r.xref).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  const v = await formDialog('Add a note', `<label class="field">Note <span class="muted small">You can use **bold**, *italic*, lists and links.</span><textarea name="note" rows="6"></textarea></label>
+    <label class="pg-switch"><input type="checkbox" name="share"> Make it a shared note, so other people can use the same note</label>
+    ${shared.length ? `<label class="field">Or link a shared note<select name="link"><option value="">No</option>${shared.map((n) => `<option value="${esc(n)}">${esc(nameOf(n).slice(0, 80))}</option>`).join('')}</select></label>` : ''}`, { wide: true });
+  if (!v || (!v.note && !v.link)) return;
+  const next = clone(T().node(x));
+  const ops = [];
+  if (v.link) next.children.push(node('NOTE', `@${v.link}@`));
+  else if (v.share) {
+    const nn = node('NOTE', v.note); nn.xref = 'NEW1';
+    ops.push({ op: 'put', xref: 'NEW1', gedcom: write(touch(nn)) });
+    next.children.push(node('NOTE', '@NEW1@'));
+  } else next.children.push(node('NOTE', v.note));
+  ops.push(put(x, next));
+  await send(ops, 'Note');
+}
+
+// ---------- Census assistant (webtrees): one census, a whole household ----------
+// Adds a census event to everyone in the household, all pointing at one shared note that holds
+// the transcription, and cites a source if you pick one.
+export const CENSUSES = [
+  ...['6 JUN 1841', '30 MAR 1851', '7 APR 1861', '2 APR 1871', '3 APR 1881', '5 APR 1891', '31 MAR 1901', '2 APR 1911', '19 JUN 1921'].map((d) => ({ d, label: `England and Wales, ${d.slice(-4)}`, place: 'England' })),
+  ...['6 JUN 1841', '31 MAR 1851', '7 APR 1861', '2 APR 1871', '3 APR 1881', '5 APR 1891', '31 MAR 1901', '2 APR 1911', '19 JUN 1921'].map((d) => ({ d, label: `Scotland, ${d.slice(-4)}`, place: 'Scotland' })),
+  ...['31 MAR 1901', '2 APR 1911'].map((d) => ({ d, label: `Ireland, ${d.slice(-4)}`, place: 'Ireland' })),
+  { d: '29 SEP 1939', label: '1939 Register (England and Wales)', place: 'England' },
+  ...['1 JUN 1850', '1 JUN 1860', '1 JUN 1870', '1 JUN 1880', '1 JUN 1900', '15 APR 1910', '1 JAN 1920', '1 APR 1930', '1 APR 1940', '1 APR 1950'].map((d) => ({ d, label: `United States, ${d.slice(-4)}`, place: 'USA' })),
+  ...['1851', '1861', '1871', '1881', '1891', '1901', '1911', '1921'].map((y) => ({ d: y, label: `Canada, ${y}`, place: 'Canada' })),
+  ...['1 JUN 1851', '1 JUN 1861', '1 JUN 1871', '1 JUN 1881', '1 JUN 1891'].map((d) => ({ d, label: `Victoria (statistics only), ${d.slice(-4)}`, place: 'Victoria, Australia' })),
+];
+
+export async function censusAssistant(x) {
+  const t = T();
+  const household = [x];
+  for (const f of t.fams(x)) { const fam = t.family(f); const sp = t.spouse(f, x); if (sp) household.push(sp); household.push(...fam.chil); }
+  const seen = new Set();
+  const list = household.filter((y) => y && !seen.has(y) && seen.add(y) && !t.get(y).stub);
+  const sources = t.ofType('SOUR').filter((r) => !r.stub).map((r) => r.xref).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  const rel = (y) => (y === x ? 'Head' : t.spouses(x).includes(y) ? sexOf(y) === 'F' ? 'Wife' : sexOf(y) === 'M' ? 'Husband' : 'Spouse' : t.children(x).includes(y) ? sexOf(y) === 'F' ? 'Daughter' : sexOf(y) === 'M' ? 'Son' : 'Child' : '');
+  const row = (y) => `<tr data-y="${esc(y)}"><td><label class="pg-switch"><input type="checkbox" name="in-${esc(y)}" checked> ${esc(nameOf(y))}</label></td>
+    <td><input name="rel-${esc(y)}" value="${esc(rel(y))}" size="9"></td><td><input name="age-${esc(y)}" size="3" data-age="${esc(y)}"></td><td><input name="occ-${esc(y)}" size="12"></td><td><input name="bp-${esc(y)}" size="14" value="${esc((t.node(y) && first(find(t.node(y), 'BIRT') || { children: [] }, 'PLAC')) || '')}"></td></tr>`;
+  const v = await formDialog('Census assistant', `<p class="muted small">Record one census for a whole household. Everyone ticked gets a census event, sharing one note with the transcription.</p>
+    <label class="field">Census<select name="census">${CENSUSES.map((c, i) => `<option value="${i}">${esc(c.label)}</option>`).join('')}<option value="other">Another date…</option></select></label>
+    <div class="pg-grid2"><label class="field">Date (if another)<input name="date" placeholder="e.g. 1866"></label><label class="field">Address or place<input name="place" placeholder="12 High St, Ballarat, Victoria, Australia" required></label></div>
+    <div class="pg-grid2"><label class="field">Source<select name="sour"><option value="">None</option>${sources.map((y) => `<option value="${esc(y)}">${esc(nameOf(y).slice(0, 70))}</option>`).join('')}</select></label><label class="field">Where in the source (piece, folio, page)<input name="page"></label></div>
+    <table class="pg-table pg-census"><thead><tr><th>Person</th><th>Relation</th><th>Age</th><th>Occupation</th><th>Born in</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>
+    <label class="field">Other notes<textarea name="extra" rows="2"></textarea></label>`, { wide: true, ok: 'Add the census',
+    onOpen: (d) => {
+      const fill = () => {
+        const sel = d.querySelector('[name=census]').value;
+        const date = parseDate(sel === 'other' ? toGedcomDate(d.querySelector('[name=date]').value) : CENSUSES[Number(sel)].d);
+        for (const inp of d.querySelectorAll('[data-age]')) { const p = T().person(inp.dataset.age); if (p && p.by != null && date.year != null && !inp.dataset.touched) inp.value = Math.max(0, date.year - p.by); }
+      };
+      d.querySelector('[name=census]').onchange = fill; d.querySelector('[name=date]').oninput = fill;
+      for (const inp of d.querySelectorAll('[data-age]')) inp.oninput = () => { inp.dataset.touched = '1'; };
+      fill();
+    } });
+  if (!v) return;
+  const c = v.census === 'other' ? null : CENSUSES[Number(v.census)];
+  const date = c ? c.d : toGedcomDate(v.date);
+  const members = list.filter((y) => v[`in-${y}`]);
+  if (!members.length || !date) { toast('Pick a census date and at least one person'); return; }
+  const lines = [`${c ? c.label : `Census ${date}`} census`, v.place, '', 'Name | Relation | Age | Occupation | Born in',
+    ...members.map((y) => [nameOf(y), v[`rel-${y}`], v[`age-${y}`], v[`occ-${y}`], v[`bp-${y}`]].map((z) => (z || '').trim()).join(' | ')), ...(v.extra ? ['', v.extra] : [])];
+  const note = node('NOTE', lines.join('\n')); note.xref = 'NEW1';
+  const ops = [{ op: 'put', xref: 'NEW1', gedcom: write(touch(note)) }];
+  for (const y of members) {
+    const next = clone(T().node(y));
+    const ev = node('CENS', '', [node('DATE', date), node('PLAC', v.place)]);
+    if (v[`age-${y}`]) ev.children.push(node('AGE', v[`age-${y}`]));
+    if (v.sour) ev.children.push(node('SOUR', `@${v.sour}@`, v.page ? [node('PAGE', v.page)] : []));
+    ev.children.push(node('NOTE', '@NEW1@'));
+    next.children.push(ev);
+    if (v[`occ-${y}`] && !next.children.some((k) => k.tag === 'OCCU' && k.value.toLowerCase() === v[`occ-${y}`].toLowerCase())) next.children.push(node('OCCU', v[`occ-${y}`], [node('DATE', date)]));
+    ops.push(put(y, next));
+  }
+  await send(ops, 'Census');
+}
+const sexOf = (y) => (T().person(y) || {}).sex || 'U';
 
 export async function editSource(x) {
   const n = T().node(x);

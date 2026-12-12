@@ -1,12 +1,13 @@
 // Calendar, statistics, map, printable reports, duplicates and merging, data checks,
 // import/export and storage.
-import { esc, ICONS, toast, relTime, confirmDialog } from './ui.js';
+import { esc, $, ICONS, toast, relTime, confirmDialog, menu } from './ui.js';
 import { state, api, atLeast, sync } from './store.js';
 import { T, href, recHref, nameOf, lifespan, personLink, recLink, placeLink, placeParts, isPrivate, facts, birthOf, factRow, noteText, sexWord, shortName, first, all, find, ptr, formatDate, parseDate } from './fmt.js';
-import { MONTH_NAMES, soundex, nameWords, parseName, readFact, todayJdn, fromJdn, jdn } from './gedcom.js';
+import { MONTH_NAMES, HEBREW_NAMES, soundex, nameWords, parseName, readFact, todayJdn, fromJdn, jdn, jdnToHebrew, hebrewToJdn } from './gedcom.js';
 import { placeIndex } from './views.js';
 import { openImport, runImport, exportFile } from './transfer.js';
 import * as edit from './edit.js';
+import { fixesTab, wireFixes } from './fixes.js';
 
 const people = () => T().ofType('INDI').filter((r) => !r.stub).map((r) => r.xref);
 
@@ -42,6 +43,7 @@ export function calendarPage(params) {
     return `<tr class="${living ? 'is-living' : ''}"><td class="pg-cal-day">${e.d.d || ''}</td><td>${recLink(e.x)}</td><td>${esc(label)}</td><td class="muted small">${esc(formatDate(e.date, { short: true }))}${e.place ? ` · ${esc(placeParts(e.place)[0])}` : ''}</td></tr>`;
   };
   let list; let title;
+  if (view === 'yahrzeit') return yahrzeitPage();
   if (view === 'today') {
     list = all_.filter((e) => e.d.m === now.getMonth() + 1 && e.d.d === now.getDate());
     title = `Today, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]}`;
@@ -55,13 +57,40 @@ export function calendarPage(params) {
   const nav = view === 'year'
     ? `<a class="btn small ghost" href="${href(`/calendar?view=year&y=${year - 1}`)}">‹ ${year - 1}</a><a class="btn small ghost" href="${href(`/calendar?view=year&y=${year + 1}`)}">${year + 1} ›</a><input class="pg-yr" type="number" value="${year}" data-yr aria-label="Year">`
     : view === 'month' ? `<a class="btn small ghost" href="${href(`/calendar?m=${month === 1 ? 12 : month - 1}`)}">‹ ${MONTH_NAMES[(month + 10) % 12]}</a><a class="btn small ghost" href="${href(`/calendar?m=${month === 12 ? 1 : month + 1}`)}">${MONTH_NAMES[month % 12]} ›</a>` : '';
-  return { title: 'Calendar', html: `<div class="pg-page"><nav class="pg-tabs"><a class="${view === 'today' ? 'on' : ''}" href="${href('/calendar?view=today')}">Today</a><a class="${view === 'month' ? 'on' : ''}" href="${href('/calendar')}">Month</a><a class="${view === 'year' ? 'on' : ''}" href="${href(`/calendar?view=year&y=${year}`)}">A year in history</a></nav>
+  return { title: 'Calendar', html: `<div class="pg-page"><nav class="pg-tabs"><a class="${view === 'today' ? 'on' : ''}" href="${href('/calendar?view=today')}">Today</a><a class="${view === 'month' ? 'on' : ''}" href="${href('/calendar')}">Month</a><a class="${view === 'year' ? 'on' : ''}" href="${href(`/calendar?view=year&y=${year}`)}">A year in history</a><a href="${href('/calendar?view=yahrzeit')}">Yahrzeits</a></nav>
     <div class="pg-chart-head"><h1>${esc(title)}</h1><span class="pg-grow"></span>${nav}</div>
     ${list.length ? `<table class="pg-table pg-cal">${list.map(row).join('')}</table>` : '<p class="muted">Nothing recorded.</p>'}</div>`,
   wire: (el) => { const y = el.querySelector('[data-yr]'); if (y) y.onchange = () => { location.hash = href(`/calendar?view=year&y=${y.value}`); }; } };
 }
 
 // Upcoming birthdays and anniversaries (home page).
+// Yahrzeits: the anniversary of a death in the Hebrew calendar, for the next twelve months.
+function yahrzeitPage() {
+  const today = todayJdn();
+  const hy = jdnToHebrew(today).y;
+  const rows = [];
+  for (const r of T().ofType('INDI')) {
+    if (r.stub) continue;
+    const d = find(T().node(r.xref), 'DEAT');
+    const pd = d ? parseDate(first(d, 'DATE')) : null;
+    if (!pd || !pd.d1 || !pd.d1.d || pd.qual) continue;
+    const h = jdnToHebrew(pd.d1.min);
+    for (const y of [hy, hy + 1]) {
+      let m = h.m;
+      const leap = ((7 * y) + 1) % 19 < 7;
+      if (m === 13 && !leap) m = 12; // Adar II in a year with one Adar
+      let j = hebrewToJdn(y, m, h.d);
+      if (jdnToHebrew(j).m !== m) j = hebrewToJdn(y, m, h.d - 1); // the 30th of a short month
+      if (j >= today && j < today + 366 && j > pd.d1.min) { rows.push({ x: r.xref, j, h, years: y - h.y }); break; }
+    }
+  }
+  rows.sort((a, b) => a.j - b.j);
+  const g = (j) => { const d = fromJdn(j); return `${d.d} ${MONTH_NAMES[d.m - 1]} ${d.y}`; };
+  return { title: 'Yahrzeits', html: `<div class="pg-page"><nav class="pg-tabs"><a href="${href('/calendar?view=today')}">Today</a><a href="${href('/calendar')}">Month</a><a href="${href('/calendar?view=year')}">A year in history</a><a class="on" href="${href('/calendar?view=yahrzeit')}">Yahrzeits</a></nav>
+    <h1>Yahrzeits</h1><p class="muted small">The anniversary of each death by the Hebrew calendar, over the next year. It begins at sunset the evening before.</p>
+    ${rows.length ? `<table class="pg-table"><thead><tr><th>Date</th><th>Who</th><th>Hebrew date</th><th></th></tr></thead><tbody>${rows.map((q) => `<tr><td>${esc(g(q.j))}</td><td>${recLink(q.x)}</td><td>${esc(`${q.h.d} ${HEBREW_NAMES[q.h.m]}`)}</td><td class="muted small">${q.years} ${q.years === 1 ? 'year' : 'years'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No deaths with exact dates.</p>'}</div>` };
+}
+
 export function upcoming(days = 14) {
   const t0 = todayJdn();
   const now = new Date();
@@ -126,26 +155,184 @@ export function statsPage() {
       <section class="pg-sec"><h2>Popular names for girls</h2>${bars(topN(givenF, 10))}</section>
       <section class="pg-sec full"><h2>Births by decade</h2>${bars(dec.map(([k, v]) => [`${k}s`, v]))}</section>
       ${most ? `<section class="pg-sec"><h2>Largest family</h2><p>${recLink(most)} with ${t.family(most).chil.length} children.</p></section>` : ''}
+      ${moreStats(ps, fams)}
     </div></div>` };
 }
 
+// The rest of webtrees' statistics: by century and month, ages, places, families.
+function moreStats(ps, fams) {
+  const t = T();
+  const nowY = new Date().getFullYear();
+  const inc = (m, k, n = 1) => m.set(k, (m.get(k) || 0) + n);
+  const ordinal = (n) => { const t2 = n % 100; const t1 = n % 10; return `${n}${t2 >= 11 && t2 <= 13 ? 'th' : t1 === 1 ? 'st' : t1 === 2 ? 'nd' : t1 === 3 ? 'rd' : 'th'}`; };
+  const cent = (y) => `${ordinal(Math.floor(y / 100) + 1)} century`;
+  const bCent = new Map(); const dCent = new Map(); const mCent = new Map(); const ageByCent = new Map();
+  const bMonth = new Array(12).fill(0); const dMonth = new Array(12).fill(0); const mMonth = new Array(12).fill(0);
+  const bPlace = new Map(); const dPlace = new Map(); const mPlace = new Map();
+  const ageBands = new Map(); const kidsDist = new Map(); const firstChild = [];
+  const oldestLiving = []; const grandkids = []; const marriages = new Map();
+  let withSources = 0;
+  const factOf = (n, tags) => tags.map((tag) => find(n, tag)).find((f) => f && (first(f, 'DATE') || first(f, 'PLAC')));
+  for (const x of ps) {
+    const n = t.node(x); const s = t.person(x);
+    if (n.children.some((c) => c.tag === 'SOUR' || (c.children || []).some((k) => k.tag === 'SOUR'))) withSources++;
+    const b = factOf(n, ['BIRT', 'CHR', 'BAPM']); const d = factOf(n, ['DEAT', 'BURI', 'CREM']);
+    const bd = b ? parseDate(first(b, 'DATE')) : null; const dd = d ? parseDate(first(d, 'DATE')) : null;
+    if (bd && bd.year) inc(bCent, Math.floor(bd.year / 100));
+    if (dd && dd.year) inc(dCent, Math.floor(dd.year / 100));
+    if (bd && bd.d1 && bd.d1.m && !bd.qual) bMonth[bd.d1.m - 1]++;
+    if (dd && dd.d1 && dd.d1.m && !dd.qual) dMonth[dd.d1.m - 1]++;
+    if (b && first(b, 'PLAC')) inc(bPlace, placeParts(first(b, 'PLAC'))[0]);
+    if (d && first(d, 'PLAC')) inc(dPlace, placeParts(first(d, 'PLAC'))[0]);
+    if (s.by != null && s.dy != null && s.dy >= s.by && s.dy - s.by < 125) {
+      const age = s.dy - s.by;
+      const c = Math.floor(s.dy / 100); const e = ageByCent.get(c) || [0, 0]; ageByCent.set(c, [e[0] + age, e[1] + 1]);
+      inc(ageBands, Math.min(10, Math.floor(age / 10)));
+    }
+    if (t.isLiving(x) && s.by != null && nowY - s.by < 120) oldestLiving.push({ x, age: nowY - s.by });
+    const nk = t.children(x).length;
+    if (nk) { const g = t.children(x).reduce((sum, c) => sum + t.children(c).length, 0); if (g) grandkids.push({ x, n: g }); }
+    inc(marriages, Math.min(4, t.fams(x).length));
+    const kidYears = t.children(x).map((c) => t.person(c) && t.person(c).by).filter((y) => y != null);
+    if (s.by != null && kidYears.length) { const a = Math.min(...kidYears) - s.by; if (a > 12 && a < 70) firstChild.push(a); }
+  }
+  for (const f of fams) {
+    const fam = t.family(f.xref);
+    inc(kidsDist, Math.min(10, fam.chil.length));
+    const m = find(t.node(f.xref), 'MARR');
+    const md = m ? parseDate(first(m, 'DATE')) : null;
+    if (md && md.year) inc(mCent, Math.floor(md.year / 100));
+    if (md && md.d1 && md.d1.m && !md.qual) mMonth[md.d1.m - 1]++;
+    if (m && first(m, 'PLAC')) inc(mPlace, placeParts(first(m, 'PLAC'))[0]);
+  }
+  const byKey = (m, label) => [...m.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [label(k), v]);
+  const top = (m, n = 10) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+  const months = (arr) => arr.map((v, i) => [MONTH_NAMES[i].slice(0, 3), v]);
+  const sec = (title, body, full = false) => `<section class="pg-sec${full ? ' full' : ''}"><h2>${title}</h2>${body}</section>`;
+  const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : '–');
+  const name = (c) => cent(c * 100);
+  return [
+    sec('People with a source', `<p><strong>${ps.length ? Math.round((withSources / ps.length) * 100) : 0}%</strong> of people have at least one source cited.</p>`),
+    sec('Average age when first becoming a parent', `<p><strong>${avg(firstChild)}</strong> years</p>`),
+    sec('Births by century', bars(byKey(bCent, name))),
+    sec('Deaths by century', bars(byKey(dCent, name))),
+    sec('Average age at death, by century', bars([...ageByCent.entries()].sort((a, b) => a[0] - b[0]).map(([c, [sum, n]]) => [name(c), Math.round(sum / n)]), { unit: ' yrs' })),
+    sec('Age at death', bars([...ageBands.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k === 10 ? '100+' : `${k * 10}–${k * 10 + 9}`, v]))),
+    sec('Marriages by century', bars(byKey(mCent, name))),
+    sec('Children per family', bars([...kidsDist.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k === 10 ? '10+' : String(k), v]))),
+    sec('Number of marriages per person', bars([...marriages.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k === 4 ? '4+' : String(k), v]))),
+    sec('Month of birth', bars(months(bMonth))),
+    sec('Month of death', bars(months(dMonth))),
+    sec('Month of marriage', bars(months(mMonth))),
+    sec('Where people were born', bars(top(bPlace))),
+    sec('Where people died', bars(top(dPlace))),
+    sec('Where people married', bars(top(mPlace))),
+    sec('Oldest living people', oldestLiving.length ? `<ol class="pg-list">${oldestLiving.sort((a, b) => b.age - a.age).slice(0, 10).map((o) => `<li>${personLink(o.x)} <span class="muted">about ${o.age}</span></li>`).join('')}</ol>` : '<p class="muted small">None you can see.</p>'),
+    sec('Most grandchildren', grandkids.length ? `<ol class="pg-list">${grandkids.sort((a, b) => b.n - a.n).slice(0, 10).map((o) => `<li>${personLink(o.x)} <span class="muted">${o.n}</span></li>`).join('')}</ol>` : '<p class="muted small">None recorded.</p>'),
+  ].join('');
+}
+
 // ---------- Map (OpenStreetMap tiles, places that have coordinates) ----------
-export function mapPage(params) {
-  const pts = [];
-  const walk = (node, path) => {
-    if (node.lat != null) pts.push({ name: path.slice().reverse().join(', '), path: path.join('|'), lat: node.lat, lng: node.lng, n: node.events.length, events: node.events });
-    for (const [k, c] of node.children) walk(c, [...path, k]);
-  };
+// Saved map points (webtrees "locations") for place names, fetched once per tree.
+let savedPts = null;
+export async function savedPoints(force = false) {
+  if (savedPts && !force && savedPts.tree === state.treeId) return savedPts.map;
+  const names = [];
+  const walk = (node, path) => { if (path.length) names.push(path.slice().reverse().join(', ')); for (const [k, c] of node.children) walk(c, [...path, k]); };
   walk(placeIndex(), []);
+  let map = {};
+  try { map = (await api('POST', `/trees/${state.treeId}/places/lookup`, { places: names })).points; } catch { map = {}; }
+  savedPts = { tree: state.treeId, map };
+  return map;
+}
+
+// The map: every place with a position, or one person's life (?x=), or their ancestors
+// (?ancestors=x, webtrees "pedigree map", coloured by generation).
+export function mapPage(params) {
+  const x = params.get('x');
+  const anc = params.get('ancestors');
   const focus = params.get('place');
-  return { title: 'Map', html: `<div class="pg-page wide"><h1>Map</h1>
-    ${pts.length ? `<div class="pg-map" tabindex="0" aria-label="Map of places"><div class="pg-map-tiles"></div><div class="pg-map-pins"></div>
+  const who = x || anc;
+  const title = x && T().has(x) ? `Map: ${nameOf(x)}` : anc && T().has(anc) ? `Pedigree map: ${nameOf(anc)}` : 'Map';
+  return { title, html: `<div class="pg-page wide"><div class="pg-chart-head"><h1>${esc(title)}</h1><span class="pg-grow"></span>
+    ${who ? `<a class="btn small ghost" href="${href('/map')}">Every place</a>` : ''}${anc ? `<label class="small">Generations <select data-gens>${[2, 3, 4, 5, 6, 8].map((g) => `<option${g === (Number(params.get('g')) || 4) ? ' selected' : ''}>${g}</option>`).join('')}</select></label>` : ''}
+    ${atLeast('editor') ? `<a class="btn small" href="${href('/tools/locations')}">${ICONS.map}<span>Place things on the map</span></a>` : ''}</div>
+    <div data-mapbox><p class="muted">Loading…</p></div></div>`,
+  wire: async (el) => {
+    const saved = await savedPoints();
+    const gens = Number(params.get('g')) || 4;
+    let only = null; // xref -> generation
+    if (x && T().has(x)) only = new Map([[x, 0]]);
+    if (anc && T().has(anc)) {
+      only = new Map();
+      const up = (p, g) => { if (!p || g > gens || only.has(p)) return; only.set(p, g); for (const q of T().parents(p)) up(q, g + 1); };
+      up(anc, 1);
+    }
+    const pts = [];
+    const walk = (node, path) => {
+      const name = path.slice().reverse().join(', ');
+      const pos = node.lat != null ? [node.lat, node.lng] : saved[name];
+      let events = node.events;
+      if (only) events = events.filter((ev) => only.has(ev.x) || (T().get(ev.x).type === 'FAM' && [T().family(ev.x).husb, T().family(ev.x).wife].some((p) => only.has(p))));
+      if (pos && events.length) pts.push({ name, path: path.join('|'), lat: pos[0], lng: pos[1], n: events.length, events, gen: only ? Math.min(...events.map((ev) => only.get(ev.x) ?? 9)) : null });
+      for (const [k, c] of node.children) walk(c, [...path, k]);
+    };
+    walk(placeIndex(), []);
+    const box = $('[data-mapbox]', el);
+    box.innerHTML = pts.length ? `<div class="pg-map" tabindex="0" aria-label="Map of places"><div class="pg-map-tiles"></div><div class="pg-map-pins"></div>
       <div class="pg-chart-tools"><button type="button" class="icon-btn small" data-z="in">${ICONS.plus}</button><button type="button" class="icon-btn small" data-z="out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
       <div class="pg-map-credit small">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div></div>
+      ${anc ? `<p class="pg-legend small">${Array.from({ length: gens }, (_, i) => `<span class="pg-gen g${Math.min(i + 1, 8)}"></span>${i === 0 ? 'Self' : i === 1 ? 'Parents' : i === 2 ? 'Grandparents' : `${'Great-'.repeat(i - 2)}grandparents`}`).join(' ')}</p>` : ''}
       <div class="pg-map-info"></div>
-      <p class="muted small">${pts.length} places have map positions. Places get a position when the GEDCOM has MAP coordinates for them.</p>`
-    : '<p class="muted">No places have map positions yet. Positions come from "MAP / LATI / LONG" under a place in the GEDCOM.</p>'}</div>`,
-  wire: (el) => { if (pts.length) slippy(el.querySelector('.pg-map'), pts, el.querySelector('.pg-map-info'), focus); } };
+      <p class="muted small">${pts.length} places shown.</p>`
+      : `<p class="muted">No places with a map position${who ? ' for them' : ''} yet.${atLeast('editor') ? ` <a href="${href('/tools/locations')}">Place things on the map</a>.` : ''}</p>`;
+    if (pts.length) slippy(box.querySelector('.pg-map'), pts, box.querySelector('.pg-map-info'), focus);
+    const g = $('[data-gens]', el); if (g) g.onchange = () => { location.hash = href(`/map?ancestors=${encodeURIComponent(anc)}&g=${g.value}`); };
+  } };
+}
+
+// Locations: give places a position by searching OpenStreetMap (Nominatim) or typing it in.
+export function locationsPage() {
+  return { title: 'Places on the map', html: '<div class="pg-page wide"><h1>Places on the map</h1><p class="muted small">Places need a position to show on maps. Search OpenStreetMap for each one, or type the latitude and longitude. Positions written in the GEDCOM (MAP) are used as they are.</p><div data-locs><p class="muted">Loading…</p></div></div>',
+    wire: async (el) => {
+      const saved = await savedPoints(true);
+      const rows = [];
+      const walk = (node, path) => { if (path.length) { const name = path.slice().reverse().join(', '); const count = node.events.length; rows.push({ name, gedcom: node.lat != null ? [node.lat, node.lng] : null, saved: saved[name] || null, count }); } for (const [k, c] of node.children) walk(c, [...path, k]); };
+      walk(placeIndex(), []);
+      rows.sort((a, b) => (!!(a.gedcom || a.saved) - !!(b.gedcom || b.saved)) || b.count - a.count || a.name.localeCompare(b.name));
+      const box = $('[data-locs]', el);
+      const missing = rows.filter((r) => !r.gedcom && !r.saved).length;
+      box.innerHTML = `<p>${missing} of ${rows.length} places have no position.</p><table class="pg-table pg-locs"><thead><tr><th>Place</th><th>Used</th><th>Position</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr data-i="${i}"><td>${esc(r.name)}</td><td class="muted small">${r.count}</td>
+        <td>${r.gedcom ? `<span class="small">${r.gedcom[0].toFixed(4)}, ${r.gedcom[1].toFixed(4)} <span class="muted">(GEDCOM)</span></span>` : `<input class="pg-ll" data-ll value="${r.saved ? `${r.saved[0]}, ${r.saved[1]}` : ''}" placeholder="-37.81, 144.96" aria-label="Latitude, longitude">`}</td>
+        <td>${r.gedcom ? '' : `<button type="button" class="btn small" data-find>${ICONS.search}<span>Find</span></button> <button type="button" class="btn small ghost" data-save>Save</button>`}</td></tr>`).join('')}</tbody></table>`;
+      box.onclick = async (e) => {
+        const tr = e.target.closest('tr[data-i]');
+        if (!tr) return;
+        const r = rows[Number(tr.dataset.i)];
+        const input = $('[data-ll]', tr);
+        if (e.target.closest('[data-find]')) {
+          const b = e.target.closest('[data-find]');
+          b.disabled = true;
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(r.name)}`, { headers: { accept: 'application/json' } });
+            const found = res.ok ? await res.json() : [];
+            if (!found.length) { toast('Not found. Try typing the position.'); return; }
+            menu(b, found.map((f) => ({ label: f.display_name.slice(0, 90), onClick: () => { input.value = `${Number(f.lat).toFixed(5)}, ${Number(f.lon).toFixed(5)}`; save(r, input); } })));
+          } catch { toast('Couldn\'t reach OpenStreetMap'); } finally { b.disabled = false; }
+        }
+        if (e.target.closest('[data-save]')) save(r, input);
+      };
+      const save = async (r, input) => {
+        const v = input.value.trim();
+        const m = /^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/.exec(v);
+        if (v && !m) { toast('Type it as latitude, longitude, e.g. -37.81, 144.96'); return; }
+        try {
+          await api('PUT', `/trees/${state.treeId}/places`, { points: [{ place: r.name, lat: m ? Number(m[1]) : null, lng: m ? Number(m[2]) : null }] });
+          savedPts = null;
+          toast(m ? `${r.name} saved` : `${r.name} taken off the map`);
+        } catch (err) { toast(err.message); }
+      };
+    } };
 }
 
 function slippy(box, pts, info, focus) {
@@ -173,7 +360,7 @@ function slippy(box, pts, info, focus) {
       }
     }
     tiles.innerHTML = html.join('');
-    pins.innerHTML = pts.map((p, i) => `<button type="button" class="pg-pin" data-i="${i}" style="left:${lon2x(p.lng, z) - x0}px;top:${lat2y(p.lat, z) - y0}px" title="${esc(p.name)}"><span>${p.n}</span></button>`).join('');
+    pins.innerHTML = pts.map((p, i) => `<button type="button" class="pg-pin${p.gen != null ? ` g${Math.min(p.gen, 8)}` : ''}" data-i="${i}" style="left:${lon2x(p.lng, z) - x0}px;top:${lat2y(p.lat, z) - y0}px" title="${esc(p.name)}"><span>${p.n}</span></button>`).join('');
   };
   draw();
   const zoomTo = (nz, px = W() / 2, py = H() / 2) => {
@@ -342,8 +529,9 @@ export function checks() {
 // ---------- The Tools page ----------
 export function toolsPage(sub, params) {
   if (sub === 'merge') return mergePage(params);
+  if (sub === 'locations') return locationsPage();
   const tab = sub || 'import';
-  const tabs = [['import', 'Import and export'], ['duplicates', 'Possible duplicates'], ['checks', 'Data checks'], atLeast('manager') && ['storage', 'Storage']].filter(Boolean)
+  const tabs = [['import', 'Import and export'], ['duplicates', 'Possible duplicates'], ['checks', 'Data checks'], atLeast('editor') && ['fixes', 'Data fixes'], atLeast('editor') && ['locations', 'Places on the map'], atLeast('manager') && ['storage', 'Storage']].filter(Boolean)
     .map(([id, l]) => `<a class="${tab === id ? 'on' : ''}" href="${href(`/tools/${id}`)}">${l}</a>`).join('');
   let body = '';
   if (tab === 'import') {
@@ -361,11 +549,14 @@ export function toolsPage(sub, params) {
     body = list.length ? `<p class="muted small">${list.length} things to look at.</p><table class="pg-table"><tbody>${list.map((c) => `<tr class="lvl-${c.level}"><td>${recLink(c.x)}</td><td>${esc(c.text)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Everything looks fine.</p>';
   } else if (tab === 'storage') {
     body = '<div data-storage><p class="muted">Loading…</p></div>';
+  } else if (tab === 'fixes') {
+    body = atLeast('editor') ? fixesTab() : '<p class="muted">Editors only.</p>';
   }
   return { title: 'Tools', html: `<div class="pg-page wide"><h1>Tools</h1><nav class="pg-tabs">${tabs}</nav>${body}</div>`, wire: (el) => wireTools(el, tab) };
 }
 
 function wireTools(el, tab) {
+  if (tab === 'fixes') wireFixes(el);
   el.querySelectorAll('[data-export]').forEach((b) => { b.onclick = async () => {
     const prog = el.querySelector('[data-export-progress]');
     b.disabled = true;

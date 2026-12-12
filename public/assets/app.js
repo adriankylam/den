@@ -9,6 +9,9 @@ import { chartPage } from './charts.js';
 import { calendarPage, upcoming, statsPage, mapPage, reportPage, toolsPage } from './tools.js';
 import { reviewPage, changesPage, membersPage, settingsPage, accountPage, notificationsPage, newTree, roleName } from './admin.js';
 import { pickPerson, newPerson, newSource, editRepo } from './edit.js';
+import { homePage, myPage, postsPage, messagesPage, researchPage } from './blocks.js';
+import { cartPage } from './cart.js';
+import { reportsIndex, listReport, REPORTS } from './reports.js';
 
 const main = $('#main');
 const side = $('#side');
@@ -25,6 +28,7 @@ function sidebar() {
     <button type="button" class="pg-tree-switch" data-act="trees" title="Switch tree">${ICONS.tree}<span>${esc(t.name)}</span>${trees.length > 1 || state.me.admin ? ICONS.chevron || '' : ''}</button>
     <div class="pg-nav-group">
       ${link('', 'home', 'Home')}
+      ${link('/mypage', 'person', 'My page')}
       ${link('/people', 'people', 'People')}
       ${link('/families', 'family', 'Families')}
       ${t.person || t.home ? link(`/chart/pedigree/${encodeURIComponent(t.person || t.home)}`, 'chart', 'Charts') : ''}
@@ -34,15 +38,20 @@ function sidebar() {
       ${link('/media', 'gallery', 'Pictures')}
       ${atLeast('member') || t.settings.viewersSeeSources ? link('/sources', 'source', 'Sources') : ''}
       ${link('/stats', 'stats', 'Statistics')}
+      ${link('/reports', 'print', 'Reports')}
     </div>
     <div class="pg-nav-group">
       ${atLeast('reviewer') || atLeast('editor') ? link('/review', 'review', 'Review', state.pending ? ` <span class="pg-count">${state.pending}</span>` : '') : ''}
       ${link('/changes', 'history', 'Recent changes')}
+      ${link('/news', 'note', 'News')}
+      ${link('/faq', 'comment', 'Questions')}
       ${link('/tools', 'settings', 'Tools')}
+      ${link('/cart', 'export', 'Clippings cart')}
       ${atLeast('manager') ? link('/members', 'shield', 'Who can see it') : ''}
       ${atLeast('manager') ? link('/settings', 'pencil', 'Tree settings') : ''}
     </div>` : ''}
     <div class="pg-nav-group pg-nav-me">
+      <a class="pg-nav" href="#/messages" data-path="#messages">${ICONS.mail || ICONS.comment}<span>Messages</span>${state.me.messages ? ` <span class="pg-count">${state.me.messages}</span>` : ''}</a>
       <a class="pg-nav" href="#/notifications" data-path="#notifications">${ICONS.bell}<span>Notifications</span>${state.me.unread ? ` <span class="pg-count">${state.me.unread}</span>` : ''}</a>
       <a class="pg-nav" href="#/account" data-path="#account">${ICONS.person}<span>${esc(state.me.name || 'My account')}</span></a>
     </div>`;
@@ -103,6 +112,8 @@ function show(page) {
   document.title = page.title ? `${page.title} · Pedigree` : 'Pedigree';
   $('.pg-menu-btn', main).onclick = openSide;
   if (page.wire) page.wire(main);
+  for (const b of $$('.pg-home [data-act="find"]', main)) b.onclick = (e) => findPerson(e.currentTarget);
+  for (const b of $$('.pg-home [data-act="add"]', main)) b.onclick = (e) => addMenu(e.currentTarget);
   markNav();
 }
 
@@ -118,6 +129,7 @@ async function route() {
     switch (parts[0]) {
       case 'notifications': show(notificationsPage()); return;
       case 'account': show(accountPage()); return;
+      case 'messages': show(messagesPage(params)); return;
       default: break;
     }
     return homeChooser();
@@ -126,7 +138,7 @@ async function route() {
   if (!state.me.trees.find((t) => t.id === treeId)) { show('<div class="pg-page"><h1>Tree not found</h1><p class="muted">It doesn\'t exist, or you haven\'t been added to it.</p><p><a href="#/">Your trees</a></p></div>'); return; }
   if (state.treeId !== treeId || !state.tree) {
     if (!state.loaded || state.treeId !== treeId) main.innerHTML = '<div class="pg-loading muted">Loading the tree…</div>';
-    try { await openTree(treeId); } catch (err) { show(`<div class="pg-page"><h1>Couldn't load the tree</h1><p class="bad">${esc(err.message)}</p><p><button class="btn" onclick="location.reload()">Try again</button></p></div>`); return; }
+    try { await openTree(treeId); } catch (err) { show(`<div class="pg-page"><h1>Couldn't load the tree</h1><p class="bad">${esc(err.message)}</p><p><button class="btn" data-reload>Try again</button></p></div>`); $('[data-reload]', main).onclick = () => location.reload(); return; }
     kvPut('lastTree', treeId);
     sidebar();
     refreshPending();
@@ -149,6 +161,8 @@ function pageFor(sub, rest, params) {
     case 'sources': return listPage('SOUR', 'Sources', params);
     case 'repos': return listPage('REPO', 'Repositories', params);
     case 'notes': return listPage('NOTE', 'Shared notes', params);
+    case 'submitters': return listPage('SUBM', 'Submitters', params);
+    case 'branches': return branchesPage(params);
     case 'media': return mediaList(params);
     case 'places': return { title: 'Places', html: placePage(rest[0] || '') };
     case 'search': return searchPage(params);
@@ -156,8 +170,15 @@ function pageFor(sub, rest, params) {
     case 'calendar': return calendarPage(params);
     case 'stats': return statsPage();
     case 'map': return mapPage(params);
-    case 'report': return reportPage(rest[0], rest[1]);
+    case 'reports': return reportsIndex();
+    case 'report': return REPORTS[rest[0]] && !['person', 'family', 'ancestors', 'descendants'].includes(rest[0]) ? listReport(rest[0], rest[1], params) : reportPage(rest[0], rest[1]);
     case 'tools': return toolsPage(rest[0], params);
+    case 'mypage': return myPage();
+    case 'news': return postsPage('news', params);
+    case 'faq': return postsPage('faq', params);
+    case 'journal': return postsPage('journal', params);
+    case 'research': return researchPage(params);
+    case 'cart': return cartPage();
     case 'review': return reviewPage();
     case 'changes': return changesPage(params);
     case 'members': return atLeast('manager') ? membersPage() : denied();
@@ -182,52 +203,6 @@ async function homeChooser() {
     : state.me.admin ? '<p>There are no trees yet. Create one, then import your GEDCOM file.</p>' : '<p>You haven\'t been added to a tree yet. Ask the person who invited you.</p>'}
     ${state.me.admin ? `<p><button type="button" class="btn primary" data-new>${ICONS.plus}<span>New tree</span></button></p>` : ''}</div>`,
   wire: (el) => { const b = $('[data-new]', el); if (b) b.onclick = newTree; } });
-}
-
-// ---------- Home page of a tree ----------
-function homePage() {
-  const t = state.info;
-  const me = t.person && T().has(t.person) ? t.person : null;
-  const home = t.home && T().has(t.home) ? t.home : me;
-  const people = T().ofType('INDI');
-  if (!people.length) {
-    return { title: t.name, html: `<div class="pg-page"><h1>${esc(t.name)}</h1><p>This tree is empty.</p>
-      ${atLeast('manager') ? `<div class="pg-row"><a class="btn primary" href="${href('/tools/import')}">${ICONS.import}<span>Import a GEDCOM file</span></a>${atLeast('editor') ? `<button type="button" class="btn" data-add>${ICONS.plus}<span>Add the first person</span></button>` : ''}</div>` : atLeast('editor') ? `<button type="button" class="btn primary" data-add>${ICONS.plus}<span>Add the first person</span></button>` : '<p class="muted">Nothing has been added yet.</p>'}</div>`,
-    wire: (el) => { const b = $('[data-add]', el); if (b) b.onclick = newPerson; } };
-  }
-  const up = upcoming(21).slice(0, 12);
-  const recent = [...T().recs.values()].filter((r) => (r.type === 'INDI' || r.type === 'FAM') && !r.stub).sort((a, b) => b.rev - a.rev).slice(0, 8);
-  const photo = home ? mainPhoto(home) : null;
-  return { title: t.name, html: `<div class="pg-page wide pg-home">
-    <div class="pg-chart-head"><h1>${esc(t.name)}</h1><span class="pg-grow"></span>
-      <button type="button" class="btn" data-act="find">${ICONS.search}<span>Find a person</span></button>
-      ${atLeast('editor') ? `<button type="button" class="btn" data-add>${ICONS.plus}<span>Add</span></button>` : ''}</div>
-    <p class="muted">${t.people.toLocaleString()} people, ${t.families.toLocaleString()} families${t.role !== 'manager' ? ` · you're a ${esc(roleName(t.role).toLowerCase())}` : ''}</p>
-    <div class="pg-home-grid">
-      ${home ? `<section class="pg-card pg-home-person"><div class="pg-row">${photo ? thumb(home, { size: 72 }) : ''}<div><div class="muted small">${me === home ? 'You' : 'Starting person'}</div><a class="big" href="${recHref(home)}">${esc(nameOf(home))}</a><div class="muted small">${esc(lifespan(home))}</div></div></div>
-        <div class="pg-row wrap"><a class="btn small" href="${href(`/chart/pedigree/${encodeURIComponent(home)}`)}">${ICONS.chart}<span>Ancestors</span></a><a class="btn small" href="${href(`/chart/descendants/${encodeURIComponent(home)}`)}">${ICONS.tree}<span>Descendants</span></a><a class="btn small" href="${href(`/chart/tree/${encodeURIComponent(home)}`)}">${ICONS.family}<span>Family tree</span></a><a class="btn small" href="${href(`/chart/fan/${encodeURIComponent(home)}`)}">${ICONS.fan}<span>Fan</span></a></div>
-        ${!me && atLeast('member') ? '<p class="muted small">Ask a manager to link you to yourself in the tree, to see how you\'re related to everyone.</p>' : ''}</section>` : ''}
-      <section class="pg-card"><h2>Coming up</h2>${up.length ? `<ul class="pg-list">${up.map((e) => `<li>${e.in === 0 ? '<strong>Today</strong>' : e.in === 1 ? 'Tomorrow' : `<span class="muted">${esc(new Date(Date.now() + e.in * 864e5).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}</span>`} · ${recLink(e.x)} <span class="muted small">${e.tag === 'BIRT' ? (T().isLiving(e.x) ? `birthday${e.turns != null ? `, ${e.turns}` : ''}` : `born ${e.turns != null ? `${e.turns} years ago` : ''}`) : e.tag === 'MARR' ? `anniversary${e.turns != null ? `, ${e.turns} years` : ''}` : `died ${e.turns != null ? `${e.turns} years ago` : ''}`}</span></li>`).join('')}</ul>` : '<p class="muted small">No birthdays or anniversaries in the next three weeks.</p>'}
-        <a class="small" href="${href('/calendar')}">Calendar</a></section>
-      <section class="pg-card"><h2>Recently changed</h2><ul class="pg-list">${recent.map((r) => `<li>${recLink(r.xref)}</li>`).join('')}</ul><a class="small" href="${href('/changes')}">All changes</a></section>
-      <section class="pg-card" data-comments-recent><h2>Latest comments</h2><p class="muted small">Loading…</p></section>
-      ${me ? `<section class="pg-card"><h2>How am I related?</h2><p class="muted small">Pick anyone to see how you're connected.</p><button type="button" class="btn small" data-rel>${ICONS.link2}<span>Choose a person</span></button></section>` : ''}
-      <section class="pg-card"><h2>Surnames</h2>${surnameCloud(30)}<a class="small" href="${href('/people')}">Everyone</a></section>
-    </div></div>`,
-  wire: (el) => {
-    el.querySelector('[data-act="find"]').onclick = (e) => findPerson(e.currentTarget);
-    const add = $('[data-add]', el); if (add) add.onclick = (e) => addMenu(e.currentTarget);
-    const rel = $('[data-rel]', el); if (rel) rel.onclick = async (e) => { const x = await pickPerson(e.currentTarget); if (x) location.hash = href(`/chart/relationship/${encodeURIComponent(me)}/${encodeURIComponent(x)}`); };
-    recentComments($('[data-comments-recent]', el));
-  } };
-}
-
-async function recentComments(box) {
-  try {
-    const d = await api('GET', `/trees/${state.treeId}/comments?recent=1`);
-    const list = (d.comments || []).filter((c) => T().has(c.xref)).slice(0, 6);
-    box.innerHTML = `<h2>Latest comments</h2>${list.length ? `<ul class="pg-list">${list.map((c) => `<li><a href="${recHref(c.xref)}#comments">${esc(nameOf(c.xref))}</a>: <span>${esc(c.body.length > 90 ? `${c.body.slice(0, 90)}…` : c.body)}</span> <span class="muted small">${esc(c.authorName || '')}, ${esc(relTime(c.at))}</span></li>`).join('')}</ul>` : '<p class="muted small">No comments yet.</p>'}`;
-  } catch { box.remove(); }
 }
 
 // ---------- Lists ----------
@@ -274,6 +249,7 @@ function letterBar(letters, base, on_) {
 }
 
 function peoplePage(params) {
+  if (params.get('given')) return givenPage(params);
   const surname = params.get('surname');
   const letter = params.get('l');
   const all_ = surnames().sort((a, b) => a.name.localeCompare(b.name));
@@ -290,11 +266,47 @@ function peoplePage(params) {
   const noSurname = T().ofType('INDI').filter((r) => !r.stub && !all(T().node(r.xref), 'NAME').some((nm) => parseName(nm.value, nm).surname)).length;
   const priv = T().ofType('INDI').filter((r) => r.stub).length;
   return { title: 'People', html: `<div class="pg-page wide"><div class="pg-chart-head"><h1>People</h1><span class="pg-grow"></span><form class="pg-search" data-search><input type="search" name="q" placeholder="Search names, places, dates" aria-label="Search"><button class="btn">${ICONS.search}</button></form></div>
-    <p class="muted small">${T().ofType('INDI').length - priv} people${priv ? `, ${priv} private` : ''}, ${all_.length} surnames</p>
+    <p class="muted small">${T().ofType('INDI').length - priv} people${priv ? `, ${priv} private` : ''}, ${all_.length} surnames · <a href="${href('/people?given=1')}">By first name</a> · <a href="${href('/branches')}">Branches</a></p>
     ${all_.length > 60 ? letterBar(letters, href('/people?l='), pick) : ''}
     <ul class="pg-list cols pg-surnames">${shown.map((s) => `<li><a href="${href(`/people?surname=${encodeURIComponent(s.name)}`)}">${esc(s.name)}</a> <span class="muted small">${s.n}</span></li>`).join('')}${noSurname && !pick ? `<li><a href="${href('/people?surname=')}"><em>No surname</em></a> <span class="muted small">${noSurname}</span></li>` : ''}</ul></div>`,
   wire: wireSearchForm };
 }
+
+// Everyone by the first letter of their first name (webtrees' given-name initials).
+function givenPage(params) {
+  const firstName = (x) => (parseName(first(T().node(x), 'NAME')).given || '').trim();
+  const xs = T().ofType('INDI').filter((r) => !r.stub).map((r) => r.xref);
+  const letters = [...new Set(xs.map((x) => (firstName(x)[0] || '?').toUpperCase()))].sort();
+  const pick = params.get('l') || letters[0];
+  const shown = xs.filter((x) => (firstName(x)[0] || '?').toUpperCase() === pick).sort((a, b) => firstName(a).localeCompare(firstName(b)) || (T().sum(a).sort || '').localeCompare(T().sum(b).sort || ''));
+  return { title: 'People by first name', html: `<div class="pg-page wide"><p class="pg-crumbs small"><a href="${href('/people')}">By surname</a></p><h1>People by first name</h1>${letterBar(letters, href('/people?given=1&l='), pick)}
+    <table class="pg-table pg-people"><thead><tr><th>Name</th><th>Born</th><th>Died</th><th></th></tr></thead><tbody>${shown.map(personRow).join('')}</tbody></table></div>` };
+}
+
+// Branches (webtrees): for a surname, the earliest people who had it, and everyone descended
+// from them, with those born with the surname in bold.
+function branchesPage(params) {
+  const surname = (params.get('surname') || '').trim();
+  const all_ = surnames().sort((a, b) => b.n - a.n);
+  if (!surname) return { title: 'Branches', html: `<div class="pg-page wide"><h1>Branches</h1><p class="muted small">Pick a surname to see every branch of the family that carries it.</p><ul class="pg-list cols">${all_.map((s) => `<li><a href="${href(`/branches?surname=${encodeURIComponent(s.name)}`)}">${esc(s.name)}</a> <span class="muted small">${s.n}</span></li>`).join('')}</ul></div>` };
+  const key = surname.toUpperCase();
+  const has = (x) => !isPrivateX(x) && all(T().node(x), 'NAME').some((nm) => (parseName(nm.value, nm).surname || '').toUpperCase() === key);
+  const tops = T().ofType('INDI').map((r) => r.xref).filter((x) => has(x) && !T().parents(x).some(has));
+  const seen = new Set();
+  const walk = (x, depth) => {
+    if (seen.has(x) || depth > 25) return '';
+    seen.add(x);
+    const kids = T().fams(x).map((f) => {
+      const sp = T().spouse(f, x);
+      const inner = T().family(f).chil.map((c) => walk(c, depth + 1)).join('');
+      return `<li class="pg-desc-sp"><span class="muted small">with</span> ${sp ? personLink(sp) : 'unknown'}${inner ? `<ul class="pg-desclist">${inner}</ul>` : ''}</li>`;
+    }).join('');
+    return `<li>${has(x) ? `<strong>${personLink(x)}</strong>` : personLink(x)}${kids ? `<ul class="pg-desclist">${kids}</ul>` : ''}</li>`;
+  };
+  const body = tops.sort((a, b) => (T().sum(a).bsort ?? 9e9) - (T().sum(b).bsort ?? 9e9)).map((x) => walk(x, 0)).join('');
+  return { title: `Branches: ${surname}`, html: `<div class="pg-page wide"><p class="pg-crumbs small"><a href="${href('/branches')}">All surnames</a></p><h1>Branches of the ${esc(surname)} family</h1><p class="muted small">${tops.length} ${tops.length === 1 ? 'branch starts' : 'branches start'} with someone whose parents didn't have the name.</p><ul class="pg-desclist top">${body}</ul></div>` };
+}
+const isPrivateX = (x) => { const r = T().get(x); return !r || r.stub; };
 
 function wireSearchForm(el) {
   const f = $('[data-search]', el);
@@ -320,11 +332,12 @@ function familiesPage(params) {
 function listPage(type, title, params) {
   const q = (params.get('q') || '').toLowerCase();
   const recs = T().ofType(type).filter((r) => !r.stub).map((r) => r.xref).filter((x) => !q || nameOf(x).toLowerCase().includes(q)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-  const tabs = [['sources', 'Sources'], ['repos', 'Repositories'], ['notes', 'Shared notes']].map(([p, l]) => `<a class="${title === l ? 'on' : ''}" href="${href(`/${p}`)}">${l}</a>`).join('');
+  const tabs = [['sources', 'Sources'], ['repos', 'Repositories'], ['notes', 'Shared notes'], ['submitters', 'Submitters']].map(([p, l]) => `<a class="${title === l ? 'on' : ''}" href="${href(`/${p}`)}">${l}</a>`).join('');
   const extra = (x) => {
     const n = T().node(x);
     if (type === 'SOUR') return esc([first(n, 'AUTH'), first(n, 'PUBL')].filter(Boolean).join(' · ').slice(0, 140));
     if (type === 'REPO') return esc(placeParts(first(find(n, 'ADDR') || {}, 'CITY') || first(n, 'ADDR')).join(', '));
+    if (type === 'SUBM') return esc([first(n, 'ADDR'), first(n, 'EMAIL'), first(n, 'PHON')].filter(Boolean).join(' · ').slice(0, 140));
     return '';
   };
   const used = new Map();
@@ -332,10 +345,10 @@ function listPage(type, title, params) {
   return { title, html: `<div class="pg-page wide"><nav class="pg-tabs">${tabs}</nav><div class="pg-chart-head"><h1>${title} <span class="muted">${recs.length}</span></h1><span class="pg-grow"></span>
     <input type="search" class="pg-filter" placeholder="Filter" value="${esc(q)}" data-filter aria-label="Filter">
     ${atLeast('editor') && type === 'SOUR' ? `<button type="button" class="btn" data-new>${ICONS.plus}<span>New source</span></button>` : ''}${atLeast('editor') && type === 'REPO' ? `<button type="button" class="btn" data-new>${ICONS.plus}<span>New repository</span></button>` : ''}</div>
-    <table class="pg-table"><thead><tr><th>${type === 'NOTE' ? 'Note' : 'Title'}</th><th>${type === 'SOUR' ? 'Author, publication' : type === 'REPO' ? 'Where' : ''}</th><th>Used</th></tr></thead><tbody>${recs.map((x) => `<tr><td><a href="${recHref(x)}">${esc(nameOf(x).slice(0, 120))}</a></td><td class="small">${extra(x)}</td><td class="muted small">${used.get(x) || 0}</td></tr>`).join('')}</tbody></table></div>`,
+    <table class="pg-table"><thead><tr><th>${type === 'NOTE' ? 'Note' : type === 'SUBM' ? 'Name' : 'Title'}</th><th>${type === 'SOUR' ? 'Author, publication' : type === 'REPO' ? 'Where' : type === 'SUBM' ? 'Contact' : ''}</th><th>Used</th></tr></thead><tbody>${recs.map((x) => `<tr><td><a href="${recHref(x)}">${esc(nameOf(x).slice(0, 120))}</a></td><td class="small">${extra(x)}</td><td class="muted small">${used.get(x) || 0}</td></tr>`).join('')}</tbody></table></div>`,
   wire: (el) => {
     const f = $('[data-filter]', el);
-    f.oninput = debounce(() => { location.replace(href(`/${{ SOUR: 'sources', REPO: 'repos', NOTE: 'notes' }[type]}${f.value ? `?q=${encodeURIComponent(f.value)}` : ''}`)); }, 300);
+    f.oninput = debounce(() => { location.replace(href(`/${{ SOUR: 'sources', REPO: 'repos', NOTE: 'notes', SUBM: 'submitters' }[type]}${f.value ? `?q=${encodeURIComponent(f.value)}` : ''}`)); }, 300);
     const n = $('[data-new]', el); if (n) n.onclick = () => (type === 'SOUR' ? newSource() : editRepo(null));
   } };
 }

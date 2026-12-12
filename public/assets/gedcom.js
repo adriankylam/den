@@ -142,6 +142,45 @@ export function fromJdn(j) {
 }
 const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 
+// ---------- Hebrew calendar (Fourmilab's algorithm, in whole day numbers) ----------
+// Months by GEDCOM code in year order; ADR is Adar (Adar I in a leap year), ADS Adar II.
+const HEB_NUM = { NSN: 1, IYR: 2, SVN: 3, TMZ: 4, AAV: 5, ELL: 6, TSH: 7, CSH: 8, KSL: 9, TVT: 10, SHV: 11, ADR: 12, ADS: 13 };
+export const HEBREW_NAMES = { 1: 'Nisan', 2: 'Iyar', 3: 'Sivan', 4: 'Tammuz', 5: 'Av', 6: 'Elul', 7: 'Tishrei', 8: 'Cheshvan', 9: 'Kislev', 10: 'Tevet', 11: 'Shevat', 12: 'Adar', 13: 'Adar II' };
+const hLeap = (y) => ((7 * y) + 1) % 19 < 7;
+const hMonths = (y) => (hLeap(y) ? 13 : 12);
+function hDelay1(y) { const months = Math.floor((235 * y - 234) / 19); const parts = 12084 + 13753 * months; let day = months * 29 + Math.floor(parts / 25920); if ((3 * (day + 1)) % 7 < 3) day += 1; return day; }
+function hDelay2(y) { const last = hDelay1(y - 1); const present = hDelay1(y); const next = hDelay1(y + 1); return next - present === 356 ? 2 : present - last === 382 ? 1 : 0; }
+const hYearDays = (y) => hebrewToJdn(y + 1, 7, 1) - hebrewToJdn(y, 7, 1);
+function hMonthDays(y, m) {
+  if ([2, 4, 6, 10, 13].includes(m)) return 29;
+  if (m === 12 && !hLeap(y)) return 29;
+  if (m === 8 && hYearDays(y) % 10 !== 5) return 29;
+  if (m === 9 && hYearDays(y) % 10 === 3) return 29;
+  return 30;
+}
+export function hebrewToJdn(y, m, d) {
+  let j = 347997 + hDelay1(y) + hDelay2(y) + d;
+  if (m < 7) { for (let k = 7; k <= hMonths(y); k++) j += hMonthDays(y, k); for (let k = 1; k < m; k++) j += hMonthDays(y, k); } else for (let k = 7; k < m; k++) j += hMonthDays(y, k);
+  return j;
+}
+export function jdnToHebrew(j) {
+  let y = Math.floor(((j - 347997) * 98496) / 35975351) - 1;
+  while (j >= hebrewToJdn(y + 1, 7, 1)) y += 1;
+  let m = j < hebrewToJdn(y, 1, 1) ? 7 : 1;
+  while (j > hebrewToJdn(y, m, hMonthDays(y, m))) m += 1;
+  return { y, m, d: j - hebrewToJdn(y, m, 1) + 1 };
+}
+
+// ---------- French Republican calendar (years I to XIV, 1792-1805) ----------
+// 1 Vendémiaire an I = 22 September 1792. Years III, VII and XI had a sixth extra day.
+export const FRENCH_NAMES = ['Vendémiaire', 'Brumaire', 'Frimaire', 'Nivôse', 'Pluviôse', 'Ventôse', 'Germinal', 'Floréal', 'Prairial', 'Messidor', 'Thermidor', 'Fructidor', 'jours complémentaires'];
+const frLeapsBefore = (y) => [3, 7, 11, 15].filter((l) => l < y).length;
+export function frenchToJdn(y, m, d) { return 2375840 + (y - 1) * 365 + frLeapsBefore(y) + (m - 1) * 30 + (d - 1); }
+const roman = (n) => { const r = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let out = ''; for (const [v, t] of r) while (n >= v) { out += t; n -= v; } return out; };
+
+// A Gregorian y/m/d for any day number (the rest of the app works in these).
+const greg = (j) => fromJdn(j);
+
 // One calendar date "12 MAR 1890", "MAR 1890", "1890", "1890/91", "@#DJULIAN@ 3 FEB 1700",
 // "10 BCE" -> { y, m, d, min, max } (min/max as day numbers), or null.
 function simpleDate(text) {
@@ -152,12 +191,20 @@ function simpleDate(text) {
   const g7 = /^(JULIAN|GREGORIAN|FRENCH_R|HEBREW)\s+/.exec(t);
   if (g7) { cal = g7[1]; t = t.slice(g7[0].length); }
   if (cal === 'FRENCH R' || cal === 'FRENCH_R' || cal === 'HEBREW') {
-    // Rare in practice: keep only the year for ordering, roughly converted.
-    const y = /(\d{1,4})\s*$/.exec(t);
-    if (!y) return null;
-    let year = Number(y[1]);
-    year = cal === 'HEBREW' ? year - 3760 : year + 1791;
-    return { y: year, m: 0, d: 0, min: jdn(year, 1, 1), max: jdn(year, 12, 31), cal };
+    // Kept in its own calendar for showing (cy/cm/cd), and as Gregorian y/m/d for everything else.
+    const hm = /^(?:(\d{1,2})\s+)?(?:([A-Z]{3,4})\s+)?(\d{1,4})$/.exec(t);
+    if (!hm) return null;
+    const cy = Number(hm[3]);
+    const heb = cal === 'HEBREW';
+    const cm = hm[2] ? (heb ? HEB_NUM[hm[2]] : FRENCH.indexOf(hm[2]) + 1) : 0;
+    if (hm[2] && !cm) return null;
+    const cd = hm[1] ? Number(hm[1]) : 0;
+    const toJ = heb ? hebrewToJdn : frenchToJdn;
+    if (!heb && (cy < 1 || cy > 14)) return null;
+    let min; let max;
+    if (cm && cd) { min = toJ(cy, cm, cd); max = min; } else if (cm) { min = toJ(cy, cm, 1); max = heb ? toJ(cy, cm, hMonthDays(cy, cm)) : toJ(cy, cm, cm === 13 ? 5 : 30); } else { min = heb ? hebrewToJdn(cy, 7, 1) : frenchToJdn(cy, 1, 1); max = (heb ? hebrewToJdn(cy + 1, 7, 1) : frenchToJdn(cy + 1, 1, 1)) - 1; }
+    const g = greg(min);
+    return { y: g.y, m: cm && cd ? g.m : 0, d: cm && cd ? g.d : 0, min, max, cal: heb ? 'HEBREW' : 'FRENCH_R', cy, cm, cd };
   }
   const bce = /\s*(B\.?C\.?(E)?)$/.exec(t);
   if (bce) t = t.slice(0, bce.index);
@@ -174,6 +221,7 @@ function simpleDate(text) {
   const julian = cal === 'JULIAN';
   const min = jdn(y, mon || 1, d || 1, julian);
   const max = jdn(y, mon || 12, d || daysIn(y, mon || 12), julian);
+  if (julian && mon && d) { const g = greg(min); return { y: g.y, m: g.m, d: g.d, min, max, cal, cy: y, cm: mon, cd: d }; }
   return { y, m: mon, d, min, max, cal };
 }
 
@@ -225,6 +273,16 @@ export function formatDate(value, { short = false } = {}) {
   if (!p.d1) return p.phrase || p.text;
   const one = (d) => {
     if (!d) return '';
+    // Dates kept in another calendar are shown in it, with the everyday date alongside.
+    if (d.cal === 'HEBREW' || d.cal === 'FRENCH_R' || (d.cal === 'JULIAN' && d.cy)) {
+      const heb = d.cal === 'HEBREW';
+      const mn = d.cm ? (heb ? HEBREW_NAMES[d.cm === 12 && hLeap(d.cy) ? 12 : d.cm] + (d.cm === 12 && hLeap(d.cy) ? ' I' : '') : d.cal === 'JULIAN' ? MONTH_NAMES[d.cm - 1] : FRENCH_NAMES[d.cm - 1]) : '';
+      const yr = d.cal === 'FRENCH_R' ? `an ${roman(d.cy)}` : String(d.cy);
+      const own = [d.cd || '', mn, yr].filter(Boolean).join(' ');
+      const g = greg(d.min);
+      const ev = d.cd ? `${g.d} ${short ? MONTH_NAMES[g.m - 1].slice(0, 3) : MONTH_NAMES[g.m - 1]} ${g.y}` : String(g.y);
+      return short ? (d.cal === 'JULIAN' ? `${own} (O.S.)` : ev) : `${own} (${d.cal === 'JULIAN' ? 'Julian; ' : ''}${ev})`;
+    }
     const y = d.y <= 0 ? `${1 - d.y} BCE` : String(d.y);
     if (!d.m) return y;
     const mn = short ? MONTH_NAMES[d.m - 1].slice(0, 3) : MONTH_NAMES[d.m - 1];
@@ -381,7 +439,7 @@ export function summary(gedcom) {
 export const MAX_AGE = 110; // anyone born longer ago than this is treated as dead
 
 export class Graph {
-  constructor() { this.people = new Map(); this.families = new Map(); this._living = null; }
+  constructor() { this.people = new Map(); this.families = new Map(); this._livingBy = null; }
   addPerson(x, p) { this.people.set(x, { by: p.by ?? null, ey: p.ey ?? null, dead: !!p.dead, famc: [], fams: [] }); }
   addFamily(f, fam) { this.families.set(f, { husb: fam.husb || '', wife: fam.wife || '', chil: [...(fam.chil || [])], marr: fam.marr ?? null }); }
   // Call after adding everything: drops links to missing people and fills famc/fams.
@@ -394,7 +452,7 @@ export class Graph {
       for (const p of [fam.husb, fam.wife]) if (p) this.people.get(p).fams.push(f);
       for (const c of fam.chil) this.people.get(c).famc.push(f);
     }
-    this._living = null;
+    this._livingBy = null;
     return this;
   }
   famc(x) { const p = this.people.get(x); return p ? p.famc : []; }
@@ -417,8 +475,10 @@ export class Graph {
   // Who is living (for privacy). Dead if: a death/burial is recorded; or the person (or an
   // estimate from close relatives) was born more than MAX_AGE years ago. People with no dates
   // and no dated relatives count as living, which is the safe side.
-  get living() {
-    if (this._living) return this._living;
+  get living() { return this.livingFor(this.maxAge || MAX_AGE); }
+  livingFor(maxAge = MAX_AGE) {
+    this._livingBy = this._livingBy || new Map();
+    if (this._livingBy.has(maxAge)) return this._livingBy.get(maxAge);
     const nowY = new Date().getFullYear();
     const est = new Map();
     for (const [x, p] of this.people) {
@@ -442,10 +502,10 @@ export class Graph {
     for (const [x, p] of this.people) {
       if (p.dead) continue;
       const y = est.get(x);
-      if (y != null && y < nowY - MAX_AGE) continue;
+      if (y != null && y < nowY - maxAge) continue;
       living.add(x);
     }
-    this._living = living;
+    this._livingBy.set(maxAge, living);
     return living;
   }
   isLiving(x) { return this.living.has(x); }
@@ -527,6 +587,7 @@ export class Tree {
       g.families.get(r.xref).msort = s.bsort;
     }
     g.link();
+    g.maxAge = this.maxAge || MAX_AGE;
     // Children in birth order (undated keep their place); spouses' families by marriage date.
     for (const f of g.families.values()) {
       const order = f.chil.map((c, i) => ({ c, i, s: info.get(c).bsort }));

@@ -169,7 +169,7 @@ function typeOf(path) {
 
 // ---------- Export ----------
 const ORDER = { INDI: 1, FAM: 2, SOUR: 3, REPO: 4, NOTE: 5, OBJE: 6, SUBM: 7 };
-export async function buildGedcom({ includePrivate = false } = {}) {
+export async function buildGedcom({ includePrivate = false, only = null } = {}) {
   const t = state.tree;
   let head = null;
   try { head = (await api('GET', `/trees/${state.treeId}/head`)).head; } catch { head = null; }
@@ -177,17 +177,19 @@ export async function buildGedcom({ includePrivate = false } = {}) {
   const date = `${d.getDate()} ${['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getMonth()]} ${d.getFullYear()}`;
   const lines = ['0 HEAD', '1 SOUR PEDIGREE', '2 NAME Pedigree', '2 VERS 1.0', `1 DATE ${date}`, '1 GEDC', '2 VERS 5.5.1', '2 FORM LINEAGE-LINKED', '1 CHAR UTF-8', `1 FILE ${(state.info && state.info.name) || 'tree'}.ged`];
   if (head) { const subm = /\n1 SUBM (@[^@]+@)/.exec(head); if (subm) lines.push(`1 SUBM ${subm[1]}`); }
-  const recs = [...t.recs.values()].filter((r) => includePrivate || !r.stub).sort((a, b) => (ORDER[a.type] || 9) - (ORDER[b.type] || 9) || a.xref.localeCompare(b.xref, undefined, { numeric: true }));
-  const body = recs.map((r) => (r.stub ? r.gedcom.replace(/\n1 _PRIVATE Y/, '') : r.gedcom)).join('\n');
+  const recs = [...t.recs.values()].filter((r) => (includePrivate || !r.stub) && (!only || only.has(r.xref))).sort((a, b) => (ORDER[a.type] || 9) - (ORDER[b.type] || 9) || a.xref.localeCompare(b.xref, undefined, { numeric: true }));
+  // A part of the tree (clippings cart): drop links to records that aren't in it.
+  const trim = (g) => (only ? g.split('\n').filter((l) => { const m = /^\s*[1-9]\d*\s+\S+\s+@([^@\s]+)@\s*$/.exec(l); return !m || only.has(m[1]); }).join('\n') : g);
+  const body = recs.map((r) => trim(r.stub ? r.gedcom.replace(/\n1 _PRIVATE Y/, '') : r.gedcom)).join('\n');
   return `${lines.join('\n')}\n${body}\n0 TRLR\n`;
 }
 
-export async function exportFile({ media = false, onProgress = () => {} } = {}) {
-  const name = ((state.info && state.info.name) || 'tree').replace(/[^\w -]+/g, '').trim() || 'tree';
-  const ged = await buildGedcom();
+export async function exportFile({ media = false, onProgress = () => {}, only = null, fileName = '' } = {}) {
+  const name = (fileName || (state.info && state.info.name) || 'tree').replace(/[^\w -]+/g, '').trim() || 'tree';
+  const ged = await buildGedcom({ only });
   if (!media) return download(new Blob([ged], { type: 'text/plain;charset=utf-8' }), `${name}.ged`);
   const files = [{ name: `${name}.ged`, data: ged }];
-  const objs = state.tree.ofType('OBJE').filter((r) => !r.stub);
+  const objs = state.tree.ofType('OBJE').filter((r) => !r.stub && (!only || only.has(r.xref)));
   let i = 0;
   const seen = new Set();
   for (const o of objs) {

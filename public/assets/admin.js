@@ -1,6 +1,8 @@
 // Review queue, change history, people and roles, tree settings, everyone (owner), my account,
 // notifications.
-import { esc, h, $, ICONS, toast, relTime, dateTime, menu, confirmDialog } from './ui.js';
+import { esc, h, $, $$, ICONS, toast, relTime, dateTime, menu, confirmDialog } from './ui.js';
+import { factLabel } from './gedcom.js';
+import { LISTS as HISTORY } from './history.js';
 import { state, api, atLeast, sync, loadMe } from './store.js';
 import { T, href, recHref, nameOf, recLink, personLink } from './fmt.js';
 import { statusWord } from './views.js';
@@ -188,6 +190,13 @@ function inviteText(email, name) {
 }
 
 // ---------- Tree settings ----------
+const RULE_TAGS = ['OCCU', 'RESI', 'EDUC', 'RELI', 'SSN', 'IDNO', 'NATI', 'DSCR', 'CENS', 'EMIG', 'IMMI', 'NATU', 'DEAT', 'BURI', 'CAUS', 'MARR', 'DIV', 'ADOP', 'EVEN', 'FACT', 'NOTE', 'OBJE', 'SOUR', 'ADDR', 'PHON', 'EMAIL'];
+function ruleRow(tag, role) {
+  return `<div class="pg-row" data-rule><select name="tag" aria-label="Fact">${RULE_TAGS.concat(RULE_TAGS.includes(tag) ? [] : [tag]).map((t) => `<option value="${t}"${t === tag ? ' selected' : ''}>${esc(factLabel(t))}</option>`).join('')}</select>
+    <span class="small">hidden from anyone below</span><select name="role" aria-label="Role">${['member', 'editor', 'reviewer', 'manager'].map((r) => `<option value="${r}"${r === role ? ' selected' : ''}>${esc(roleName(r))}</option>`).join('')}</select>
+    <button type="button" class="icon-btn small" data-droprule aria-label="Take away">×</button></div>`;
+}
+
 export function settingsPage() {
   const s = state.info.settings;
   return { title: 'Tree settings', html: `<div class="pg-page"><h1>Tree settings</h1>
@@ -199,18 +208,38 @@ export function settingsPage() {
       <label class="pg-radio"><input type="radio" name="privateAs" value="hidden"${s.privateAs === 'hidden' ? ' checked' : ''}><span><strong>Leave them out</strong><span class="muted small">Viewers don't know they exist.</span></span></label>
       <label class="pg-switch"><input type="checkbox" name="viewersSeeDead"${s.viewersSeeDead ? ' checked' : ''}> Viewers can see people who have died</label>
       <label class="pg-switch"><input type="checkbox" name="viewersSeeSources"${s.viewersSeeSources ? ' checked' : ''}> Viewers can see sources and repositories</label>
-      <p class="muted small">Anyone with no recorded death who was born in the last 110 years (or who has no dates at all) counts as living.</p>
+      <label class="field">Count people as living until this age<input name="maxAge" type="number" min="80" max="150" value="${Number(s.maxAge) || 110}"><span class="muted small">Anyone with no recorded death who was born less than this many years ago (or who has no dates at all) counts as living.</span></label>
+      <h2>Hide some facts</h2>
+      <p class="muted small">Facts of these kinds are hidden from everyone below the role you choose, on every person (for example, hide occupations from viewers).</p>
+      <div data-rules>${Object.entries(s.factRules || {}).map(([tag, role]) => ruleRow(tag, role)).join('')}</div>
+      <button type="button" class="btn small" data-addrule>${ICONS.plus}<span>Add a rule</span></button>
+      <h2>Contact</h2>
+      <label class="field">"Contact the tree manager" goes to<select name="contact"><option value="">Every manager</option>${s.contact ? `<option value="${esc(s.contact)}" selected>${esc(s.contact)}</option>` : ''}</select></label>
+      <h2>Historic events</h2>
+      <p class="muted small">Shown among a person's facts during their lifetime.</p>
+      ${Object.entries(HISTORY).map(([id, l]) => `<label class="pg-switch"><input type="checkbox" name="hist-${id}"${(s.historic || []).includes(id) ? ' checked' : ''}> ${esc(l.label)}</label>`).join('')}
+      <h2>Home page</h2>
+      <p class="muted small">Choose what the home page shows with <a href="${href('')}">Home</a> › Arrange.</p>
       <div class="pg-row"><button class="btn primary">Save</button></div>
     </form>
     ${state.me.admin ? `<section class="pg-sec danger"><h2>Delete this tree</h2><p class="muted small">Removes every record, picture, comment and member. This can't be undone.</p><button type="button" class="btn danger" data-delete>${ICONS.trash}<span>Delete tree</span></button></section>` : ''}</div>`,
   wire: (el) => {
+    api('GET', `/trees/${state.treeId}/contacts`).then((d) => {
+      const sel = $('[name=contact]', el);
+      if (sel) sel.innerHTML = `<option value="">Every manager</option>${d.people.filter((p) => p.manager).map((p) => `<option value="${esc(p.email)}"${p.email === s.contact ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}`;
+    }).catch(() => {});
+    $('[data-addrule]', el).onclick = () => { $('[data-rules]', el).insertAdjacentHTML('beforeend', ruleRow('OCCU', 'member')); };
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-droprule]'); if (b) b.closest('[data-rule]').outerHTML = ''; });
     let home = state.info.home;
     $('[data-pick]', el).onclick = async (e) => { const p = await pickPerson(e.target); if (p) { home = p; $('[data-home]', el).textContent = nameOf(p); } };
     $('[data-form]', el).onsubmit = async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
       try {
-        await api('PATCH', `/trees/${state.treeId}`, { name: f.get('name'), home, settings: { privateAs: f.get('privateAs'), viewersSeeDead: !!f.get('viewersSeeDead'), viewersSeeSources: !!f.get('viewersSeeSources') } });
+        const factRules = {};
+        for (const row of $$('[data-rule]', el)) { const tag = $('[name=tag]', row).value; const role = $('[name=role]', row).value; if (tag) factRules[tag] = role; }
+        await api('PATCH', `/trees/${state.treeId}`, { name: f.get('name'), home, settings: { privateAs: f.get('privateAs'), viewersSeeDead: !!f.get('viewersSeeDead'), viewersSeeSources: !!f.get('viewersSeeSources'),
+          maxAge: Number(f.get('maxAge')) || 110, contact: f.get('contact') || '', factRules, historic: Object.keys(HISTORY).filter((id) => f.get(`hist-${id}`)) } });
         await loadMe(); state.info = state.me.trees.find((t) => t.id === state.treeId);
         toast('Saved');
       } catch (err) { toast(err.message); }
@@ -233,7 +262,7 @@ export function accountPage() {
   return { title: 'My account', html: `<div class="pg-page"><h1>My account</h1>
     <form class="pg-form" data-name><label class="field">Your name (shown on your comments and changes)<input name="name" value="${esc(me.name)}"></label><div class="pg-row"><button class="btn small primary">Save</button><span class="muted small">Signed in as ${esc(me.email)}</span></div></form>
     <section class="pg-sec"><h2>Notifications</h2>
-      ${kind('comment', 'New comments where I take part')}${kind('pending', 'Changes waiting for my review')}${kind('accepted', 'My changes accepted')}${kind('rejected', 'My changes not accepted')}${kind('birthday', 'Birthdays and anniversaries')}
+      ${kind('comment', 'New comments where I take part')}${kind('pending', 'Changes waiting for my review')}${kind('accepted', 'My changes accepted')}${kind('rejected', 'My changes not accepted')}${kind('birthday', 'Birthdays and anniversaries')}${kind('news', 'News in my trees')}${kind('message', 'Messages to me')}
       <div data-push class="pg-row"><button type="button" class="btn small" data-act="push-on">Turn on for this device</button><button type="button" class="btn small" data-act="push-off" hidden>Turn off for this device</button><button type="button" class="btn small ghost" data-act="push-test" hidden>Send a test</button><span class="muted small" data-push-status></span></div>
       ${me.owner ? `<label class="pg-switch"><input type="checkbox" data-email${p.email ? ' checked' : ''}> Also email me (the owner's address only)</label>` : ''}</section>
     <section class="pg-sec"><h2>iPhone app</h2><p class="muted small">Link the Pedigree app on your iPhone by scanning a code. Each phone gets its own key, which you can remove here.</p><div data-devices><p class="muted">Loading…</p></div><button type="button" class="btn small" data-link>${ICONS.plus}<span>Link an iPhone</span></button></section>
