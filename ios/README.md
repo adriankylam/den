@@ -28,3 +28,8 @@ xcodebuild test -project Pedigree.xcodeproj -scheme Pedigree -destination 'platf
 (free macOS minutes: the repo is public), and after each merge to main signs and uploads to
 TestFlight. That needs the same four secrets as Dogear (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`) and an App
 Store Connect app record with the bundle id `com.adrianlam.pedigree`.
+
+Repository secrets (not environment secrets). The API key needs the Admin role, because the
+upload signs with Apple's cloud-managed distribution certificate. Build numbers are the
+workflow run number. Each build shows in TestFlight once Apple has processed it; add yourself to an
+Internal Testing group to install it.
