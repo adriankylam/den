@@ -31,6 +31,8 @@ struct PeopleView: View {
             .listStyle(.insetGrouped)
             .overlay { if groups.isEmpty { LoadingOrEmpty(empty: "No one found") } }
             .navigationTitle("People")
+            .navigationBarTitleDisplayMode(.inline)
+            .listSectionSpacing(.compact)
             .searchable(text: $query, prompt: "Name or year")
             .refreshable { await store.refresh(session: session) }
             .navigationDestination(for: Route.self) { route in RouteDestination(route: route, showInChart: showInChart) }
@@ -44,6 +46,9 @@ struct MoreView: View {
     @EnvironmentObject private var store: TreeStore
     @State private var path: [Route] = []
     @State private var confirmUnlink = false
+    @State private var remind = Reminders.isOn
+    @State private var hour = Reminders.hour
+    @State private var remindProblem = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -54,6 +59,22 @@ struct MoreView: View {
                             ForEach(trees) { Text($0.name).tag($0.id) }
                         }
                     }
+                }
+                Section {
+                    Toggle("Birthday and anniversary reminders", isOn: Binding(get: { remind }, set: { on in
+                        Task {
+                            if on { remind = await Reminders.turnOn(store.cache); remindProblem = !remind }
+                            else { Reminders.turnOff(); remind = false }
+                        }
+                    }))
+                    if remind {
+                        Picker("Remind me at", selection: $hour) {
+                            ForEach(6...21, id: \.self) { h in Text(hourText(h)).tag(h) }
+                        }
+                        .onChange(of: hour) { _, h in Reminders.hour = h; Reminders.reschedule(store.cache) }
+                    }
+                } header: { Text("Settings") } footer: {
+                    Text("A notification on the day, for living people's birthdays and anniversaries.")
                 }
                 if let t = store.tree {
                     Section {
@@ -76,6 +97,11 @@ struct MoreView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("More")
+            .navigationBarTitleDisplayMode(.inline)
+            .alert("Notifications are off", isPresented: $remindProblem) {
+                Button("Open Settings") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }
+                Button("OK", role: .cancel) {}
+            } message: { Text("Allow notifications for Pedigree in the iPhone's Settings to get reminders.") }
             .navigationDestination(for: Route.self) { route in RouteDestination(route: route) }
             .confirmationDialog("Unlink this iPhone?", isPresented: $confirmUnlink, titleVisibility: .visible) {
                 Button("Unlink", role: .destructive) { session.signOut() }
@@ -87,4 +113,10 @@ struct MoreView: View {
             if let route { path = [.web(route.hasPrefix("#/") ? String(route.dropFirst(2)) : route)]; session.openRoute = nil }
         }
     }
+}
+
+private func hourText(_ h: Int) -> String {
+    let f = DateFormatter()
+    f.setLocalizedDateFormatFromTemplate("j")
+    return f.string(from: Calendar.current.date(from: DateComponents(hour: h)) ?? Date())
 }

@@ -72,6 +72,17 @@ enum Occasions {
         return "\(n)\(suffix)"
     }
 
+    /// "Today", "Tomorrow", "In 5 days", "In 3 weeks", "In 4 months" (the date is beside it already).
+    static func relative(_ o: Occasion) -> String {
+        switch o.days {
+        case 0: return "Today"
+        case 1: return "Tomorrow"
+        case 2...13: return "In \(o.days) days"
+        case 14...59: return "In \(o.days / 7) weeks"
+        default: return "In \(o.days / 30) months"
+        }
+    }
+
     /// "Today", "Tomorrow", "In 5 days", then "Sat 20 Dec".
     static func when(_ o: Occasion) -> String {
         switch o.days {

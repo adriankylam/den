@@ -1,11 +1,16 @@
 import Foundation
 import UserNotifications
 
-/// "Remind me": a notification at 9 am on each birthday and anniversary. iOS keeps at most
+/// Reminders (More › Settings): a notification at the chosen hour (9 am at first) on each birthday and anniversary. iOS keeps at most
 /// 64 waiting notifications per app, so only the next 60 are scheduled, again on every refresh.
 enum Reminders {
     static let key = "remind"
     static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
+    /// The hour reminders arrive (More › Settings), 9 am unless changed.
+    static var hour: Int {
+        get { UserDefaults.standard.object(forKey: "remindHour") as? Int ?? 9 }
+        set { UserDefaults.standard.set(newValue, forKey: "remindHour") }
+    }
 
     /// Asks for permission; true if reminders are now on.
     static func turnOn(_ cache: PeopleCache) async -> Bool {
@@ -33,8 +38,8 @@ enum Reminders {
             content.sound = .default
             content.userInfo = ["person": o.people.first ?? ""]
             var when = Calendar.current.dateComponents([.year, .month, .day], from: o.date)
-            when.hour = 9
-            if o.days == 0 && Calendar.current.component(.hour, from: Date()) >= 9 { continue } // already past today
+            when.hour = hour
+            if o.days == 0 && Calendar.current.component(.hour, from: Date()) >= hour { continue } // already past today
             center.add(UNNotificationRequest(identifier: "o-\(o.id)-\(when.year ?? 0)", content: content,
                                              trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
         }
