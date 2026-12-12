@@ -7,6 +7,7 @@ import { MONTH_NAMES, soundex, nameWords, parseName, readFact, todayJdn, fromJdn
 import { placeIndex } from './views.js';
 import { openImport, runImport, exportFile } from './transfer.js';
 import * as edit from './edit.js';
+import { fixesTab, wireFixes } from './fixes.js';
 
 const people = () => T().ofType('INDI').filter((r) => !r.stub).map((r) => r.xref);
 
@@ -502,7 +503,7 @@ export function toolsPage(sub, params) {
   if (sub === 'merge') return mergePage(params);
   if (sub === 'locations') return locationsPage();
   const tab = sub || 'import';
-  const tabs = [['import', 'Import and export'], ['duplicates', 'Possible duplicates'], ['checks', 'Data checks'], atLeast('manager') && ['storage', 'Storage']].filter(Boolean)
+  const tabs = [['import', 'Import and export'], ['duplicates', 'Possible duplicates'], ['checks', 'Data checks'], atLeast('editor') && ['fixes', 'Data fixes'], atLeast('editor') && ['locations', 'Places on the map'], atLeast('manager') && ['storage', 'Storage']].filter(Boolean)
     .map(([id, l]) => `<a class="${tab === id ? 'on' : ''}" href="${href(`/tools/${id}`)}">${l}</a>`).join('');
   let body = '';
   if (tab === 'import') {
@@ -520,11 +521,14 @@ export function toolsPage(sub, params) {
     body = list.length ? `<p class="muted small">${list.length} things to look at.</p><table class="pg-table"><tbody>${list.map((c) => `<tr class="lvl-${c.level}"><td>${recLink(c.x)}</td><td>${esc(c.text)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Everything looks fine.</p>';
   } else if (tab === 'storage') {
     body = '<div data-storage><p class="muted">Loading…</p></div>';
+  } else if (tab === 'fixes') {
+    body = atLeast('editor') ? fixesTab() : '<p class="muted">Editors only.</p>';
   }
   return { title: 'Tools', html: `<div class="pg-page wide"><h1>Tools</h1><nav class="pg-tabs">${tabs}</nav>${body}</div>`, wire: (el) => wireTools(el, tab) };
 }
 
 function wireTools(el, tab) {
+  if (tab === 'fixes') wireFixes(el);
   el.querySelectorAll('[data-export]').forEach((b) => { b.onclick = async () => {
     const prog = el.querySelector('[data-export-progress]');
     b.disabled = true;

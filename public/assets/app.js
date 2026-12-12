@@ -161,6 +161,8 @@ function pageFor(sub, rest, params) {
     case 'sources': return listPage('SOUR', 'Sources', params);
     case 'repos': return listPage('REPO', 'Repositories', params);
     case 'notes': return listPage('NOTE', 'Shared notes', params);
+    case 'submitters': return listPage('SUBM', 'Submitters', params);
+    case 'branches': return branchesPage(params);
     case 'media': return mediaList(params);
     case 'places': return { title: 'Places', html: placePage(rest[0] || '') };
     case 'search': return searchPage(params);
@@ -247,6 +249,7 @@ function letterBar(letters, base, on_) {
 }
 
 function peoplePage(params) {
+  if (params.get('given')) return givenPage(params);
   const surname = params.get('surname');
   const letter = params.get('l');
   const all_ = surnames().sort((a, b) => a.name.localeCompare(b.name));
@@ -263,11 +266,47 @@ function peoplePage(params) {
   const noSurname = T().ofType('INDI').filter((r) => !r.stub && !all(T().node(r.xref), 'NAME').some((nm) => parseName(nm.value, nm).surname)).length;
   const priv = T().ofType('INDI').filter((r) => r.stub).length;
   return { title: 'People', html: `<div class="pg-page wide"><div class="pg-chart-head"><h1>People</h1><span class="pg-grow"></span><form class="pg-search" data-search><input type="search" name="q" placeholder="Search names, places, dates" aria-label="Search"><button class="btn">${ICONS.search}</button></form></div>
-    <p class="muted small">${T().ofType('INDI').length - priv} people${priv ? `, ${priv} private` : ''}, ${all_.length} surnames</p>
+    <p class="muted small">${T().ofType('INDI').length - priv} people${priv ? `, ${priv} private` : ''}, ${all_.length} surnames · <a href="${href('/people?given=1')}">By first name</a> · <a href="${href('/branches')}">Branches</a></p>
     ${all_.length > 60 ? letterBar(letters, href('/people?l='), pick) : ''}
     <ul class="pg-list cols pg-surnames">${shown.map((s) => `<li><a href="${href(`/people?surname=${encodeURIComponent(s.name)}`)}">${esc(s.name)}</a> <span class="muted small">${s.n}</span></li>`).join('')}${noSurname && !pick ? `<li><a href="${href('/people?surname=')}"><em>No surname</em></a> <span class="muted small">${noSurname}</span></li>` : ''}</ul></div>`,
   wire: wireSearchForm };
 }
+
+// Everyone by the first letter of their first name (webtrees' given-name initials).
+function givenPage(params) {
+  const firstName = (x) => (parseName(first(T().node(x), 'NAME')).given || '').trim();
+  const xs = T().ofType('INDI').filter((r) => !r.stub).map((r) => r.xref);
+  const letters = [...new Set(xs.map((x) => (firstName(x)[0] || '?').toUpperCase()))].sort();
+  const pick = params.get('l') || letters[0];
+  const shown = xs.filter((x) => (firstName(x)[0] || '?').toUpperCase() === pick).sort((a, b) => firstName(a).localeCompare(firstName(b)) || (T().sum(a).sort || '').localeCompare(T().sum(b).sort || ''));
+  return { title: 'People by first name', html: `<div class="pg-page wide"><p class="pg-crumbs small"><a href="${href('/people')}">By surname</a></p><h1>People by first name</h1>${letterBar(letters, href('/people?given=1&l='), pick)}
+    <table class="pg-table pg-people"><thead><tr><th>Name</th><th>Born</th><th>Died</th><th></th></tr></thead><tbody>${shown.map(personRow).join('')}</tbody></table></div>` };
+}
+
+// Branches (webtrees): for a surname, the earliest people who had it, and everyone descended
+// from them, with those born with the surname in bold.
+function branchesPage(params) {
+  const surname = (params.get('surname') || '').trim();
+  const all_ = surnames().sort((a, b) => b.n - a.n);
+  if (!surname) return { title: 'Branches', html: `<div class="pg-page wide"><h1>Branches</h1><p class="muted small">Pick a surname to see every branch of the family that carries it.</p><ul class="pg-list cols">${all_.map((s) => `<li><a href="${href(`/branches?surname=${encodeURIComponent(s.name)}`)}">${esc(s.name)}</a> <span class="muted small">${s.n}</span></li>`).join('')}</ul></div>` };
+  const key = surname.toUpperCase();
+  const has = (x) => !isPrivateX(x) && all(T().node(x), 'NAME').some((nm) => (parseName(nm.value, nm).surname || '').toUpperCase() === key);
+  const tops = T().ofType('INDI').map((r) => r.xref).filter((x) => has(x) && !T().parents(x).some(has));
+  const seen = new Set();
+  const walk = (x, depth) => {
+    if (seen.has(x) || depth > 25) return '';
+    seen.add(x);
+    const kids = T().fams(x).map((f) => {
+      const sp = T().spouse(f, x);
+      const inner = T().family(f).chil.map((c) => walk(c, depth + 1)).join('');
+      return `<li class="pg-desc-sp"><span class="muted small">with</span> ${sp ? personLink(sp) : 'unknown'}${inner ? `<ul class="pg-desclist">${inner}</ul>` : ''}</li>`;
+    }).join('');
+    return `<li>${has(x) ? `<strong>${personLink(x)}</strong>` : personLink(x)}${kids ? `<ul class="pg-desclist">${kids}</ul>` : ''}</li>`;
+  };
+  const body = tops.sort((a, b) => (T().sum(a).bsort ?? 9e9) - (T().sum(b).bsort ?? 9e9)).map((x) => walk(x, 0)).join('');
+  return { title: `Branches: ${surname}`, html: `<div class="pg-page wide"><p class="pg-crumbs small"><a href="${href('/branches')}">All surnames</a></p><h1>Branches of the ${esc(surname)} family</h1><p class="muted small">${tops.length} ${tops.length === 1 ? 'branch starts' : 'branches start'} with someone whose parents didn't have the name.</p><ul class="pg-desclist top">${body}</ul></div>` };
+}
+const isPrivateX = (x) => { const r = T().get(x); return !r || r.stub; };
 
 function wireSearchForm(el) {
   const f = $('[data-search]', el);
@@ -293,11 +332,12 @@ function familiesPage(params) {
 function listPage(type, title, params) {
   const q = (params.get('q') || '').toLowerCase();
   const recs = T().ofType(type).filter((r) => !r.stub).map((r) => r.xref).filter((x) => !q || nameOf(x).toLowerCase().includes(q)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-  const tabs = [['sources', 'Sources'], ['repos', 'Repositories'], ['notes', 'Shared notes']].map(([p, l]) => `<a class="${title === l ? 'on' : ''}" href="${href(`/${p}`)}">${l}</a>`).join('');
+  const tabs = [['sources', 'Sources'], ['repos', 'Repositories'], ['notes', 'Shared notes'], ['submitters', 'Submitters']].map(([p, l]) => `<a class="${title === l ? 'on' : ''}" href="${href(`/${p}`)}">${l}</a>`).join('');
   const extra = (x) => {
     const n = T().node(x);
     if (type === 'SOUR') return esc([first(n, 'AUTH'), first(n, 'PUBL')].filter(Boolean).join(' · ').slice(0, 140));
     if (type === 'REPO') return esc(placeParts(first(find(n, 'ADDR') || {}, 'CITY') || first(n, 'ADDR')).join(', '));
+    if (type === 'SUBM') return esc([first(n, 'ADDR'), first(n, 'EMAIL'), first(n, 'PHON')].filter(Boolean).join(' · ').slice(0, 140));
     return '';
   };
   const used = new Map();
@@ -305,10 +345,10 @@ function listPage(type, title, params) {
   return { title, html: `<div class="pg-page wide"><nav class="pg-tabs">${tabs}</nav><div class="pg-chart-head"><h1>${title} <span class="muted">${recs.length}</span></h1><span class="pg-grow"></span>
     <input type="search" class="pg-filter" placeholder="Filter" value="${esc(q)}" data-filter aria-label="Filter">
     ${atLeast('editor') && type === 'SOUR' ? `<button type="button" class="btn" data-new>${ICONS.plus}<span>New source</span></button>` : ''}${atLeast('editor') && type === 'REPO' ? `<button type="button" class="btn" data-new>${ICONS.plus}<span>New repository</span></button>` : ''}</div>
-    <table class="pg-table"><thead><tr><th>${type === 'NOTE' ? 'Note' : 'Title'}</th><th>${type === 'SOUR' ? 'Author, publication' : type === 'REPO' ? 'Where' : ''}</th><th>Used</th></tr></thead><tbody>${recs.map((x) => `<tr><td><a href="${recHref(x)}">${esc(nameOf(x).slice(0, 120))}</a></td><td class="small">${extra(x)}</td><td class="muted small">${used.get(x) || 0}</td></tr>`).join('')}</tbody></table></div>`,
+    <table class="pg-table"><thead><tr><th>${type === 'NOTE' ? 'Note' : type === 'SUBM' ? 'Name' : 'Title'}</th><th>${type === 'SOUR' ? 'Author, publication' : type === 'REPO' ? 'Where' : type === 'SUBM' ? 'Contact' : ''}</th><th>Used</th></tr></thead><tbody>${recs.map((x) => `<tr><td><a href="${recHref(x)}">${esc(nameOf(x).slice(0, 120))}</a></td><td class="small">${extra(x)}</td><td class="muted small">${used.get(x) || 0}</td></tr>`).join('')}</tbody></table></div>`,
   wire: (el) => {
     const f = $('[data-filter]', el);
-    f.oninput = debounce(() => { location.replace(href(`/${{ SOUR: 'sources', REPO: 'repos', NOTE: 'notes' }[type]}${f.value ? `?q=${encodeURIComponent(f.value)}` : ''}`)); }, 300);
+    f.oninput = debounce(() => { location.replace(href(`/${{ SOUR: 'sources', REPO: 'repos', NOTE: 'notes', SUBM: 'submitters' }[type]}${f.value ? `?q=${encodeURIComponent(f.value)}` : ''}`)); }, 300);
     const n = $('[data-new]', el); if (n) n.onclick = () => (type === 'SOUR' ? newSource() : editRepo(null));
   } };
 }
