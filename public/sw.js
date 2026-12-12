@@ -1,6 +1,6 @@
 // Offline: the shared engine caches the app shell (never /api/, so family data stays in
 // IndexedDB only, and only what this person may see).
-self.MINI_SW = { name: 'pedigree', version: 'v1', pages: ['/'], files: ['/manifest.webmanifest'] };
+self.MINI_SW = { name: 'pedigree', version: 'v2', pages: ['/'], files: ['/manifest.webmanifest'] };
 importScripts('/shared/mini-sw.1.0.0.js');
 
 // Notifications (Web Push from the Worker: reviews, comments, birthdays).
@@ -9,7 +9,7 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Pedigree', {
     body: d.body || '', tag: d.tag, renotify: !!d.tag, data: { url: d.url || '/#/notifications' },
-    icon: '/icons/icon-192.v1.png', badge: '/icons/icon-192.v1.png',
+    icon: '/icons/icon-192.v2.png', badge: '/icons/icon-192.v2.png',
   }));
 });
 self.addEventListener('notificationclick', (e) => {
