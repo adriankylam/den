@@ -10,6 +10,7 @@ import { ensureSchema } from './db.js';
 import { makeApi } from './api.js';
 import { signedIn, loadUser, cleanEmail, CollarUnavailable } from './roles.js';
 import { deviceFromRequest } from './devices.js';
+import { recordTime } from './lib/timespent.js';
 
 const api = makeApi();
 const SERVICE_READS = /^\/api\/v1\/health\/?$/;
@@ -76,6 +77,7 @@ export async function handle(request, env, ctx, { apiImpl = api } = {}) {
   let user;
   try { user = await loadUser(env, who.email, ctx); } catch (err) { return collarDown(err); }
   if (!user) return error(403, 'not_invited', `${who.email} hasn't been invited (or is paused). Ask whoever runs the family tree to add you.`);
+  if (url.pathname === '/api/v1/time') return recordTime(request, env, 'pedigree', who.email);
   const res = await apiImpl(request, env, { ...ctx, user });
   return res || error(404, 'not_found', 'Not found');
 }

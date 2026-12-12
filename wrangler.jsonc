@@ -33,6 +33,8 @@
   "services": [
     { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "pedigree" } }
   ],
+  // Time spent per person (src/lib/timespent.js), read by Kennel. Created on first write.
+  "analytics_engine_datasets": [{ "binding": "TIME", "dataset": "app_time" }],
   "ratelimits": [
     { "name": "API_LIMIT", "namespace_id": "4701", "simple": { "limit": 600, "period": 60 } }
   ],
