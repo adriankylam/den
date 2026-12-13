@@ -1,0 +1,82 @@
+# Howl
+
+Pushover-style alerts for Adrian's apps and scripts. Anything that can make an HTTP request
+(or send an email) can push an alert to his iPhone, through the Dogear app, and to browsers.
+
+- **howl.adrianlam.com**: the web page (behind Cloudflare Access) to send alerts, read the
+  history, and manage apps, tokens, devices, groups, quiet hours and email.
+- **howl.adrianlam.com/1/...**: an API that works like Pushover's, so scripts written for
+  `api.pushover.net` only need the new host.
+- **Dogear on the iPhone**: signs up for push, plays Howl's sounds, shows the history in its
+  Alerts tab, and has an Acknowledge button for emergency alerts.
+
+## Sending
+
+```sh
+curl -s https://howl.adrianlam.com/1/messages.json \
+  --form-string "token=APP_TOKEN" \
+  --form-string "user=USER_KEY" \
+  --form-string "title=Backup" \
+  --form-string "message=Backup finished"
+```
+
+Make an app (and its token) under **Apps** on the web page; the user key is shown there too.
+
+| Pushover feature | Howl |
+| --- | --- |
+| `POST /1/messages.json`: message, title, url, url_title, html, monospace, timestamp, ttl, device, sound | Yes (form, multipart or JSON) |
+| Priorities -2 to 2 | Yes. 1 is Time Sensitive (gets past Focus and quiet hours); 2 repeats every `retry` seconds until acknowledged or `expire` |
+| Emergency receipts, `callback`, `tags`, cancel and cancel by tag | Yes (`/1/receipts/...`) |
+| Attachments (`attachment` or `attachment_base64` + `attachment_type`) | Yes, up to about 1.9 MB (D1's row limit; Pushover allows 5 MB) |
+| Sounds | 17 of Howl's own (`/1/sounds.json`), plus `vibrate` and `none` |
+| Per-app tokens, icons, monthly limits (`X-Limit-App-*`, `/1/apps/limits.json`) | Yes (10,000 a month by default) |
+| User and group keys, `/1/users/validate.json`, `/1/groups/:key.json` | Yes (groups are sets of devices) |
+| Glances (`/1/glances.json`) | Yes: a Dogear widget shows them |
+| Quiet hours, per-app mute | Yes (Settings, Apps) |
+| Email to alert | Yes: `howl@adrianlam.com`, options after a `+` (`howl+p1+siren@...`, `howl+kennel@...`) |
+| Message history | Yes, kept 90 days by default |
+| Desktop alerts | Web Push in any browser (Devices > Get alerts in this browser) |
+| Critical alerts through silent mode | After Apple grants the entitlement (then set `HOWL_CRITICAL` to `1`); until then emergency alerts are Time Sensitive |
+
+Other Workers send over a service binding, with no token:
+
+```jsonc
+// wrangler.jsonc
+"services": [{ "binding": "HOWL", "service": "howl", "entrypoint": "HowlSend" }]
+```
+```js
+await env.HOWL.send({ app: 'Kennel', title: 'kibble is down', message: 'HTTP 522', priority: 1 });
+```
+
+## How it works
+
+- `src/worker.js`: routes; `HowlApp` (Dogear's Alerts tab) and `HowlSend` (other Workers)
+  entrypoints; the `email()` handler.
+- `src/papi.js`: the Pushover-compatible API. `src/owner.js`: the web page's API.
+- `src/send.js`: checks, history, delivery, emergency repeats, clean-up.
+- `src/apns.js`: Apple push with a .p8 key (plain `fetch`). `src/webpush.js`: browsers.
+- `src/pager.js`: one Durable Object whose alarm repeats emergencies and cleans up daily
+  (no cron).
+- `public/assets/alerts.js` + `alerts.css`: the screens, also copied into Dogear.
+- `tools/sounds.py`: makes the sounds in `public/sounds/` (and Dogear's copies).
+
+D1 database `howl`. Free plan: Workers, D1, one SQLite Durable Object.
+
+## Setup (once)
+
+1. Workers Builds: import this repo as Worker `howl`, add the custom domain
+   `howl.adrianlam.com`.
+2. Cloudflare Access: an app for `howl.adrianlam.com` (Adrian only) with **Bypass** for
+   `howl.adrianlam.com/1/*` and `howl.adrianlam.com/i/*`.
+3. Secrets: `ACCESS_TEAM`, `ACCESS_AUD`, `ALLOWED_EMAIL`; Apple push: `APNS_KEY` (the whole
+   .p8 file), `APNS_KEY_ID`, `APNS_TEAM_ID`.
+4. Email (optional): Email Routing > custom address `howl@adrianlam.com` > Send to a Worker >
+   `howl`. Turn on subaddressing for the `+` options.
+
+## Develop
+
+```sh
+npm test                # unit and API tests (Node 22+, no Cloudflare needed)
+echo DEV_EMAIL=me@example.com > .dev.vars && npm run dev
+python3 tools/sounds.py public/sounds
+```
