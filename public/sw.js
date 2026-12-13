@@ -29,7 +29,7 @@ self.MINI_SW = {
     '/solitaire/assets/1.4.0/style.css', '/solitaire/assets/1.4.0/cards.js', '/solitaire/assets/1.4.0/app.js',
     '/mahjong/assets/1.3.2/style.css', '/mahjong/assets/1.3.2/tiles.js', '/mahjong/assets/1.3.2/layouts.js', '/mahjong/assets/1.3.2/mahjong.js',
     '/mahjong/assets/1.3.2/daily.js', '/mahjong/assets/1.3.2/sound.js', '/mahjong/assets/1.3.2/app.js',
-    '/shared/mini.1.4.0.js', '/shared/mini-stats.1.2.0.js',
+    '/shared/mini.1.5.0.js', '/shared/mini-stats.1.2.0.js',
     '/common/kibble.1.2.0.css', '/common/kibble.1.3.0.js', '/common/game-head.1.1.0.css', '/common/options.1.0.0.css', '/common/options.1.1.0.js',
     '/common/sync.1.0.0.js', '/common/sync.1.0.0.css',
     '/icons/icon.v7.svg', '/icons/favicon.v7.ico', '/icons/apple-touch-icon.v7.png',
