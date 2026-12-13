@@ -16,10 +16,10 @@
 // pages no longer use are pruned, so VERSION only needs a bump to start afresh.
 self.MINI_SW = {
   name: 'kibble',
-  version: '1.19.2',
+  version: '1.19.3',
   pages: ['/', '/letters/', '/sudoku/', '/nonograms/', '/minesweeper/', '/solitaire/', '/mahjong/', '/2048/'],
   files: [
-    '/', '/2048/', '/sudoku/', '/manifest.v9.webmanifest', '/favicon.ico',
+    '/', '/2048/', '/sudoku/', '/manifest.v10.webmanifest', '/favicon.ico',
     '/css/style.v7.css', '/js/app.v6.js', '/js/words.v1.js',
     '/2048/assets/1.4.0/style.css', '/2048/assets/1.4.0/game.js', '/2048/assets/1.4.0/app.js',
     '/sudoku/assets/1.4.0/style.css', '/sudoku/assets/1.4.0/boards.js', '/sudoku/assets/1.4.0/app.js',
@@ -32,8 +32,8 @@ self.MINI_SW = {
     '/shared/mini.1.5.0.js', '/shared/mini-stats.1.2.0.js',
     '/common/kibble.1.2.0.css', '/common/kibble.1.3.0.js', '/common/game-head.1.1.0.css', '/common/options.1.0.0.css', '/common/options.1.1.0.js',
     '/common/sync.1.0.0.js', '/common/sync.1.0.0.css',
-    '/icons/icon.v7.svg', '/icons/favicon.v7.ico', '/icons/apple-touch-icon.v7.png',
-    '/icons/icon-192.v7.png', '/icons/icon-512.v7.png', '/icons/maskable-512.v7.png',
+    '/icons/icon.v8.svg', '/icons/favicon.v8.ico', '/icons/apple-touch-icon.v8.png',
+    '/icons/icon-192.v8.png', '/icons/icon-512.v8.png', '/icons/maskable-512.v8.png',
   ],
 }
 importScripts('/shared/mini-sw.1.0.0.js')
