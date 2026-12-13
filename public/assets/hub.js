@@ -3,6 +3,7 @@
 // which reads Kennel, Paws and Chow over service bindings.
 import { esc } from '/share/render.js';
 import { api } from './store.js';
+import * as fcache from './feedcache.js';
 import { $, $$, h, menu, toast, confirmDialog, promptDialog, ICONS, relTime } from './ui.js';
 
 const PHONE = () => window.matchMedia('(max-width: 800px)').matches;
@@ -362,12 +363,15 @@ function adjustCounts(item, delta) {
 
 export async function setRead(item, read) {
   if (item.read === read) return;
-  item.read = read; adjustCounts(item, read ? -1 : 1);
+  item.read = read; adjustCounts(item, read ? -1 : 1); fcache.saveState(item);
   document.dispatchEvent(new CustomEvent('dogear:feeds'));
   try { await api('POST', '/api/v1/feeds/mark', { ids: [item.id], read }); } catch (err) { item.read = !read; adjustCounts(item, read ? 1 : -1); document.dispatchEvent(new CustomEvent('dogear:feeds')); fail(err); }
 }
 async function setStar(item, starred) {
-  item.starred = starred; document.dispatchEvent(new CustomEvent('dogear:feeds'));
+  item.starred = starred; fcache.saveState(item);
+  // Starred lists loaded earlier are out of date now: load them again next time they show.
+  for (const k of [...feedsState.lists.keys()]) if (k.startsWith('starred|') || k.includes('|s|')) feedsState.lists.delete(k);
+  document.dispatchEvent(new CustomEvent('dogear:feeds'));
   try { await api('POST', '/api/v1/feeds/mark', { ids: [item.id], starred }); } catch (err) { item.starred = !starred; document.dispatchEvent(new CustomEvent('dogear:feeds')); fail(err); }
 }
 async function markMany(items, read) {
@@ -377,6 +381,24 @@ async function markMany(items, read) {
   document.dispatchEvent(new CustomEvent('dogear:feeds'));
   try { for (let k = 0; k < todo.length; k += 400) await api('POST', '/api/v1/feeds/mark', { ids: todo.slice(k, k + 400).map((i) => i.id), read }); }
   catch (err) { fail(err); }
+}
+
+// Phone confirm, Reeder style: a compact dark card with a red pill to go ahead and a grey
+// pill to cancel. Tapping outside or Esc cancels.
+function sheetConfirm(title, text, ok) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'fd-confirm';
+    wrap.innerHTML = `<div class="fd-confirm-card" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><p>${esc(text)}</p><button type="button" class="fd-confirm-ok">${esc(ok)}</button><button type="button" class="fd-confirm-cancel">Cancel</button></div>`;
+    const done = (v) => { wrap.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) done(false); });
+    wrap.querySelector('.fd-confirm-ok').addEventListener('click', () => done(true));
+    wrap.querySelector('.fd-confirm-cancel').addEventListener('click', () => done(false));
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(wrap);
+    wrap.querySelector('.fd-confirm-ok').focus();
+  });
 }
 
 export function mountFeeds(el, rest = '') {
@@ -403,7 +425,9 @@ export function mountFeeds(el, rest = '') {
   const starredOnly = () => pref('starredOnly', false) && stream !== 'starred';
   const unreadOnly = () => pref('unreadOnly', true) && stream !== 'starred' && !starredOnly();
   const showMode = () => (pref('starredOnly', false) ? 'starred' : pref('unreadOnly', true) ? 'unread' : 'all');
-  const key = () => `${stream}|${starredOnly() ? 's' : unreadOnly() ? 'u' : 'a'}|${pref('oldest', false) ? 'o' : 'n'}`;
+  // Everything (read and unread) reads oldest to newest; the other filters follow the Oldest first setting.
+  const oldest = () => showMode() === 'all' || pref('oldest', false);
+  const key = () => `${stream}|${starredOnly() ? 's' : unreadOnly() ? 'u' : 'a'}|${oldest() ? 'o' : 'n'}`;
 
   // ----- sources -----
   function drawSources() {
@@ -443,7 +467,7 @@ export function mountFeeds(el, rest = '') {
       ${stream !== 'starred' ? `<button type="button" class="btn small ghost fd-toggle" data-act="fd-unread" title="Show unread only, or everything (U)">${unreadOnly() ? 'Unread' : 'All'}</button>` : ''}
       <button type="button" class="icon-btn" data-act="fd-markall" aria-label="Mark all as read" title="Mark all as read (A)">${ICON.checkAll}</button>
       <button type="button" class="icon-btn" data-act="fd-listmenu" aria-label="More">${ICONS.dots}</button></div>
-      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : L.items.length ? L.items.map(rowHtml).join('') + (L.more ? '<button type="button" class="btn ghost fd-more-btn" data-act="fd-loadmore">Load more</button>' : '<p class="muted small fd-end">That\'s everything.</p>') : `<div class="fd-empty"><p>🎉</p><p>${unreadOnly() ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>`;
+      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : L.items.length ? L.items.map(rowHtml).join('') + (L.more ? '<p class="muted small fd-end fd-more-auto">Loading more…</p>' : '<p class="muted small fd-end">That\'s everything.</p>') : `<div class="fd-empty"><p>🎉</p><p>${unreadOnly() ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>`;
     const on = articleId && $(`.fd-row[data-id="${articleId}"]`, listEl);
     if (on) { on.classList.add('on'); if (!PHONE()) on.scrollIntoView({ block: 'nearest' }); }
     bindSwipes();
@@ -492,10 +516,11 @@ export function mountFeeds(el, rest = '') {
     const searchOpen = listEl.dataset.search === '1';
     const keepScroll = listEl.scrollTop;
     listEl.innerHTML = `<div class="fd-phead"><a class="fd-circ" href="#/feeds/sources" aria-label="Feeds and folders">${ICON.back}</a>
-        <div class="fd-ptitle"><b>${esc(title)}</b><small>${esc(sub)}</small></div>
+        <div class="fd-ptitle"><b>${esc(title)}</b><small>${esc(feedsState.refreshing ? 'Checking for new articles…' : sub)}</small></div>
         <button type="button" class="fd-circ" data-act="fd-search" aria-label="Search">${ICON.search}</button></div>
+      <div class="fd-ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="fd-ptr-bg" cx="12" cy="12" r="9"/><circle class="fd-ptr-arc" cx="12" cy="12" r="9" pathLength="100"/></svg></div>
       <div class="fd-psearch"${searchOpen ? '' : ' hidden'}><input type="search" placeholder="Search these articles" value="${esc(query)}" aria-label="Search these articles"></div>
-      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : list.length ? rows + (L.more && !q ? '<button type="button" class="btn ghost fd-more-btn" data-act="fd-loadmore">Load more</button>' : '<p class="muted small fd-end">That\'s everything.</p>') : q ? '<p class="muted fd-pad">Nothing matches.</p>' : `<div class="fd-empty"><p>🎉</p><p>${show === 'unread' ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>
+      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : list.length ? rows + (L.more && !q ? '<p class="muted small fd-end fd-more-auto">Loading more…</p>' : '<p class="muted small fd-end">That\'s everything.</p>') : q ? '<p class="muted fd-pad">Nothing matches.</p>' : `<div class="fd-empty"><p>🎉</p><p>${show === 'unread' ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>
       <div class="fd-ptools"><button type="button" class="fd-circ fd-float" data-act="fd-markall" aria-label="Mark all as read">${ICON.check}</button>
         <div class="fd-seg fd-float" role="group" aria-label="Show">${[['starred', 'Starred', ICON.star], ['unread', 'Unread', ICON.dot], ['all', 'Everything', ICON.lines]].map(([v, l, ic]) => `<button type="button" data-act="fd-show" data-show="${v}" aria-label="${l}" aria-pressed="${show === v}"${show === v ? ' class="on"' : ''}>${ic}</button>`).join('')}</div></div>`;
     listEl.scrollTop = keepScroll;
@@ -504,13 +529,17 @@ export function mountFeeds(el, rest = '') {
     bindSwipes();
   }
   function setShow(v) {
+    // Switching filters always shows fresh lists (read articles gone from Unread, new stars in Starred).
+    feedsState.lists.clear();
     setPref('starredOnly', v === 'starred');
     if (v !== 'starred') setPref('unreadOnly', v === 'unread');
     if (!stream) { drawSources(); return; }
     if (stream === 'starred' && v !== 'starred') { location.hash = '#/feeds'; return; }
     if (stream === 'all' && v === 'starred') { location.hash = listHash('starred'); return; }
-    // Switching back shows the list as it was (read articles included); no reload.
-    drawList(); if (!items()) loadList();
+    // Read articles stay in the Unread list while you read through it; switching to another
+    // filter and back starts it fresh, so the ones you've read are gone.
+    feedsState.lists.delete(key());
+    drawList(); loadList();
   }
 
   // Desktop rows look like Paws' list: site icon, one-line title, folder pill; source | time |
@@ -520,6 +549,16 @@ export function mountFeeds(el, rest = '') {
     <span class="fd-wline">${favicon(it)}<b class="fd-row-title">${esc(it.title)}</b>${fo ? `<span class="fd-pillcat">${esc(fo)}</span>` : ''}</span>
     <small class="fd-wmeta"><span>${esc(it.feedTitle)}</span><span>${relTime(it.published)}</span>${it.minutes ? `<span>${it.minutes} min read</span>` : ''}</small>
     <span class="fd-wacts"><button type="button" data-act="fd-row-read">${it.read ? `${ICON.ring} Mark unread` : `${ICON.tick} Mark read`}</button><button type="button" data-act="fd-row-star" class="${it.starred ? 'fd-on' : ''}">${ICON.star} ${it.starred ? 'Starred' : 'Star'}</button>${it.url ? `<button type="button" data-act="fd-row-open">${ICONS.open} Original</button>` : ''}</span></a>`; };
+  // More articles load by themselves as you near the end of the list (no Load more button).
+  let loadingMore = false;
+  const nearEnd = () => {
+    const L = items();
+    if (!L || !L.more || loadingMore || query.trim()) return;
+    if (listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight > 900) return;
+    loadingMore = true;
+    loadList(true).finally(() => { loadingMore = false; });
+  };
+  listEl.addEventListener('scroll', nearEnd, { passive: true });
   async function loadList(more = false) {
     if (!stream) return;
     const k = key();
@@ -527,7 +566,7 @@ export function mountFeeds(el, rest = '') {
     const q = new URLSearchParams({ s: stream, n: '40' });
     if (unreadOnly()) q.set('unread', '1');
     if (starredOnly()) q.set('starred', '1');
-    if (pref('oldest', false)) q.set('oldest', '1');
+    if (oldest()) q.set('oldest', '1');
     if (more && cur && cur.more) q.set('c', cur.more);
     try {
       const r = await api('GET', `/api/v1/feeds/items?${q}`);
@@ -540,14 +579,27 @@ export function mountFeeds(el, rest = '') {
       if (!more && cur && k.includes('|u|')) {
         const kept = cur.items.filter((x) => x.read && !items.includes(x));
         if (kept.length) {
-          const dir = pref('oldest', false) ? 1 : -1;
+          const dir = oldest() ? 1 : -1;
           items = items.concat(kept).sort((a, b) => dir * (a.published - b.published));
         }
       }
       feedsState.lists.set(k, { items, more: r.more });
+      fcache.saveList(k, items, r.more).then(() => { if (!more) fetchAhead(items); });
       drawList();
+      // A short list (or a tall screen): keep filling until it scrolls.
+      if (r.more) setTimeout(nearEnd, 0);
       if (articleId && !readEl.dataset.shown) drawReader();
     } catch (err) {
+      // No signal: show the copy saved on this device, if there is one.
+      const saved = !more && !cur ? await fcache.loadList(k).catch(() => null) : null;
+      if (alive && saved && saved.items.length) {
+        for (const it of saved.items) if (!feedsState.byId.has(it.id)) feedsState.byId.set(it.id, it);
+        feedsState.lists.set(k, { items: saved.items.map((it) => feedsState.byId.get(it.id)), more: null, offline: true });
+        drawList();
+        if (articleId && !readEl.dataset.shown) drawReader();
+        toast(`Offline: showing articles saved on this device`);
+        return;
+      }
       if (alive) $('.fd-items', listEl) ? ($('.fd-items', listEl).innerHTML = errorBox(err, 'Feeds')) : (listEl.innerHTML = errorBox(err, 'Feeds'));
     }
   }
@@ -566,7 +618,7 @@ export function mountFeeds(el, rest = '') {
       readEl.innerHTML = '<p class="muted fd-pad">Loading…</p>';
       // Not in the list being shown (already read, or opened from Home): fetch it on its own.
       if (!fetching) {
-        fetching = api('GET', `/api/v1/feeds/item/${encodeURIComponent(articleId)}`).then((r) => { if (!alive) return; feedsState.byId.set(r.item.id, r.item); drawReader(); }, (err) => { if (alive) readEl.innerHTML = errorBox(err, 'This article'); });
+        fetching = api('GET', `/api/v1/feeds/item/${encodeURIComponent(articleId)}`).then((r) => { if (!alive) return; feedsState.byId.set(r.item.id, r.item); drawReader(); }, (err) => fcache.getItem(articleId).then((x) => { if (!alive) return; if (x) { feedsState.byId.set(x.id, { ...x.item, fullHtml: x.fullHtml || undefined }); drawReader(); } else readEl.innerHTML = errorBox(err, 'This article'); }));
       }
       return;
     }
@@ -630,15 +682,46 @@ export function mountFeeds(el, rest = '') {
   function loadFull(it) {
     if (!it || !it.url || it.fullHtml !== undefined || !pref('fullText', true) || pictureOnly(it.html)) return;
     it.fullHtml = null;
-    api('POST', `/api/v1/feeds/item/${encodeURIComponent(it.id)}/full`, {}).then((r) => {
-      it.fullHtml = r && r.html ? r.html : false;
+    const show = () => {
       if (!alive || !it.fullHtml || articleId !== it.id) return;
       const body = $('.fd-body', readEl);
       if (!body) return;
       body.innerHTML = cleanArticle(it.fullHtml, it.url);
       const hero = $('.fd-hero', readEl);
       if (hero) for (const img of body.querySelectorAll('img')) if (img.getAttribute('src') === hero.getAttribute('src')) img.remove();
+    };
+    // Saved on this device already (read before, or fetched ahead): no need to ask Paws.
+    fcache.getItem(it.id).then((x) => {
+      if (x && x.fullHtml) { it.fullHtml = x.fullHtml; show(); return; }
+      fetchFull(it, show);
+    }, () => fetchFull(it, show));
+  }
+  function fetchFull(it, show) {
+    api('POST', `/api/v1/feeds/item/${encodeURIComponent(it.id)}/full`, {}).then((r) => {
+      it.fullHtml = r && r.html ? r.html : false;
+      if (it.fullHtml) fcache.saveFull(it.id, it.fullHtml);
+      show();
     }, () => { it.fullHtml = false; });
+  }
+  // Full text for the newest unread articles is fetched ahead, a few at a time, so they can be
+  // read offline. Paws allows 30 fetches from websites a minute (copies it already has are
+  // free, and opening articles shares the rest), so this takes up to 20, one every 3 seconds.
+  let aheadRunning = false;
+  async function fetchAhead(list) {
+    if (aheadRunning || !pref('fullText', true) || !navigator.onLine) return;
+    aheadRunning = true;
+    try {
+      const want = list.filter((it) => !it.read && it.url && !pictureOnly(it.html)).slice(0, 40);
+      const ids = (await fcache.missingFull(want.map((it) => it.id))).slice(0, 20);
+      for (const id of ids) {
+        if (!alive || !navigator.onLine) break;
+        const it = feedsState.byId.get(id);
+        if (!it || it.fullHtml) continue;
+        const r = await api('POST', `/api/v1/feeds/item/${encodeURIComponent(id)}/full`, {}).catch(() => null);
+        if (r && r.html) { it.fullHtml = r.html; await fcache.saveFull(id, r.html); }
+        await new Promise((res) => setTimeout(res, 3000));
+      }
+    } finally { aheadRunning = false; }
   }
 
   // ----- actions -----
@@ -646,7 +729,7 @@ export function mountFeeds(el, rest = '') {
   const step = (d) => { const { prev, next, list } = neighbours(); const t = d > 0 ? (articleId ? next : list[0]) : prev; if (t) go(stream, t.id); };
   async function markAll() {
     const L = items();
-    if (!(await confirmDialog(`Mark all of “${STREAM_NAME(stream)}” as read?`, 'Everything up to now in this list is marked read.', { ok: 'Mark all read' }))) return;
+    if (!(await (PHONE() ? sheetConfirm('Please confirm', 'Mark all items as read?', 'Mark all read') : confirmDialog(`Mark all of “${STREAM_NAME(stream)}” as read?`, 'Everything up to now in this list is marked read.', { ok: 'Mark all read' })))) return;
     const s = stream === 'today' ? 'all' : stream;
     if (stream === 'today' && L) { await markMany(L.items, true); }
     else {
@@ -694,6 +777,9 @@ export function mountFeeds(el, rest = '') {
       { label: 'Mark read while scrolling', checked: pref('markOnScroll', false), onClick: () => setPref('markOnScroll', !pref('markOnScroll', false)) },
       { label: 'Show previews', checked: pref('previews', true), onClick: () => { setPref('previews', !pref('previews', true)); drawList(); } },
       { label: 'Show pictures', checked: pref('thumbs', true), onClick: () => { setPref('thumbs', !pref('thumbs', true)); drawList(); } },
+      { heading: 'Saved for offline reading' },
+      ...fcache.KEEP_CHOICES.map((n) => ({ label: `Keep ${n} days`, checked: fcache.keepDays() === n, onClick: () => { fcache.setKeepDays(n); toast(`Articles are kept on this device for ${n} days`); } })),
+      { label: 'Clear saved articles', icon: ICONS.trash, onClick: async () => { const n = await fcache.clearAll(); toast(n ? `Cleared ${n} saved article${n === 1 ? '' : 's'}` : 'Nothing saved yet'); } },
       '-',
       { label: 'Refresh feeds and counts', icon: ICONS.history, onClick: async () => { feedsState.lists.clear(); await loadSubs(true).catch(fail); drawSources(); loadList(); } },
       { label: 'Open Paws', icon: ICONS.open, onClick: () => window.open('https://paws.adrianlam.com/', '_blank', 'noopener') },
@@ -703,16 +789,25 @@ export function mountFeeds(el, rest = '') {
     const { list } = neighbours();
     const i = (items() ? items().items : []).indexOf(it);
     menu(anchor, [
-      { label: it.read ? 'Mark unread' : 'Mark read', icon: it.read ? ICON.unread : ICON.read, onClick: () => setRead(it, !it.read) },
-      { label: it.starred ? 'Unstar' : 'Star', icon: ICONS.star, onClick: () => setStar(it, !it.starred) },
+      // The mark-all options come first (Adrian uses them most).
       { label: 'Mark all above as read', icon: ICON.up, onClick: () => markMany((items() || { items: [] }).items.slice(0, i), true) },
       { label: 'Mark all below as read', icon: ICON.down, onClick: () => markMany((items() || { items: [] }).items.slice(i + 1), true) },
       '-',
+      { label: it.read ? 'Mark unread' : 'Mark read', icon: it.read ? ICON.unread : ICON.read, onClick: () => setRead(it, !it.read) },
+      { label: it.starred ? 'Unstar' : 'Star', icon: ICONS.star, onClick: () => setStar(it, !it.starred) },
+      '-',
       it.url ? { label: 'Open the original', icon: ICONS.open, onClick: () => window.open(it.url, '_blank', 'noopener') } : null,
       it.url ? { label: 'Copy link', icon: ICONS.link, onClick: () => navigator.clipboard.writeText(it.url).then(() => toast('Link copied'), fail) } : null,
-      { label: `More from ${it.feedTitle || 'this feed'}`, icon: ICON.feeds, onClick: () => go(it.feed) },
+      { label: 'Add to my to-dos', icon: ICONS.check || ICON.check, onClick: () => addTodo(it) },
     ].filter(Boolean), { align: 'end' });
     void list;
+  }
+  // A to-do in Dogear's Inbox with the article's title, and its link in the notes.
+  async function addTodo(it) {
+    try {
+      await api('POST', '/api/v1/quick/tasks', { title: it.title, notes: it.url || '' });
+      toast('Added to your to-dos');
+    } catch (err) { fail(err); }
   }
   function sizeMenu(anchor) {
     const set = (v) => () => { setPref('size', v); wrap.dataset.size = v; };
@@ -825,14 +920,29 @@ export function mountFeeds(el, rest = '') {
     if (src && !['all', 'today', 'starred'].includes(src.dataset.stream)) { e.preventDefault(); feedMenu({ left: e.clientX, top: e.clientY, right: e.clientX, bottom: e.clientY, width: 0, height: 0 }, src.dataset.stream); }
   };
   // Long press = the same menus on touch.
-  let pressT = 0;
+  // Quick (350 ms) and only cancelled by a real move, not finger wobble; the row shows it's held.
+  let pressT = 0, pressAt = null, pressEl = null;
   const onTouchStart = (e) => {
     const t = e.target.closest('.fd-row, .fd-src[data-stream]');
     if (!t) return;
     const touch = e.touches[0];
-    pressT = setTimeout(() => { t.addEventListener('click', (ev) => ev.preventDefault(), { once: true, capture: true }); onContext({ target: t, clientX: touch.clientX, clientY: touch.clientY, preventDefault() {} }); }, 520);
+    pressAt = { x: touch.clientX, y: touch.clientY }; pressEl = t;
+    t.classList.add('fd-held');
+    pressT = setTimeout(() => {
+      pressAt = null; t.classList.remove('fd-held');
+      if (navigator.vibrate) navigator.vibrate(10);
+      t.addEventListener('click', (ev) => ev.preventDefault(), { once: true, capture: true });
+      onContext({ target: t, clientX: touch.clientX, clientY: touch.clientY, preventDefault() {} });
+    }, 350);
   };
-  const cancelPress = () => clearTimeout(pressT);
+  const cancelPress = (e) => {
+    if (e && e.type === 'touchmove' && pressAt) {
+      const m = e.touches[0];
+      if (Math.abs(m.clientX - pressAt.x) < 10 && Math.abs(m.clientY - pressAt.y) < 10) return;
+    }
+    clearTimeout(pressT); pressAt = null;
+    if (pressEl) { pressEl.classList.remove('fd-held'); pressEl = null; }
+  };
   const onKey = (e) => {
     if (e.target.closest('input, textarea, [contenteditable="true"]') || e.metaKey || e.ctrlKey || e.altKey) return;
     const it = articleId && feedsState.byId.get(articleId);
@@ -873,6 +983,57 @@ export function mountFeeds(el, rest = '') {
     if (dx > Math.min(110, window.innerWidth * 0.28)) location.hash = backHash();
     else pane.style.transform = '';
   };
+  // Pull down at the top of the phone list to refresh. A ring fills in as you pull; let go
+  // once it's full and Paws checks the feeds, then the list reloads.
+  let pull = null;
+  const PULL_AT = 64;
+  const ptrParts = () => ({ ring: $('.fd-ptr', listEl), body: $('.fd-items', listEl) });
+  const setPull = (d, anim) => {
+    const { ring, body } = ptrParts();
+    if (!ring || !body) return;
+    for (const n of [ring, body]) n.style.transition = anim ? 'transform .2s ease-out, opacity .2s' : 'none';
+    body.style.transform = d ? `translateY(${d}px)` : '';
+    ring.style.transform = `translateY(${Math.min(d, PULL_AT) - 34}px)`;
+    ring.style.opacity = d ? '1' : '0';
+    ring.style.setProperty('--fill', String(Math.min(100, Math.round((d / PULL_AT) * 100))));
+  };
+  async function refreshFeeds() {
+    if (feedsState.refreshing) return;
+    feedsState.refreshing = true;
+    const { ring } = ptrParts();
+    if (ring) ring.classList.add('spin');
+    const small = $('.fd-ptitle small', listEl); if (small) small.textContent = 'Checking for new articles…';
+    try {
+      await api('POST', '/api/v1/feeds/refresh', {}).catch(() => {});
+      // Paws fetches through its queue; give it a moment, then load the list again.
+      await new Promise((r) => setTimeout(r, 2500));
+      for (const k of [...feedsState.lists.keys()]) if (k !== key()) feedsState.lists.delete(k);
+      await Promise.all([loadSubs(true).catch(() => {}), loadList()]);
+    } finally {
+      feedsState.refreshing = false;
+      if (alive) { drawList(); setPull(0, true); }
+    }
+  }
+  const onPullStart = (e) => {
+    if (!PHONE() || !stream || articleId || feedsState.refreshing || !listEl.contains(e.target) || listEl.scrollTop > 0 || e.touches[0].clientX < 24) return;
+    pull = { y: e.touches[0].clientY, d: 0 };
+  };
+  const onPullMove = (e) => {
+    if (!pull) return;
+    const dy = e.touches[0].clientY - pull.y;
+    if (dy <= 0 || listEl.scrollTop > 0) { if (pull.d) setPull(0, false); pull.d = 0; return; }
+    pull.d = Math.min(130, dy * 0.55);
+    setPull(pull.d, false);
+  };
+  const onPullEnd = () => {
+    if (!pull) return;
+    const { d } = pull; pull = null;
+    if (d >= PULL_AT) { setPull(52, true); refreshFeeds(); } else setPull(0, true);
+  };
+  el.addEventListener('touchstart', onPullStart, { passive: true });
+  el.addEventListener('touchmove', onPullMove, { passive: true });
+  el.addEventListener('touchend', onPullEnd);
+  el.addEventListener('touchcancel', onPullEnd);
   el.addEventListener('touchstart', onEdgeStart, { passive: true });
   el.addEventListener('touchmove', onEdgeMove, { passive: true });
   el.addEventListener('touchend', onEdgeEnd);
@@ -888,10 +1049,12 @@ export function mountFeeds(el, rest = '') {
   el.addEventListener('contextmenu', onContext);
   el.addEventListener('touchstart', onTouchStart, { passive: true });
   el.addEventListener('touchend', cancelPress);
+  el.addEventListener('touchcancel', cancelPress);
   el.addEventListener('touchmove', cancelPress, { passive: true });
   document.addEventListener('keydown', onKey);
   document.addEventListener('dogear:feeds', onChange);
 
+  fcache.prune();
   drawSources();
   if (stream) drawList();
   // Back from an article: the list opens where it was (kept in memory, no wait).
