@@ -397,7 +397,7 @@
       tasks: [
         { prompt: 'Hide the reminder from the preview by turning it into an HTML comment, but keep it in the text.', start: 'Welcome to the docs.\n\nTODO: add screenshots', want: 'The preview shows only the welcome line; the TODO stays in the source as a comment.', check: (src, M) => /<!--[\s\S]*TODO[\s\S]*-->/.test(src) && !M.toHtml(src).includes('TODO') && M.toHtml(src).includes('Welcome'), answer: 'Welcome to the docs.\n\n<!-- TODO: add screenshots -->' },
         { prompt: 'Centre the title with <code>align="center"</code> on the <code>&lt;p&gt;</code>.', start: '<p>Weatherly</p>', goal: '<p align="center">Weatherly</p>' },
-        { prompt: 'Make the image 100 pixels wide with a <code>width</code> attribute.', start: '<img src="/icons/icon-192.v5.png" alt="Logo">', goal: '<img src="/icons/icon-192.v5.png" alt="Logo" width="100">' },
+        { prompt: 'Make the image 100 pixels wide with a <code>width</code> attribute.', start: '<img src="/icons/icon-192.v6.png" alt="Logo">', goal: '<img src="/icons/icon-192.v6.png" alt="Logo" width="100">' },
         { prompt: 'Put <em>Mon–Fri</em> and <em>9 to 5</em> on two lines inside the one cell, using <code>&lt;br&gt;</code>.', start: '| Day | Hours |\n| --- | --- |\n| Open | Mon–Fri 9 to 5 |', goal: '| Day | Hours |\n| --- | --- |\n| Open | Mon–Fri<br>9 to 5 |' }
       ]
     },
@@ -461,7 +461,7 @@
       ['<ins>underlined</ins>', 'Underline'],
       ['<!-- hidden note -->', 'Comment, never shown'],
       ['<p align="center">Centred</p>', 'Centre (works on GitHub)'],
-      ['<img src="/icons/icon-192.v5.png" alt="Logo" width="48">', 'Image with a size'],
+      ['<img src="/icons/icon-192.v6.png" alt="Logo" width="48">', 'Image with a size'],
       ['<details>\n<summary>More</summary>\n\nHidden text.\n\n</details>', 'Section that opens on click'],
       ['| Cell |\n| --- |\n| One<br>Two |', 'Line break in a table cell']
     ]]
