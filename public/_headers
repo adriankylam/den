@@ -1,0 +1,22 @@
+# Pages keep Cache-Control no-cache, no-transform (Bot Fight Mode would otherwise inject a
+# script the CSP blocks). The page is a shell; data comes from /api/v1 behind Access.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://adrianlam.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-src https://adrianlam.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cache-Control: no-cache, no-transform
+
+/icons/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/sounds/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://adrianlam.com

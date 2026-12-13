@@ -1,0 +1,42 @@
+// Howl: Pushover-style alerts. A Worker with static assets. The web page (public/) and the
+// owner's API (/api/v1) sit behind Cloudflare Access; /1/* (the Pushover-compatible API, app
+// token = sign-in) and /i/* (pictures for the iPhone) are Access Bypass paths.
+{
+  "name": "howl",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  // Custom domain howl.adrianlam.com is added in the dashboard (see the routes gotcha in
+  // the app kit README): no *.workers.dev or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/1/*", "/i/*"]
+  },
+  // Secrets (dashboard, never here): ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL, optional
+  // SERVICE_TOKEN_ID; APNS_KEY (the .p8 text), APNS_KEY_ID, APNS_TEAM_ID.
+  "keep_vars": true,
+  "vars": {
+    "APNS_TOPIC": "com.adrianlam.dogear",
+    "PUBLIC_URL": "https://howl.adrianlam.com",
+    "EMAIL_ADDRESS": "howl@adrianlam.com",
+    // "1" once Apple grants the Critical Alerts entitlement (emergency alerts then sound
+    // through silent mode and Focus).
+    "HOWL_CRITICAL": "0"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "howl", "database_id": "91f64bbd-ec3f-419d-ac12-aa9753d5afc2" }
+  ],
+  // Per-app limit on the public API and per-person on the page. Namespace ids are unique
+  // across Adrian's apps (53xx = Howl).
+  "ratelimits": [
+    { "name": "PAPI_LIMIT", "namespace_id": "5301", "simple": { "limit": 120, "period": 60 } },
+    { "name": "API_LIMIT", "namespace_id": "5302", "simple": { "limit": 600, "period": 60 } }
+  ],
+  // Emergency repeats and the daily clean-up (no cron).
+  "durable_objects": { "bindings": [{ "name": "PAGER", "class_name": "Pager" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pager"] }],
+  "observability": { "enabled": true }
+}
