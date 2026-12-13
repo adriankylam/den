@@ -9,7 +9,7 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Pedigree', {
     body: d.body || '', tag: d.tag, renotify: !!d.tag, data: { url: d.url || '/#/notifications' },
-    icon: '/icons/icon-192.v2.png', badge: '/icons/icon-192.v2.png',
+    icon: '/icons/icon-192.v3.png', badge: '/icons/icon-192.v3.png',
   }));
 });
 self.addEventListener('notificationclick', (e) => {
