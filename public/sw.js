@@ -19,7 +19,7 @@ self.MINI_SW = {
   version: '1.19.2',
   pages: ['/', '/letters/', '/sudoku/', '/nonograms/', '/minesweeper/', '/solitaire/', '/mahjong/', '/2048/'],
   files: [
-    '/', '/2048/', '/sudoku/', '/manifest.v7.webmanifest', '/favicon.ico',
+    '/', '/2048/', '/sudoku/', '/manifest.v8.webmanifest', '/favicon.ico',
     '/css/style.v7.css', '/js/app.v6.js', '/js/words.v1.js',
     '/2048/assets/1.4.0/style.css', '/2048/assets/1.4.0/game.js', '/2048/assets/1.4.0/app.js',
     '/sudoku/assets/1.4.0/style.css', '/sudoku/assets/1.4.0/boards.js', '/sudoku/assets/1.4.0/app.js',
@@ -32,8 +32,8 @@ self.MINI_SW = {
     '/shared/mini.1.4.0.js', '/shared/mini-stats.1.2.0.js',
     '/common/kibble.1.2.0.css', '/common/kibble.1.3.0.js', '/common/game-head.1.1.0.css', '/common/options.1.0.0.css', '/common/options.1.1.0.js',
     '/common/sync.1.0.0.js', '/common/sync.1.0.0.css',
-    '/icons/icon.v5.svg', '/icons/favicon.v5.ico', '/icons/apple-touch-icon.v5.png',
-    '/icons/icon-192.v5.png', '/icons/icon-512.v5.png', '/icons/maskable-512.v5.png',
+    '/icons/icon.v6.svg', '/icons/favicon.v6.ico', '/icons/apple-touch-icon.v6.png',
+    '/icons/icon-192.v6.png', '/icons/icon-512.v6.png', '/icons/maskable-512.v6.png',
   ],
 }
 importScripts('/shared/mini-sw.1.0.0.js')
