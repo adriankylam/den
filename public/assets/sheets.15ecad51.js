@@ -69,7 +69,7 @@
       <article class="sheet" data-course="${c.id}" data-size="${size(groups)}"${c.wide ? ' data-wide' : ''}>
         <header class="sheet-head">
           <div><h1>${esc(c.name)} cheat sheet</h1><p>${esc(c.intro)}</p></div>
-          <p class="sheet-brand"><img src="/icons/icon.v6.svg" alt="" width="20" height="20"><span><strong>Tricks</strong><br>tricks.adrianlam.com/#/${c.id}</span></p>
+          <p class="sheet-brand"><img src="/icons/icon.v7.svg" alt="" width="20" height="20"><span><strong>Tricks</strong><br>tricks.adrianlam.com/#/${c.id}</span></p>
         </header>
         <div class="sheet-cols">${body}</div>
         <footer class="sheet-foot">
