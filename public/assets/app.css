@@ -801,6 +801,7 @@ html[data-shell="ios"] .de-pagebar.hb-pagebar { display: none; }
 .fd-folder-feeds { display: none; padding-left: 18px; }
 .fd-folder.open .fd-folder-feeds { display: block; }
 .fd-items { flex: 1; }
+.fd-list { overflow-anchor: none; }
 .fd-row { position: relative; display: flex; gap: 10px; padding: 11px 12px 11px 6px; border-bottom: 1px solid var(--mini-line); color: var(--mini-text); text-decoration: none; background: var(--mini-bg); transition: transform .12s; }
 .fd-row:hover { background: var(--hover); }
 .fd-row.on { background: var(--accent-soft); }
