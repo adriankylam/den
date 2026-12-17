@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// The app's tabs. For the owner: Home (the dashboard), My tasks, Feeds (Paws), Shopping (Chow's
-/// lists) and Notes. The Inbox is a row at the top of My tasks. People invited to a shared space
+/// The app's tabs. For the owner: Home (the dashboard), My tasks, Alerts (Howl), Feeds (Paws),
+/// Shopping (Chow's lists) and Notes. The Inbox is a row at the top of My tasks. People invited to a shared space
 /// get My tasks, Inbox and Notes (Home, Feeds and Shopping are the owner's own).
 /// Web screens have no back button; the tab bar moves between them. The order is set in Settings.
 enum AppTab: String, Hashable, Identifiable {
-    case home, tasks, inbox, feeds, shop, browse, settings
+    case home, tasks, inbox, alerts, feeds, shop, browse, settings
     var id: String { rawValue }
     var label: String {
         switch self {
         case .home: return "Home"
         case .tasks: return "My tasks"
         case .inbox: return "Inbox"
+        case .alerts: return "Alerts"
         case .feeds: return "Feeds"
         case .shop: return "Shopping"
         case .browse: return "Notes"
@@ -23,6 +24,7 @@ enum AppTab: String, Hashable, Identifiable {
         case .home: return "house"
         case .tasks: return "checkmark.circle"
         case .inbox: return "tray"
+        case .alerts: return "bell"
         case .feeds: return "dot.radiowaves.up.forward"
         case .shop: return "cart"
         case .browse: return "square.grid.2x2"
@@ -35,6 +37,7 @@ enum AppTab: String, Hashable, Identifiable {
         case .home: return "#/home"
         case .tasks: return "#/tasks"
         case .inbox: return "#/tasks/inbox"
+        case .alerts: return "#/alerts"
         case .feeds: return "#/feeds"
         case .shop: return "#/shop"
         case .browse, .settings: return ""
@@ -44,9 +47,10 @@ enum AppTab: String, Hashable, Identifiable {
 
 /// The tab bar's order and which tabs show, set in Settings > Tabs and kept on this iPhone as
 /// "home,tasks,-feeds,..." (a leading "-" hides that tab). Tabs this person doesn't have are left
-/// out; tabs missing from the saved order go at the end, shown. Settings can't be hidden.
+/// out; tabs missing from the saved order (a new tab, such as Alerts) go back in after the tab
+/// they follow in the default order, shown. Settings can't be hidden.
 enum TabLayout {
-    static let owner: [AppTab] = [.home, .tasks, .feeds, .shop, .browse, .settings]
+    static let owner: [AppTab] = [.home, .tasks, .alerts, .feeds, .shop, .browse, .settings]
     static let member: [AppTab] = [.tasks, .inbox, .browse, .settings]
 
     /// Every tab this person has, in order, with whether it shows.
@@ -59,7 +63,12 @@ enum TabLayout {
                 out.append((t, !hidden || t == .settings))
             }
         }
-        for t in allowed where !out.contains(where: { $0.tab == t }) { out.append((t, true)) }
+        for (i, t) in allowed.enumerated() where !out.contains(where: { $0.tab == t }) {
+            // Right after the nearest tab before it in the default order, or first.
+            let before = allowed[..<i].reversed().first { b in out.contains { $0.tab == b } }
+            let at = before.flatMap { b in out.firstIndex { $0.tab == b } }.map { $0 + 1 } ?? 0
+            out.insert((t, true), at: at)
+        }
         return out
     }
 
@@ -165,9 +174,10 @@ struct MainTabs: View {
         } else if isOwner, route == "#/home" {
             tabs.selected = .home; session.openRoute = nil
         } else if isOwner, route.hasPrefix("#/alerts") {
-            // Howl alerts live on the Home tab (its Alerts card opens the full list).
-            tabs.selected = .home; session.openRoute = nil
-            DispatchQueue.main.async { WebHost.shared.show(route: route) }
+            // Howl alerts have their own tab; if it's switched off, Home shows them.
+            let own = TabLayout.order(tabOrder, owner: true).contains(.alerts)
+            tabs.selected = own ? .alerts : .home; session.openRoute = nil
+            if !own || route != "#/alerts" { DispatchQueue.main.async { WebHost.shared.show(route: route) } }
         } else if isOwner, route.hasPrefix("#/feeds") {
             tabs.selected = .feeds; session.openRoute = nil
             if route != "#/feeds" { DispatchQueue.main.async { WebHost.shared.show(route: route) } }
