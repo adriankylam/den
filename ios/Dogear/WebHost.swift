@@ -14,6 +14,10 @@ final class WebHost: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     private let assets = WebAssets()
     weak var session: Session?
     private var loaded = false
+    /// The web screen has one to go back to (swipeback.js tells us). While it does, the Notes
+    /// tab's native edge swipe is off so the page's own swipe goes back a page first; at the
+    /// first screen the native swipe pops back to the page list as usual.
+    private var webCanGoBack = false
 
     /// The web theme to use: "system" follows the iPhone; Light or Dark from the app's Settings.
     static func themeMode() -> String {
@@ -93,7 +97,18 @@ final class WebHost: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         // Still loading: load straight to the route rather than racing the page's own start.
         if webView.isLoading, webView.url?.fragment == String(hash.dropFirst()) { return }
         if webView.url == nil || webView.isLoading { webView.load(URLRequest(url: Self.url(for: route))); return }
-        webView.evaluateJavaScript("location.hash = \(Self.jsString(hash))")
+        // A screen opened from the app (a tab, the page list) starts a new back stack.
+        let h = Self.jsString(hash)
+        webView.evaluateJavaScript("try { window.dogearNav && dogearNav.fresh(\(h)); } catch (e) {} location.hash = \(h)")
+    }
+
+    /// Turns the native swipe-back of the navigation stack holding the web view off while the
+    /// web screen has its own back (see webCanGoBack). Called again when the web view moves.
+    func applyNativeBack() {
+        var responder: UIResponder? = webView
+        while let r = responder, !(r is UIViewController) { responder = r.next }
+        guard let nav = (responder as? UIViewController)?.navigationController else { return }
+        nav.interactivePopGestureRecognizer?.isEnabled = !webCanGoBack
     }
 
     /// Clears the bundled page's stored notes and starts fresh (after signing out).
@@ -137,6 +152,9 @@ final class WebHost: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             session?.signOut(reason: nil)
         case "haptic":
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        case "nav":
+            webCanGoBack = (body["back"] as? Bool) ?? false
+            applyNativeBack()
         default:
             break
         }
@@ -176,6 +194,8 @@ struct EditorView: UIViewRepresentable {
                 web.webView.topAnchor.constraint(equalTo: host.topAnchor),
                 web.webView.bottomAnchor.constraint(equalTo: host.bottomAnchor),
             ])
+            // Once it's in the new screen's view controller, set that stack's swipe-back.
+            DispatchQueue.main.async { web.applyNativeBack() }
         }
         if let route, context.coordinator.shown != route {
             context.coordinator.shown = route

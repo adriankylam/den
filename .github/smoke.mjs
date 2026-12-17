@@ -108,6 +108,58 @@ async function newPage(viewport, extra = {}) {
   await ctx.close();
 }
 
+// ---------- Phone: swipe in from the left edge goes back ----------
+{
+  const { ctx, page } = await newPage({ width: 390, height: 844 }, { isMobile: true, hasTouch: true });
+  const cdp = await ctx.newCDPSession(page);
+  const swipe = async (to = 260) => {
+    const pt = (x) => [{ x, y: 420 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(6) });
+    for (let x = 30; x <= to; x += 30) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(450);
+  };
+  const hash = () => page.evaluate(() => location.hash);
+  await page.goto(base + '/#/tasks');
+  await page.waitForSelector('.tk-host', { timeout: 5000 });
+  await page.evaluate(() => { location.hash = '#/tasks/inbox'; });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { location.hash = '#/tasks/done'; });
+  await page.waitForTimeout(300);
+  await swipe(60); // too short: stays
+  if (await hash() !== '#/tasks/done') fail(`swipe back: a short swipe moved to ${await hash()}`);
+  await swipe();
+  if (await hash() !== '#/tasks/inbox') fail(`swipe back: Done went to ${await hash()}, not the Inbox`);
+  await swipe();
+  if (await hash() !== '#/tasks') fail(`swipe back: Inbox went to ${await hash()}, not My tasks`);
+  // Opened straight from a link: back goes up to the parent page.
+  const child = await page.evaluate(async () => (await (await fetch('/api/v1/tree', { headers: { 'x-dogear': '1' } })).json()).pages.find((p) => p.parent_id && p.kind === 'page' && !p.trashed_at));
+  if (child) {
+    await page.goto(`${base}/#/p/${child.id}`);
+    await page.reload(); // a fresh start, with nothing to go back to
+    await page.waitForSelector('.de-page', { timeout: 5000 });
+    await page.waitForTimeout(300);
+    await swipe();
+    if (await hash() !== `#/p/${child.parent_id}`) fail(`swipe back: a sub-page went to ${await hash()}, not its parent`);
+  }
+  // A task's details close.
+  await page.goto(base + '/#/tasks/inbox');
+  await page.reload(); // a fresh start, so nothing from before can redraw the screen meanwhile
+  await page.waitForSelector('.tk-host', { timeout: 5000 });
+  await page.waitForTimeout(800); // the first sync settles (it can redraw the list)
+  await page.evaluate(() => { window.__hashes = []; addEventListener('hashchange', () => window.__hashes.push(location.hash)); });
+  await page.evaluate(async () => { const m = await import('/assets/tasks.js'); const t = m.quickAdd('Swipe test'); m.openTask((t && t.id) || [...m.tasks.tasks.keys()].pop()); });
+  await page.waitForSelector('dialog.tk-detail[open]', { timeout: 3000 }).catch(() => fail('swipe back: task details did not open'));
+  await page.waitForTimeout(300);
+  if (!await page.locator('dialog.tk-detail[open]').count()) fail('swipe back: task details closed on their own');
+  await swipe();
+  if (await page.locator('dialog.tk-detail[open]').count()) fail('swipe back: task details still open');
+  if (await hash() !== '#/tasks/inbox') fail(`swipe back: closing task details moved to ${await page.evaluate(() => window.__hashes.join(' -> '))}`);
+  if (page.errors.length) fail(`swipe back errors: ${page.errors.join(' | ')}`);
+  ok('phone swipe back');
+  await ctx.close();
+}
+
 // ---------- Phone, then offline ----------
 {
   const { ctx, page } = await newPage({ width: 390, height: 844 }, { isMobile: true, hasTouch: true });

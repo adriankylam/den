@@ -3,7 +3,8 @@ import SwiftUI
 /// The app's tabs. For the owner: Home (the dashboard), My tasks, Alerts (Howl), Feeds (Paws),
 /// Shopping (Chow's lists) and Notes. The Inbox is a row at the top of My tasks. People invited to a shared space
 /// get My tasks, Inbox and Notes (Home, Feeds and Shopping are the owner's own).
-/// Web screens have no back button; the tab bar moves between them. The order is set in Settings.
+/// Web screens have no back button: the tab bar moves between them, and a swipe in from the left
+/// edge goes back a screen (public/assets/swipeback.js). The order is set in Settings.
 enum AppTab: String, Hashable, Identifiable {
     case home, tasks, inbox, alerts, feeds, shop, browse, settings
     var id: String { rawValue }

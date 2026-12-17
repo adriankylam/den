@@ -11,6 +11,7 @@ import { importFiles, exportAll, exportPageMd } from './transfer.js';
 import { tasks, taskNav, mountTasks, newProject, quickAddDialog, homeTasks } from './tasks.js';
 import { mountHome, mountFeeds, mountShop, HUB_ICONS } from './hub.js';
 import { mountAlerts, sanitizeHtml } from './alerts.js';
+import { initSwipeBack, noteRoute } from './swipeback.js';
 
 // Inside the iPhone or iPad app (it sets data-shell before the page loads).
 const IN_APP = document.documentElement.dataset.shell === 'ios';
@@ -1314,8 +1315,22 @@ function route() {
   markActive();
   refreshAlertBadge();
   if (window.matchMedia('(max-width: 800px)').matches) closeSide();
+  noteRoute();
 }
 window.addEventListener('hashchange', route);
+
+// Swipe back (swipeback.js). On the website, with nowhere to go back to, it goes up a level:
+// a page to its parent page (or Home), a task list to My tasks, an Alerts tab to Alerts.
+function parentRoute(hash) {
+  const h = hash.replace(/^#/, '');
+  const m = /^\/p\/([A-Za-z0-9_-]+)/.exec(h);
+  if (m) { const p = store.get(m[1]); return p && p.parent_id && store.get(p.parent_id) ? `#/p/${p.parent_id}` : '#/'; }
+  if (h.startsWith('/tasks/')) return '#/tasks';
+  if (h.startsWith('/alerts/')) return '#/alerts';
+  if (h === '/trash' || h === '/settings') return '#/';
+  return null;
+}
+initSwipeBack({ parent: parentRoute });
 
 function openSide() { app.classList.add('side-open'); $('#scrim').hidden = false; }
 function closeSide() { app.classList.remove('side-open'); $('#scrim').hidden = true; }
