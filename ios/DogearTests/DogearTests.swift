@@ -14,9 +14,9 @@ final class PairLinkTests: XCTestCase {
 
     func testTabOrderKeepsOnlyThisPersonsTabs() {
         XCTAssertEqual(TabLayout.order("", owner: true), [.home, .tasks, .alerts, .feeds, .shop, .browse, .settings])
-        XCTAssertEqual(TabLayout.order("feeds,tasks", owner: true), [.home, .feeds, .tasks, .alerts, .shop, .browse, .settings])
-        XCTAssertEqual(TabLayout.order("feeds,browse,inbox,nonsense,browse", owner: false), [.tasks, .browse, .settings, .inbox])
-        XCTAssertEqual(TabLayout.order("home,-shop,-settings", owner: true), [.home, .tasks, .alerts, .feeds, .browse, .settings])
+        XCTAssertEqual(TabLayout.order("feeds,tasks", owner: true), [.feeds, .tasks, .alerts, .home, .shop, .browse, .settings])
+        XCTAssertEqual(TabLayout.order("feeds,browse,inbox,nonsense,browse", owner: false), [.browse, .inbox, .tasks, .settings])
+        XCTAssertEqual(TabLayout.order("home,-shop,-settings", owner: true), [.home, .settings, .tasks, .alerts, .feeds, .browse])
         // An order saved before the Alerts tab existed gets it after My tasks.
         XCTAssertEqual(TabLayout.order("home,tasks,feeds,shop,browse,settings", owner: true), [.home, .tasks, .alerts, .feeds, .shop, .browse, .settings])
         XCTAssertEqual(TabLayout.order("-alerts,home", owner: true).contains(.alerts), false)

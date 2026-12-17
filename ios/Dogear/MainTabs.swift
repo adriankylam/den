@@ -47,8 +47,8 @@ enum AppTab: String, Hashable, Identifiable {
 
 /// The tab bar's order and which tabs show, set in Settings > Tabs and kept on this iPhone as
 /// "home,tasks,-feeds,..." (a leading "-" hides that tab). Tabs this person doesn't have are left
-/// out; tabs missing from the saved order (a new tab, such as Alerts) go back in after the tab
-/// they follow in the default order, shown. Settings can't be hidden.
+/// out; tabs missing from the saved order go at the end, shown (Alerts, added later, goes after
+/// My tasks). Settings can't be hidden.
 enum TabLayout {
     static let owner: [AppTab] = [.home, .tasks, .alerts, .feeds, .shop, .browse, .settings]
     static let member: [AppTab] = [.tasks, .inbox, .browse, .settings]
@@ -63,11 +63,10 @@ enum TabLayout {
                 out.append((t, !hidden || t == .settings))
             }
         }
-        for (i, t) in allowed.enumerated() where !out.contains(where: { $0.tab == t }) {
-            // Right after the nearest tab before it in the default order, or first.
-            let before = allowed[..<i].reversed().first { b in out.contains { $0.tab == b } }
-            let at = before.flatMap { b in out.firstIndex { $0.tab == b } }.map { $0 + 1 } ?? 0
-            out.insert((t, true), at: at)
+        for t in allowed where !out.contains(where: { $0.tab == t }) {
+            // Alerts came later: an order saved before it gets it right after My tasks.
+            if t == .alerts, let i = out.firstIndex(where: { $0.tab == .tasks }) { out.insert((t, true), at: i + 1) }
+            else { out.append((t, true)) }
         }
         return out
     }
