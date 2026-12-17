@@ -144,12 +144,17 @@ async function newPage(viewport, extra = {}) {
   }
   // A task's details close.
   await page.goto(base + '/#/tasks/inbox');
+  await page.reload(); // a fresh start, so nothing from before can redraw the screen meanwhile
   await page.waitForSelector('.tk-host', { timeout: 5000 });
+  await page.waitForTimeout(800); // the first sync settles (it can redraw the list)
+  await page.evaluate(() => { window.__hashes = []; addEventListener('hashchange', () => window.__hashes.push(location.hash)); });
   await page.evaluate(async () => { const m = await import('/assets/tasks.js'); const t = m.quickAdd('Swipe test'); m.openTask((t && t.id) || [...m.tasks.tasks.keys()].pop()); });
   await page.waitForSelector('dialog.tk-detail[open]', { timeout: 3000 }).catch(() => fail('swipe back: task details did not open'));
+  await page.waitForTimeout(300);
+  if (!await page.locator('dialog.tk-detail[open]').count()) fail('swipe back: task details closed on their own');
   await swipe();
   if (await page.locator('dialog.tk-detail[open]').count()) fail('swipe back: task details still open');
-  if (await hash() !== '#/tasks/inbox') fail(`swipe back: closing task details moved to ${await hash()}`);
+  if (await hash() !== '#/tasks/inbox') fail(`swipe back: closing task details moved to ${await page.evaluate(() => window.__hashes.join(' -> '))}`);
   if (page.errors.length) fail(`swipe back errors: ${page.errors.join(' | ')}`);
   ok('phone swipe back');
   await ctx.close();
