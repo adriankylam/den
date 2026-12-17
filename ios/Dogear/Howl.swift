@@ -5,7 +5,7 @@ import WidgetKit
 /// Howl alerts (howl.adrianlam.com, Adrian's Pushover-style alert service) on this iPhone.
 /// The owner's Dogear signs up for push (Apple's device token goes to Howl through Dogear's
 /// /api/app/v1/alerts proxy), plays Howl's sounds (Sounds/*.wav), has an Acknowledge button
-/// for emergency alerts, and shows the history on the Home tab (#/alerts).
+/// for emergency alerts, and shows the history in the Alerts tab (#/alerts; on Home if that tab is off).
 /// Invited people's devices (cl1_ tokens) don't sign up: Howl is the owner's.
 enum Howl {
     static let emergency = "HOWL_EMERGENCY"
