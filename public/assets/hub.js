@@ -53,6 +53,28 @@ const WX = (code, day = true) => {
 const dayName = (iso) => { const d = new Date(`${iso}T12:00:00`); const t = new Date(); return d.toDateString() === t.toDateString() ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' }); };
 const MEAL_DAY = (iso, today) => (iso === today ? 'Today' : dayName(iso));
 
+// ----- Departures (adrianlam.com's PTV board, through /api/v1/hub/departures) -----
+const DEP_MODE = { train: 'Train', tram: 'Tram', bus: 'Bus' };
+const depMin = (d) => Math.round((Date.parse(d.estimated || d.scheduled) - Date.now()) / 60000);
+const depClock = (iso) => new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+const depWhen = (iso) => { const m = Math.round((Date.parse(iso) - Date.now()) / 60000); return m <= 0 ? 'now' : m < 60 ? `${m} min` : depClock(iso); };
+export function departuresHtml(b) {
+  if (!b) return '<p class="muted small">Loading departures…</p>';
+  if (b.error) return `<p class="muted small">${esc(b.error)}</p>`;
+  const stops = (b.stops || []).map((s) => {
+    const list = (s.departures || []).filter((d) => depMin(d) >= -1).slice(0, s.mode === 'train' ? 3 : 4);
+    const rows = s.error ? `<p class="muted small">${esc(s.error)}</p>` : list.length ? list.map((d) => {
+      const late = d.estimated && d.scheduled ? Math.round((Date.parse(d.estimated) - Date.parse(d.scheduled)) / 60000) : 0;
+      const at = d.estimated || d.scheduled;
+      const meta = [d.platform ? `plat ${d.platform}` : '', late > 1 ? `${late} late` : ''].filter(Boolean).join(' · ');
+      return `<div class="hb-dep${d.disruption ? ' dis' : ''}"><b class="hb-dep-line">${s.mode === 'train' ? '' : esc(d.line || '')}</b><span class="hb-dep-dest">${esc(d.destination || '')}</span><small class="muted">${esc(meta)}</small><b class="hb-dep-when${d.estimated ? ' live' : ''}" data-dep="${esc(at)}" title="${d.estimated ? 'Live' : 'Timetable'} · ${esc(depClock(at))}">${esc(depWhen(at))}</b></div>`;
+    }).join('') : '<p class="muted small">No departures soon.</p>';
+    return `<div class="hb-dep-stop"><p class="hb-dep-h"><span class="hb-dep-mode m-${esc(s.mode)}">${esc(DEP_MODE[s.mode] || s.mode)}</span> ${esc(s.name || 'Stop')}${s.toward ? ` <span class="muted">· to ${esc(s.toward === 'city' ? 'City' : s.toward)}</span>` : ''}</p>${rows}</div>`;
+  }).join('');
+  const dis = (b.disruptions || []).map((d) => `${d.url ? `<a class="hb-dep-dis${d.planned ? ' planned' : ''}" href="${esc(d.url)}" target="_blank" rel="noopener">` : `<div class="hb-dep-dis${d.planned ? ' planned' : ''}">`}<b>${esc((d.lines || []).join(', ') || 'PTV')}</b> ${d.planned ? `Planned${d.from ? ` ${esc(depClock(d.from))}` : ''}: ` : ''}${esc(d.title)}${d.url ? '</a>' : '</div>'}`).join('');
+  return `${stops}${dis ? `<p class="hb-dep-h">Disruptions</p>${dis}` : ''}<p class="muted tiny">${b.stale ? 'Not live right now · ' : ''}Data: Public Transport Victoria (CC BY 4.0). Stops are set in Settings on adrianlam.com.</p>`;
+}
+
 // No feed card here: articles live in the Feeds tab (Adrian, 13 Dec).
 export function mountHome(el, { tasksCard, alertsCard } = {}) {
   let alive = true;
@@ -102,6 +124,7 @@ export function mountHome(el, { tasksCard, alertsCard } = {}) {
           <div class="hb-hours">${(w.hours || []).map((x) => `<div><small>${esc(x.at)}</small><span>${WX(x.code, x.day)}</span><b>${x.temp}°</b>${x.rain ? `<small class="hb-rain">${x.rain}%</small>` : '<small>&nbsp;</small>'}</div>`).join('')}</div>
           <ul class="hb-days">${(w.days || []).slice(1).map((x) => `<li><span>${dayName(x.date)}</span><span>${WX(x.code)}</span><span class="muted">${x.min}°</span><b>${x.max}°</b><small class="hb-rain">${x.rain ? `${x.rain}%` : ''}</small></li>`).join('')}</ul>
           <p class="muted tiny">${esc(w.source || '')}</p></section>` : w.error ? `<section class="hb-card"><h2>Weather</h2><p class="muted small">${esc(w.error)}</p></section>` : ''}
+        <section class="hb-card hb-deps"><h2>Departures</h2><div class="hb-deps-host">${departuresHtml(deps)}</div></section>
         ${meals ? `<section class="hb-card hb-meals"><h2><a href="#/shop">Meals</a></h2><ul class="hb-list">${meals.meals.length ? meals.meals.map((m) => `<li><span class="hb-tag">${esc(MEAL_DAY(m.day, meals.today))} ${esc(m.type)}</span> ${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>` : esc(m.title)}${m.totalMin ? ` <small class="muted">${m.totalMin} min</small>` : ''}</li>`).join('') : '<li class="muted">Nothing planned for the next few days.</li>'}</ul></section>` : ''}
         ${parcels && parcels.parcels.length ? `<section class="hb-card hb-parcels"><h2>Deliveries${parcels.today ? ` <span class="hb-count">${parcels.today} today</span>` : ''}</h2><ul class="hb-list">${parcels.parcels.filter((p) => p.status !== 'delivered').slice(0, 6).map((p) => `<li>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">` : '<span>'}<b>${esc(p.name)}</b> <small class="muted">${esc(p.label || '')}${p.eta ? ` · ${esc(p.eta)}` : ''}</small>${p.url ? '</a>' : '</span>'}</li>`).join('') || '<li class="muted">Everything has arrived.</li>'}</ul></section>` : ''}
         ${down.length ? `<section class="hb-card hb-down"><h2>Down</h2><ul class="hb-list">${down.map((x) => `<li>🔴 ${esc(x.host || x.name || '')}</li>`).join('')}</ul></section>` : ''}
@@ -111,6 +134,16 @@ export function mountHome(el, { tasksCard, alertsCard } = {}) {
     if (alertsCard) alertsCard($('.hb-alerts-host', body));
   };
   let last = null;
+  let deps = null;
+  try { deps = JSON.parse(localStorage.getItem('dogear:hub:deps') || 'null'); } catch { /* ignore */ }
+  const drawDeps = () => { const host = $('.hb-deps-host', body); if (host) host.innerHTML = departuresHtml(deps); };
+  async function loadDeps() {
+    try {
+      deps = await api('GET', '/api/v1/hub/departures');
+      try { localStorage.setItem('dogear:hub:deps', JSON.stringify(deps)); } catch { /* full */ }
+    } catch (err) { if (!deps || deps.error) deps = { error: (err && err.message) || "Departures aren't available right now." }; }
+    if (alive) drawDeps();
+  }
   async function load(fresh = false) {
     try {
       const d = await api('GET', `/api/v1/hub/home${fresh ? '?fresh=1' : ''}`);
@@ -127,16 +160,22 @@ export function mountHome(el, { tasksCard, alertsCard } = {}) {
   }
   try { const c = JSON.parse(localStorage.getItem('dogear:hub:home') || 'null'); if (c) { last = c; draw(c); } } catch { /* ignore */ }
   load();
+  loadDeps();
   const onClick = (e) => {
     const a = e.target.closest('[data-act]');
     if (!a) return;
-    if (a.dataset.act === 'hb-refresh') { e.preventDefault(); load(true); toast('Refreshing…'); }
+    if (a.dataset.act === 'hb-refresh') { e.preventDefault(); load(true); loadDeps(); toast('Refreshing…'); }
     if (a.dataset.act === 'hb-retry') { e.preventDefault(); load(true); }
     if (a.dataset.act === 'hb-wx') e.preventDefault();
   };
   el.addEventListener('click', onClick);
   const timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 5 * 60e3);
-  return () => { alive = false; clearInterval(timer); el.removeEventListener('click', onClick); ask.destroy(); };
+  // Departures: fetched every minute while visible; the minutes tick every 15 seconds in between.
+  const depTimer = setInterval(() => { if (document.visibilityState === 'visible') loadDeps(); }, 60e3);
+  const tick = setInterval(() => { for (const x of el.querySelectorAll('[data-dep]')) x.textContent = depWhen(x.dataset.dep); }, 15e3);
+  const onVisible = () => { if (document.visibilityState === 'visible') loadDeps(); };
+  document.addEventListener('visibilitychange', onVisible);
+  return () => { alive = false; clearInterval(timer); clearInterval(depTimer); clearInterval(tick); document.removeEventListener('visibilitychange', onVisible); el.removeEventListener('click', onClick); ask.destroy(); };
 }
 
 // ----- Ask bar: the web homepage's quick answers (same engine, copied into assets/ask/) -----

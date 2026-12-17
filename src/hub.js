@@ -4,7 +4,8 @@
 // worker.js MEMBER_PATHS, so invited people get 403 owner_only.
 //
 //   Home      KENNEL (kennel KennelHome) summary + "needs you", HOME KV (the homepage's
-//             daily briefing, read only), weather for Fairfield VIC from Open-Meteo.
+//             daily briefing, read only), weather for Fairfield VIC from Open-Meteo,
+//             DEPARTURES (adrianlam-com HomeDepartures) PTV departures and disruptions.
 //   Feeds     PAWS (paws PawsReader: its Google Reader API, the same one Reeder uses, over a
 //             private service binding, so no password).
 //   Shopping  CHOW (chow ChowShop).
@@ -151,6 +152,16 @@ export const hubRoutes = {
     catch (e) { return error(502, 'kennel', e.message); }
   },
   'GET /api/v1/hub/parts': async () => json({ parts: NEED_PARTS }),
+  // Next trains, trams and buses near home and their disruptions: the dashboard's Departures
+  // board (same stops and cache), so Dogear needs no PTV key of its own.
+  'GET /api/v1/hub/departures': async (req, env) => {
+    if (!env.DEPARTURES) return notSetUp('Departures', 'add the DEPARTURES service binding');
+    try {
+      const b = await timed(env.DEPARTURES.board(), 9000, 'Departures');
+      if (b && b.error) return error(b.code === 'not_set_up' ? 503 : b.code === 'rate_limited' ? 429 : 502, b.code || 'unavailable', b.error);
+      return json(b);
+    } catch (e) { return error(502, 'unavailable', e.message || 'Departures are not available right now'); }
+  },
   // The Ask bar's data (Home tab): exchange rates and public holidays.
   'GET /api/v1/hub/rates': async () => {
     try { return json(await buildRates()); } catch { return error(502, 'unavailable', 'Rates are not available right now'); }
