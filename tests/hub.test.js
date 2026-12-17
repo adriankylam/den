@@ -119,6 +119,20 @@ test('Shopping goes to Chow; Home gathers Kennel, briefing and weather', async (
   assert.equal(r.status, 404);
 });
 
+test('Home departures come from adrianlam.com over DEPARTURES', async () => {
+  const board = { updated: 'x', stale: false, stops: [{ mode: 'train', name: 'Fairfield', toward: 'city', departures: [{ minutes: 4 }] }], disruptions: [] };
+  let r = await client(freshEnv({ DEPARTURES: { async board() { return board; } } }))('GET', '/api/v1/hub/departures');
+  assert.equal(r.status, 200);
+  assert.equal(r.data.stops[0].name, 'Fairfield');
+  r = await client(freshEnv({ DEPARTURES: { async board() { return { error: 'Departures need a PTV key', code: 'not_set_up' }; } } }))('GET', '/api/v1/hub/departures');
+  assert.equal(r.status, 503);
+  assert.equal(r.data.code, 'not_set_up');
+  r = await client(freshEnv({ DEPARTURES: { async board() { throw new Error('boom'); } } }))('GET', '/api/v1/hub/departures');
+  assert.equal(r.status, 502);
+  r = await client(freshEnv({}))('GET', '/api/v1/hub/departures');
+  assert.equal(r.status, 503);
+});
+
 test('invited people cannot reach Home, Feeds or Shopping', async () => {
   clearCollarCache();
   const env = freshEnv({ COLLAR: fakeCollar(), CHOW: fakeChow(), PAWS: fakePaws() });
@@ -126,7 +140,7 @@ test('invited people cannot reach Home, Feeds or Shopping', async () => {
   await owner('POST', '/api/v1/spaces', { id: 'sp-family01', name: 'Family' });
   await owner('POST', '/api/v1/spaces/sp-family01/members', { email: 'sam@example.com', name: 'Sam', role: 'editor' });
   const sam = client({ ...env, DEV_EMAIL: undefined, DEV_MEMBER: 'sam@example.com' });
-  for (const path of ['/api/v1/hub/home', '/api/v1/feeds/subs', '/api/v1/feeds/items', '/api/v1/feeds/img?u=https://x.com/a.png', '/api/v1/shop/lists']) {
+  for (const path of ['/api/v1/hub/home', '/api/v1/hub/departures', '/api/v1/feeds/subs', '/api/v1/feeds/items', '/api/v1/feeds/img?u=https://x.com/a.png', '/api/v1/shop/lists']) {
     clearCollarCache();
     const r = await sam('GET', path);
     assert.equal(r.status, 403, path);
