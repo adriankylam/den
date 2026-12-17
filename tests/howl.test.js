@@ -508,3 +508,45 @@ test('iPhone payload carries the app icon for Pushover-style banners', async () 
   assert.equal(res.headers.get('content-type'), 'image/png');
   assert.equal((await handle(local(`/i/app/${made.body.app.id}.00000000.png`), env, undefined)).status, 404);
 });
+
+test('JSON messages read as words, not JSON', async () => {
+  const { token, user } = await setup();
+  // A webhook body Howl doesn't know: Key: value lines.
+  await raw(`/hook/${token}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ entity_id: 'binary_sensor.door', state: 'on', attributes: { friendly_name: 'Front door', battery: 80 }, flags: ['a', 'b'], ok: true, gone: null }) });
+  let m = await latest();
+  assert.equal(m.message, 'Entity id: binary_sensor.door\nState: on\nAttributes › Friendly name: Front door\nAttributes › Battery: 80\nFlags: a, b\nOk: yes');
+  // JSON posted to an ntfy topic (no JSON type) uses its title and message.
+  await raw(`/ntfy/${token}`, { method: 'POST', body: JSON.stringify({ title: 'Washer', message: 'Done', click: 'https://w.test' }) });
+  m = await latest();
+  assert.deepEqual([m.title, m.message, m.url], ['Washer', 'Done', 'https://w.test']);
+  // ntfy's own JSON publish sent to the token address without a JSON type.
+  await raw(`/ntfy/${token}`, { method: 'POST', body: JSON.stringify({ topic: 'homeassistant', message: 'Door open', title: 'Front' }) });
+  m = await latest();
+  assert.deepEqual([m.title, m.message], ['Front', 'Door open']);
+  // A Pushover-API message that is itself JSON (a template that dumps data).
+  const r = await form('/1/messages.json', { token, user, message: '{"title":"Backup","message":"3 files failed","url":"https://b.test"}' });
+  assert.equal(r.status, 200);
+  m = await latest();
+  assert.deepEqual([m.title, m.message, m.url], ['Backup', '3 files failed', 'https://b.test']);
+  // Monospace keeps JSON exactly as sent.
+  await form('/1/messages.json', { token, user, message: '{"a":1}', monospace: '1' });
+  assert.equal((await latest()).message, '{"a":1}');
+  // Long JSON isn't cut into broken JSON first.
+  const big = { items: Array.from({ length: 80 }, (_, i) => ({ name: `item ${i}`, size: i })) };
+  await raw(`/gotify/message?token=${token}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Big', message: JSON.stringify(big) }) });
+  m = await latest();
+  assert.ok(!m.message.includes('{'), m.message);
+  assert.match(m.message, /^Items 1 › Name: item 0\n/);
+  // Plain text is untouched.
+  await raw(`/hook/${token}`, { method: 'POST', body: 'plain words' });
+  assert.equal((await latest()).message, 'plain words');
+});
+
+test('readableJson and tidyJsonFields', async () => {
+  const { readableJson, tidyJsonFields } = await import('../src/readable.js');
+  assert.equal(readableJson([1, 2]), '1, 2');
+  assert.equal(tidyJsonFields({ message: '{"a":1}', monospace: '1' }).message, '{"a":1}');
+  assert.equal(tidyJsonFields({ message: '{"a":1}', title: 'Mine' }).message, 'A: 1');
+  assert.equal(tidyJsonFields({ message: '{not json}' }).message, '{not json}');
+  assert.equal(tidyJsonFields({ message: '42' }).message, '42');
+});
