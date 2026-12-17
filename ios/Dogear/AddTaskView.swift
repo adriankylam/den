@@ -55,6 +55,7 @@ struct AddTaskView: View {
             text = ""
             problem = nil
             Task { await Reminders.refresh(link: link) }
+            WebHost.shared.refreshTasks()
             if another { focus = true } else { done(true) }
         } catch {
             problem = "Not added: \(error.localizedDescription)"

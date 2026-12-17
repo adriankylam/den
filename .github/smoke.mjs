@@ -84,6 +84,14 @@ async function newPage(viewport, extra = {}) {
   await page.locator('.tk-item [data-act="check"]').first().click();
   await page.waitForTimeout(400);
   if (await page.locator('.tk-item').count()) fail('completed task still in Today'); else ok('task completed');
+  // "+ Add task" under a day: the new task shows at once, and the box opens again for the next.
+  await page.locator('[data-act="addin"]').first().click();
+  await page.fill('form.inline .tk-quick-input', 'Inline smoke task');
+  await page.press('form.inline .tk-quick-input', 'Enter');
+  await page.waitForSelector('.tk-item:has-text("Inline smoke task")', { timeout: 2000 }).then(() => ok('inline add shows the task'), () => fail('inline add: task hidden until the box loses focus'));
+  if (!(await page.locator('form.inline .tk-quick-input').count())) fail('inline add box did not open again');
+  await page.locator('.tk-item:has-text("Inline smoke task") [data-act="check"]').click();
+  await page.waitForTimeout(400);
 
   // Share a list for editing, and use it from a phone.
   await page.goto(base + '/');
