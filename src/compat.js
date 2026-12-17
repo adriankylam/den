@@ -14,8 +14,14 @@
 // (Howl's -2 to 2) and ?title= in the address, to override what the app sends.
 import { json } from './lib/http.js';
 import { appForToken, createMessage, sniffImage, LIMITS } from './send.js';
+import { fromWebhook, fromJson, parseJsonText, tidyJsonFields } from './readable.js';
+
+export { fromWebhook };
 
 const clip = (s, n) => { s = String(s ?? '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+// Messages are clipped after any JSON in them is made readable (in send), so long JSON isn't cut
+// into something that no longer parses.
+const clipMsg = (s) => (parseJsonText(s) ? String(s).trim() : clip(s, LIMITS.message));
 const httpUrl = (u) => (typeof u === 'string' && /^https?:\/\/\S+$/i.test(u) && u.length <= LIMITS.url ? u : null);
 
 // Gotify 0-10 and ntfy 1-5 (or names) to Howl's -2 to 2. Neither has an emergency that waits
@@ -64,7 +70,10 @@ function overrides(url, fields, own = false) {
 
 function send(env, ctx, app, url, fields, attachment, own = false) {
   const key = url.searchParams.get('user') || undefined;
-  return createMessage(env, ctx, { app, key, fields: overrides(url, fields, own), attachment });
+  const f = tidyJsonFields(overrides(url, fields, own));
+  if (f.message) f.message = clip(f.message, LIMITS.message);
+  if (fields.message !== undefined) fields.message = f.message; // what Gotify and ntfy answer with
+  return createMessage(env, ctx, { app, key, fields: f, attachment });
 }
 
 async function limited(env, app) {
@@ -114,7 +123,7 @@ async function gotify(req, env, ctx, url, path) {
   const extras = f.extras && typeof f.extras === 'object' ? f.extras : {};
   const click = extras['client::notification']?.click?.url;
   const fields = {
-    title: clip(f.title, LIMITS.title), message: clip(f.message, LIMITS.message),
+    title: clip(f.title, LIMITS.title), message: clipMsg(f.message),
     priority: gotifyPriority(f.priority), url: httpUrl(click) || undefined,
   };
   const r = await send(env, ctx, app, url, fields);
@@ -157,8 +166,10 @@ async function ntfy(req, env, ctx, url, path) {
   const b = await readBody(req, true);
   // JSON publishing: POST <server> with {topic, message, …}. Home Assistant does this, also
   // when the server address ends in the token.
+  // Also without a JSON type, when the body has ntfy's own fields (topic plus message or title).
   const isJsonPublish = b.json && !Array.isArray(b.json) && typeof b.json === 'object' && 'topic' in b.json
-    && (parts.length === 0 || /^application\/json\b/i.test(req.headers.get('content-type') || ''));
+    && (parts.length === 0 || /^application\/json\b/i.test(req.headers.get('content-type') || '')
+      || typeof b.json.message === 'string' || typeof b.json.title === 'string');
   const j = parts.length === 0 || isJsonPublish ? (b.json && !Array.isArray(b.json) ? b.json : null) : null;
   const topic = j ? String(j.topic || '') : parts[parts.length - 1] || '';
   let app = null;
@@ -173,7 +184,7 @@ async function ntfy(req, env, ctx, url, path) {
   let attachment = null;
   if (j) {
     fields = {
-      title: clip(j.title, LIMITS.title), message: clip(j.message, LIMITS.message), priority: ntfyPriority(j.priority),
+      title: clip(j.title, LIMITS.title), message: clipMsg(j.message), priority: ntfyPriority(j.priority),
       url: httpUrl(j.click) || undefined, tags: Array.isArray(j.tags) ? j.tags.slice(0, LIMITS.tags).join(',') : undefined,
     };
     if (j.attach) attachment = await fetchPicture(j.attach);
@@ -181,13 +192,15 @@ async function ntfy(req, env, ctx, url, path) {
     const file = hdr(req, url, 'x-filename', 'filename', 'x-file', 'f');
     const picture = b.bytes && (file || /^image\//i.test(req.headers.get('content-type') || '')) ? sniffImage(b.bytes) : null;
     if (picture && b.bytes.length <= LIMITS.attachment) attachment = { bytes: b.bytes, type: picture };
-    const body = attachment ? '' : (b.text ?? (b.json ? JSON.stringify(b.json) : ''));
+    // A JSON body posted to a topic (a webhook pointed at ntfy): its words, not the JSON.
+    const got = !attachment && b.json ? fromJson(b.json, req.headers) : null;
+    const body = attachment ? '' : got ? got.message : (b.text ?? '');
     const tags = hdr(req, url, 'x-tags', 'tags', 'tag', 'ta');
     fields = {
-      title: clip(hdr(req, url, 'x-title', 'title', 't'), LIMITS.title),
-      message: clip(hdr(req, url, 'x-message', 'message', 'm') || body || (attachment ? `Picture${file ? `: ${file}` : ''}` : ''), LIMITS.message),
+      title: clip(hdr(req, url, 'x-title', 'title', 't') || (got && got.title), LIMITS.title),
+      message: clipMsg(hdr(req, url, 'x-message', 'message', 'm') || body || (attachment ? `Picture${file ? `: ${file}` : ''}` : '')),
       priority: ntfyPriority(hdr(req, url, 'x-priority', 'priority', 'prio', 'p')),
-      url: httpUrl(hdr(req, url, 'x-click', 'click')) || undefined,
+      url: httpUrl(hdr(req, url, 'x-click', 'click')) || httpUrl(got && got.url) || undefined,
       tags: tags ? tags.split(',').slice(0, LIMITS.tags).join(',') : undefined,
     };
     const link = hdr(req, url, 'x-attach', 'attach', 'a');
@@ -200,58 +213,6 @@ async function ntfy(req, env, ctx, url, path) {
 }
 
 // ---------------- Webhook ----------------
-const pickStr = (o, ...keys) => { for (const k of keys) { const v = k.split('.').reduce((x, p) => (x == null ? x : x[p]), o); if (typeof v === 'string' && v.trim()) return v.trim(); if (typeof v === 'number') return String(v); } return ''; };
-
-// Title, message, link and priority from the JSON shapes apps commonly send.
-export function fromWebhook(body, headers = new Headers()) {
-  if (typeof body === 'string' || body == null) return { message: String(body || '').trim() };
-  if (Array.isArray(body)) body = body[0] || {};
-  const gh = headers.get('x-github-event');
-  if (gh) {
-    const repo = pickStr(body, 'repository.full_name');
-    const what = pickStr(body, 'pull_request.title', 'issue.title', 'release.name', 'head_commit.message', 'workflow_run.name', 'check_run.name', 'comment.body');
-    const who = pickStr(body, 'sender.login');
-    return {
-      title: `${repo || 'GitHub'}: ${gh.replace(/_/g, ' ')}${body.action ? ` ${body.action}` : ''}`,
-      message: [what, who && `by ${who}`].filter(Boolean).join('\n') || gh,
-      url: pickStr(body, 'pull_request.html_url', 'issue.html_url', 'release.html_url', 'comment.html_url', 'workflow_run.html_url', 'compare', 'repository.html_url'),
-    };
-  }
-  // Alertmanager (and Grafana, which sends the same alerts list plus its own title/message).
-  if (Array.isArray(body.alerts) && body.alerts.length) {
-    const firing = body.status === 'firing';
-    const name = pickStr(body, 'commonLabels.alertname') || pickStr(body.alerts[0], 'labels.alertname');
-    const lines = body.alerts.slice(0, 10).map((a) => `${a.status === 'resolved' ? '✓' : '•'} ${pickStr(a, 'annotations.summary', 'annotations.description', 'labels.alertname') || 'alert'}`);
-    const sev = (pickStr(body, 'commonLabels.severity') || '').toLowerCase();
-    return {
-      title: pickStr(body, 'title') || `[${String(body.status || 'alert').toUpperCase()}${body.alerts.length > 1 ? `:${body.alerts.length}` : ''}] ${name}`.trim(),
-      message: pickStr(body, 'message') || lines.join('\n'),
-      url: pickStr(body, 'externalURL', 'ruleUrl') || pickStr(body.alerts[0], 'generatorURL'),
-      priority: firing ? (/critical|page|high/.test(sev) ? 1 : 0) : -1,
-    };
-  }
-  // Uptime Kuma.
-  if (body.heartbeat || body.monitor) {
-    const down = body.heartbeat && Number(body.heartbeat.status) === 0;
-    return { title: pickStr(body, 'monitor.name') || 'Uptime Kuma', message: pickStr(body, 'msg', 'heartbeat.msg') || (down ? 'Down' : 'Up'), url: pickStr(body, 'monitor.url'), priority: down ? 1 : 0 };
-  }
-  // Discord.
-  if (body.content !== undefined || Array.isArray(body.embeds)) {
-    const e = (body.embeds || [])[0] || {};
-    return { title: pickStr(e, 'title') || pickStr(body, 'username'), message: [pickStr(body, 'content'), pickStr(e, 'description')].filter(Boolean).join('\n'), url: pickStr(e, 'url') };
-  }
-  // Slack (text, or the text in blocks/attachments) and plain shapes.
-  const blocks = Array.isArray(body.blocks) ? body.blocks.map((x) => pickStr(x, 'text.text')).filter(Boolean).join('\n') : '';
-  const att = Array.isArray(body.attachments) ? body.attachments.map((x) => pickStr(x, 'title', 'text', 'fallback')).filter(Boolean).join('\n') : '';
-  const p = Number(body.priority);
-  return {
-    title: pickStr(body, 'title', 'subject', 'summary', 'name', 'event', 'topic'),
-    message: pickStr(body, 'message', 'text', 'body', 'content', 'description', 'msg', 'details') || blocks || att,
-    url: pickStr(body, 'url', 'link', 'click', 'html_url'),
-    priority: Number.isInteger(p) && p >= -2 && p <= 2 ? p : undefined,
-  };
-}
-
 async function hook(req, env, ctx, url, path) {
   const token = path.replace(/^\/hook\/?/, '');
   if (req.method !== 'POST' && req.method !== 'PUT') return json({ status: 0, errors: ['Use POST'] }, { status: 405 });
@@ -260,8 +221,7 @@ async function hook(req, env, ctx, url, path) {
   if (await limited(env, app)) return json({ status: 0, errors: ['too many requests; slow down'] }, { status: 429 });
   const b = await readBody(req);
   if (b.bad) return json({ status: 0, errors: ['could not read the body'] }, { status: 400 });
-  const got = fromWebhook(b.json ?? b.form ?? b.text, req.headers);
-  if (!got.message && !got.title && b.json) got.message = JSON.stringify(b.json).slice(0, LIMITS.message);
+  const got = b.json ? fromJson(b.json, req.headers) : fromWebhook(b.form ?? b.text, req.headers);
   const fields = {
     title: clip(got.title, LIMITS.title), message: clip(got.message || got.title || 'Webhook', LIMITS.message),
     priority: got.priority ?? 0, url: httpUrl(got.url) || undefined,

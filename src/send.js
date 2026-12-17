@@ -4,6 +4,7 @@ import { settings, userKey, sha256, OWNER } from './db.js';
 import { apnsReady, apnsPayload, sendApns } from './apns.js';
 import { sendWebPush } from './webpush.js';
 import { isSound } from './sounds.js';
+import { tidyJsonFields } from './readable.js';
 
 export const LIMITS = {
   message: 1024, title: 250, url: 512, url_title: 100,
@@ -162,7 +163,8 @@ function receiptKey() {
 export async function createMessage(env, ctx, { app, key, fields, attachment, now = Date.now(), fetchFn = fetch }) {
   const db = env.DB;
   const s = await settings(db);
-  const { msg, errors } = parseMessage(fields, { defaultSound: s.sound });
+  // A message that is JSON (from any way in) is sent as readable lines, not raw JSON.
+  const { msg, errors } = parseMessage(tidyJsonFields(fields), { defaultSound: s.sound });
   const request = crypto.randomUUID();
   if (errors.length) return { status: 0, errors, request, http: 400 };
   const targets = await resolveTargets(db, key || await userKey(db), msg.device);
