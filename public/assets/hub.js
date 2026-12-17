@@ -273,7 +273,7 @@ function askBar(getHome) {
 // ======================================================================
 // Feeds (Paws), Reeder-style: sources, timeline, reader
 // ======================================================================
-const feedsState = { subs: null, lists: new Map(), byId: new Map(), scroll: new Map(), counts: {}, countsLoading: {} };
+const feedsState = { rowH: 90, subs: null, lists: new Map(), byId: new Map(), scroll: new Map(), counts: {}, countsLoading: {} };
 const EDGE = 28; // px from the left edge where a swipe means back (phone)
 const STREAM_NAME = (s) => {
   if (s === 'all') return 'All unread';
@@ -506,8 +506,9 @@ export function mountFeeds(el, rest = '') {
       ${stream !== 'starred' ? `<button type="button" class="btn small ghost fd-toggle" data-act="fd-unread" title="Show unread only, or everything (U)">${unreadOnly() ? 'Unread' : 'All'}</button>` : ''}
       <button type="button" class="icon-btn" data-act="fd-markall" aria-label="Mark all as read" title="Mark all as read (A)">${ICON.checkAll}</button>
       <button type="button" class="icon-btn" data-act="fd-listmenu" aria-label="More">${ICONS.dots}</button></div>
-      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : L.items.length ? L.items.map(rowHtml).join('') + (L.more ? '<p class="muted small fd-end fd-more-auto">Loading more…</p>' : '<p class="muted small fd-end">That\'s everything.</p>') : `<div class="fd-empty"><p>🎉</p><p>${unreadOnly() ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>`;
+      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : L.items.length ? L.items.map(rowHtml).join('') + (L.more ? `<p class="muted small fd-end fd-more-auto">Loading more…</p>${restHtml(L)}` : '<p class="muted small fd-end">That\'s everything.</p>') : `<div class="fd-empty"><p>🎉</p><p>${unreadOnly() ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>`;
     const on = articleId && $(`.fd-row[data-id="${articleId}"]`, listEl);
+    sizeRest();
     if (on) { on.classList.add('on'); if (!PHONE()) on.scrollIntoView({ block: 'nearest' }); }
     bindSwipes();
   }
@@ -559,9 +560,10 @@ export function mountFeeds(el, rest = '') {
         <button type="button" class="fd-circ" data-act="fd-search" aria-label="Search">${ICON.search}</button></div>
       <div class="fd-ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="fd-ptr-bg" cx="12" cy="12" r="9"/><circle class="fd-ptr-arc" cx="12" cy="12" r="9" pathLength="100"/></svg></div>
       <div class="fd-psearch"${searchOpen ? '' : ' hidden'}><input type="search" placeholder="Search these articles" value="${esc(query)}" aria-label="Search these articles"></div>
-      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : list.length ? rows + (L.more && !q ? '<p class="muted small fd-end fd-more-auto">Loading more…</p>' : '<p class="muted small fd-end">That\'s everything.</p>') : q ? '<p class="muted fd-pad">Nothing matches.</p>' : `<div class="fd-empty"><p>🎉</p><p>${show === 'unread' ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>
+      <div class="fd-items">${!L ? '<p class="muted fd-pad">Loading…</p>' : list.length ? rows + (L.more && !q ? `<p class="muted small fd-end fd-more-auto">Loading more…</p>${restHtml(L)}` : '<p class="muted small fd-end">That\'s everything.</p>') : q ? '<p class="muted fd-pad">Nothing matches.</p>' : `<div class="fd-empty"><p>🎉</p><p>${show === 'unread' ? 'All caught up.' : 'Nothing here yet.'}</p></div>`}</div>
       <div class="fd-ptools"><button type="button" class="fd-circ fd-float" data-act="fd-markall" aria-label="Mark all as read">${ICON.check}</button>
         <div class="fd-seg fd-float" role="group" aria-label="Show">${[['starred', 'Starred', ICON.star], ['unread', 'Unread', ICON.dot], ['all', 'Everything', ICON.lines]].map(([v, l, ic]) => `<button type="button" data-act="fd-show" data-show="${v}" aria-label="${l}" aria-pressed="${show === v}"${show === v ? ' class="on"' : ''}>${ic}</button>`).join('')}</div></div>`;
+    sizeRest();
     listEl.scrollTop = keepScroll;
     const input = $('.fd-psearch input', listEl);
     input.addEventListener('input', () => { query = input.value; const pos = input.selectionStart; drawPhoneList(); const i2 = $('.fd-psearch input', listEl); i2.focus(); try { i2.setSelectionRange(pos, pos); } catch { /* fine */ } });
@@ -588,12 +590,30 @@ export function mountFeeds(el, rest = '') {
     <span class="fd-wline">${favicon(it)}<b class="fd-row-title">${esc(it.title)}</b>${fo ? `<span class="fd-pillcat">${esc(fo)}</span>` : ''}</span>
     <small class="fd-wmeta"><span>${esc(it.feedTitle)}</span><span>${relTime(it.published)}</span>${it.minutes ? `<span>${it.minutes} min read</span>` : ''}</small>
     <span class="fd-wacts"><button type="button" data-act="fd-row-read">${it.read ? `${ICON.ring} Mark unread` : `${ICON.tick} Mark read`}</button><button type="button" data-act="fd-row-star" class="${it.starred ? 'fd-on' : ''}">${ICON.star} ${it.starred ? 'Starred' : 'Star'}</button>${it.url ? `<button type="button" data-act="fd-row-open">${ICONS.open} Original</button>` : ''}</span></a>`; };
+  // Room kept below the loaded articles for the unread ones not loaded yet, so the scroll bar
+  // is sized for the whole list from the start instead of shrinking each time more load.
+  // Sized from the unread count taken when the list first loaded (reading doesn't shrink it).
+  const restHtml = (L) => {
+    const left = Math.min((L.expected || 0) - L.items.length, 5000);
+    return left > 0 ? `<div class="fd-rest" aria-hidden="true" style="height:${Math.round(left * feedsState.rowH)}px"></div>` : '';
+  };
+  function sizeRest() {
+    const rest = $('.fd-rest', listEl);
+    const rows = listEl.querySelectorAll('.fd-row');
+    if (!rest || !rows.length || !rows[0].offsetHeight) return;
+    const L = items();
+    const top = rows[0].getBoundingClientRect().top;
+    feedsState.rowH = (rows[rows.length - 1].getBoundingClientRect().bottom - top) / rows.length;
+    rest.style.height = `${Math.round(Math.min(L.expected - L.items.length, 5000) * feedsState.rowH)}px`;
+  }
   // More articles load by themselves as you near the end of the list (no Load more button).
   let loadingMore = false;
   const nearEnd = () => {
     const L = items();
-    if (!L || !L.more || loadingMore || query.trim()) return;
-    if (listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight > 900) return;
+    if (!L || !L.more || loadingMore || query.trim() || !listEl.clientHeight) return;
+    const rest = $('.fd-rest', listEl);
+    const left = rest ? rest.getBoundingClientRect().top - listEl.getBoundingClientRect().top - listEl.clientHeight : listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight;
+    if (left > 900) return;
     loadingMore = true;
     loadList(true).finally(() => { loadingMore = false; });
   };
@@ -622,7 +642,8 @@ export function mountFeeds(el, rest = '') {
           items = items.concat(kept).sort((a, b) => dir * (a.published - b.published));
         }
       }
-      feedsState.lists.set(k, { items, more: r.more });
+      const expected = more && cur ? cur.expected : unreadOnly() ? unreadCount() || 0 : 0;
+      feedsState.lists.set(k, { items, more: r.more, expected });
       fcache.saveList(k, items, r.more).then(() => { if (!more) fetchAhead(items); });
       drawList();
       // A short list (or a tall screen): keep filling until it scrolls.
