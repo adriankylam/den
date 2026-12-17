@@ -111,6 +111,13 @@ final class WebHost: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         nav.interactivePopGestureRecognizer?.isEnabled = !webCanGoBack
     }
 
+    /// Fetches task changes now, so a task added by the native New task sheet shows in
+    /// My tasks at once (the page otherwise syncs once a minute).
+    func refreshTasks() {
+        guard loaded, !webView.isLoading else { return }
+        webView.evaluateJavaScript("window.dogearSyncTasks && window.dogearSyncTasks()")
+    }
+
     /// Clears the bundled page's stored notes and starts fresh (after signing out).
     func reset() {
         assets.link = nil

@@ -59,9 +59,14 @@ class TaskStore extends EventTarget {
     this.saveT = setTimeout(() => kvSet('tasks:list', { since: this.since, tasks: [...this.tasks.values()], projects: [...this.projects.values()], sections: [...this.sections.values()], comments: [...this.comments.values()], filters: [...this.filters.values()], done: [...this.done.values()], prefs: this.prefs }), 200);
   }
 
+  // A sync unless one ran in the last few seconds (opening a task list, or the iPhone app after
+  // its own New task sheet added one on the server).
+  syncSoon() { if (Date.now() - (this.lastSync || 0) > 3000) this.sync(); }
+
   async sync() {
     if (this.syncing || !navigator.onLine) return;
     this.syncing = true;
+    this.lastSync = Date.now();
     try {
       const r = await api('GET', `/api/v1/tasks?since=${this.since}`);
       if (r.full) { this.tasks.clear(); this.projects.clear(); this.sections.clear(); this.comments.clear(); this.filters.clear(); this.done.clear(); }
@@ -352,6 +357,8 @@ const byPos = (a, b) => (a.pos < b.pos ? -1 : a.pos > b.pos ? 1 : (a.created_at 
 const byDue = (a, b) => (a.due || '9') .localeCompare(b.due || '9') || (a.time || '99').localeCompare(b.time || '99') || a.priority - b.priority || byPos(a, b);
 
 export const tasks = new TaskStore();
+// The iPhone app calls this after its own New task sheet adds a task on the server.
+window.dogearSyncTasks = () => tasks.sync();
 
 // ---------- Views ----------
 let mounted = null; // { el, view, param }
@@ -406,6 +413,9 @@ export function mountTasks(el, view, param) {
   mounted = { el, view, param, showDone: false };
   tasks.addEventListener('change', rerender);
   render();
+  // Tasks added elsewhere (the iPhone app's New task sheet, a shortcut, another device) show
+  // when a list opens, not only at the next minute's sync.
+  tasks.syncSoon();
   return () => { tasks.removeEventListener('change', rerender); mounted = null; };
 }
 
@@ -756,7 +766,16 @@ function wire(el) {
       btn.replaceWith(f);
       const i = $('input', f);
       i.focus();
-      f.addEventListener('submit', (ev) => { ev.preventDefault(); if (quickAdd(i.value, add)) { i.value = ''; } });
+      f.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!quickAdd(i.value, add)) return;
+        // Show the new task at once (the list doesn't redraw while a box has the cursor), then
+        // open the same box again for the next one.
+        const sec = f.closest('[data-sec]')?.dataset.sec;
+        render();
+        const again = sec != null && $(`[data-sec="${sec}"] [data-act="addin"]`, mounted.el);
+        if (again) again.click();
+      });
       i.addEventListener('blur', () => { if (!i.value) render(); });
     }
     if (act === 'addsection') {
