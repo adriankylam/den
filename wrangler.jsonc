@@ -24,10 +24,14 @@
   // only, 5 GB). No D1 database: the account is at 9 of 10.
   "durable_objects": { "bindings": [{ "name": "LIBRARY", "class_name": "Library" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Library"] }],
-  // Uploaded images and attachments (keys files/<id>). Adrian made this bucket.
   // Ask the wiki (owner only): Workers AI, on the account's free daily allowance.
   "ai": { "binding": "AI" },
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "scout-files" }],
+  // FILES: uploaded images and attachments (keys files/<id>). BACKUPS: Kennel's backup
+  // bucket; Scout writes its own weekly copy there when Kennel calls ScoutBackup.backup().
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "scout-files" },
+    { "binding": "BACKUPS", "bucket_name": "kennel-backups" }
+  ],
   // Secrets (ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL) are set in the Cloudflare
   // dashboard, never in this repo. Keep them on deploy.
   "keep_vars": true

@@ -150,3 +150,26 @@ test('a plain-words question falls back to matching any meaningful word', () => 
   const r = L.search('how do I reset the dishwasher', PUBLIC);
   assert.equal(r.results.length, 1); assert.equal(r.query.loosened, true);
 });
+
+test('backupTo writes a restorable copy and a readable zip; restoreFrom puts it back', async () => {
+  const store = new Map();
+  const BACKUPS = {
+    put: async (k, v, o = {}) => { store.set(k, { body: typeof v === 'string' ? v : Buffer.from(v), meta: o.customMetadata }); },
+    get: async (k) => { const x = store.get(k); return x ? { text: async () => String(x.body), arrayBuffer: async () => x.body } : null; },
+  };
+  const A = new Library(fakeCtx(), { BACKUPS });
+  A.importBooks(buildSeed('.'), { mark: 'seeded-18f' });
+  const b = A.saveBook({ name: 'House manual' });
+  const p = A.createPage({ book_id: b.id, name: 'Fuse box' });
+  A.savePage({ id: p.id, name: 'Fuse box', html: '<p>In the garage.</p>', base: 0 });
+  const r = await A.backupTo('2026-12-20');
+  assert.equal(r.pages, 246);
+  assert.ok(store.has('scout/2026-12-20.json') && store.has('scout/2026-12-20/readable.zip'));
+  const zip = store.get('scout/2026-12-20/readable.zip').body;
+  assert.equal(zip.readUInt32LE(0), 0x04034b50, 'readable copy is a zip');
+  assert.ok(zip.includes(Buffer.from('markdown/house-manual/')) && zip.includes(Buffer.from('web/house-manual/index.html')), 'has both forms, private books included');
+  const B = new Library(fakeCtx(), { BACKUPS });
+  const back = await B.restoreFrom('2026-12-20');
+  assert.equal(back.pages, 246);
+  assert.equal(B.search('garage', OWNER).results.length, 1);
+});

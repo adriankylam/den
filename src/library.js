@@ -8,6 +8,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { esc, cleanPage, slugify, plain, parse, sanitize, mapLinks } from './html.js';
 import { diffHtml } from './diff.js';
+import { archive, epub } from './exports.js';
 
 const BIN_DAYS = 30;
 const MAX_REVISIONS = 200; // per page; the oldest are dropped past this (the first is kept)
@@ -765,6 +766,58 @@ export class Library extends DurableObject {
     const p = this.createPage({ book_id: book.id, name });
     const saved = this.savePage({ id: p.id, name, html, summary: `Sent from ${u.hostname}`, tags: [{ name: 'source', value: u.hostname }], base: 0 });
     return { ok: true, id: saved.id, path: `/books/${saved.book_slug}/page/${saved.slug}`, book: book.name };
+  }
+
+  // ---------- exports and backups (run here: a Durable Object gets 30 s of CPU, a Worker 10 ms) ----------
+  // An image or file a page uses, as bytes, if `who` may see it.
+  async fileBytes(url, who) {
+    const m = /^\/files\/([A-Za-z0-9_-]{8,40})\//.exec(url || '');
+    if (m && this.env.FILES) { if (!this.file(m[1], who)) return null; const o = await this.env.FILES.get(`files/${m[1]}`); return o ? new Uint8Array(await o.arrayBuffer()) : null; }
+    if (url && url.startsWith('/files/18f/') && this.env.ASSETS) { const r = await this.env.ASSETS.fetch(new Request(`https://assets${url}`)); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; }
+    return null;
+  }
+  async exportBook(slug, fmt, who) {
+    const r = this.bookFull(slug, who); if (!r) return null;
+    const getFile = (u) => this.fileBytes(u, who);
+    return fmt === 'epub' ? epub(r, { getFile }) : archive([r], { fmt, getFile });
+  }
+
+  // Kennel's weekly backup (through ScoutBackup): writes to the kennel-backups bucket
+  //   scout/<date>.json                manifest: counts, parts, and when
+  //   scout/<date>/data-NNNN.json      the tables, for putting back into Scout (restoreFrom)
+  //   scout/<date>/readable.zip        every book as web pages and Markdown with its images:
+  //                                    open index.html in any browser, no Scout needed
+  // Uploaded files themselves are mirrored by Kennel from scout-files.
+  async backupTo(date) {
+    if (!this.env.BACKUPS) throw new Error('Scout has no BACKUPS bucket binding');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Bad date');
+    const B = this.env.BACKUPS; const base = `scout/${date}`;
+    const parts = []; let bytes = 0;
+    const put = async (rows, table) => { const key = `${base}/data-${String(parts.length + 1).padStart(4, '0')}.json`; const body = JSON.stringify({ table, rows }); await B.put(key, body, { httpMetadata: { contentType: 'application/json' } }); parts.push({ key, table, rows: rows.length }); bytes += body.length; };
+    for (const t of this.dumpTables()) await put(t.rows, t.table);
+    for (let after = 0, rows; (rows = this.dumpPages(after)).length; after = rows.at(-1).id) await put(rows, 'pages');
+    for (let after = 0, rows; (rows = this.dumpRevisions(after)).length; after = rows.at(-1).id) await put(rows, 'revisions');
+    const books = this.bookSlugs({ owner: true }).map((slug) => this.bookFull(slug, { owner: true })).filter(Boolean);
+    const zip = await archive(books, { fmt: 'both', getFile: (u) => this.fileBytes(u, { owner: true }), title: `Scout wiki, ${date}`, note: 'A copy of Scout made by Kennel. Open index.html in a browser, or the markdown/ folder in any text editor or Obsidian.' });
+    await B.put(`${base}/readable.zip`, zip, { httpMetadata: { contentType: 'application/zip' } });
+    const stats = this.stats({ owner: true });
+    const manifest = { app: 'scout', date, made: now(), parts, readable: `${base}/readable.zip`, readableBytes: zip.byteLength, ...stats };
+    await B.put(`${base}.json`, JSON.stringify(manifest), { httpMetadata: { contentType: 'application/json' }, customMetadata: { pages: String(stats.pages), books: String(stats.books), bytes: String(bytes + zip.byteLength) } });
+    return { pages: stats.pages, books: stats.books, bytes: bytes + zip.byteLength };
+  }
+
+  // Puts a backup made by backupTo() back, replacing everything.
+  async restoreFrom(date) {
+    if (!this.env.BACKUPS) throw new Error('Scout has no BACKUPS bucket binding');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Bad date');
+    const m = await this.env.BACKUPS.get(`scout/${date}.json`); if (!m) throw new Error('That copy is not in the bucket');
+    const manifest = JSON.parse(await m.text());
+    const data = [];
+    for (const p of manifest.parts) { const o = await this.env.BACKUPS.get(p.key); if (!o) throw new Error(`Part missing: ${p.key}`); data.push(JSON.parse(await o.text())); }
+    this.restoreBegin();
+    for (const d of data) this.restoreRows(d.table, d.rows);
+    const stats = this.restoreEnd();
+    return { pages: stats.pages, books: stats.books };
   }
 
   // Everything (minus the search index, which is rebuilt) for backups and exports.

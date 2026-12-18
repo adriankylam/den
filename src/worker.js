@@ -10,7 +10,7 @@ import { Library } from './library.js';
 import { ASSETS, SEED } from './manifest.js';
 import * as V from './render.js';
 import * as E from './render-edit.js';
-import { pageExport, archive, epub } from './exports.js';
+import { pageExport } from './exports.js';
 import { esc, slugify } from './html.js';
 
 export { Library };
@@ -57,14 +57,6 @@ const page = (who, opts) => html(V.layout({ who, ...opts }), { owner: !!who?.own
 const notFound = (who, url) => page(who, { title: 'Page not found', url, status: 404, body: V.messageView('Page not found', `That page isn't here${who?.owner ? '' : ', or it is in a private book'}. Try searching, or go back to <a href="/">the library</a>.`) });
 const download = (name, type, body) => new Response(body, { headers: { ...BASE_HEADERS, 'content-type': type, 'content-disposition': `attachment; filename="${name.replace(/[^\w.-]+/g, '-')}"`, 'cache-control': 'private, no-store' } });
 
-// Images and files kept in R2, for exports (only those the reader may see).
-const fileGetter = (env, L, who) => async (url) => {
-  const m = /^\/files\/([A-Za-z0-9_-]{8,40})\//.exec(url);
-  if (m && env.FILES) { const f = await L.file(m[1], who); if (!f) return null; const o = await env.FILES.get(`files/${m[1]}`); return o ? new Uint8Array(await o.arrayBuffer()) : null; }
-  if (url.startsWith('/files/18f/')) { const r = await env.ASSETS.fetch(new Request(`https://assets${url}`)); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; }
-  return null;
-};
-
 // ---------- reading ----------
 async function reader(request, env, ctx, url, who) {
   const L = lib(env);
@@ -96,11 +88,9 @@ async function reader(request, env, ctx, url, who) {
       return page(who, { title: `${r.book.name} (whole book)`, url: path, bodyClass: 'print-mode', book: bslug, noindex: true, body: V.printView(r, pages) });
     }
     if (parts[2] === 'export' && parts.length === 4) {
-      const r = await L.bookFull(bslug, who); if (!r) return notFound(who, path);
-      const getFile = fileGetter(env, L, who);
-      if (parts[3] === 'epub') return download(`${bslug}.epub`, 'application/epub+zip', await epub(r, { getFile }));
-      if (parts[3] === 'md' || parts[3] === 'html') return download(`${bslug}-${parts[3] === 'md' ? 'markdown' : 'web'}.zip`, 'application/zip', await archive([r], { fmt: parts[3], getFile }));
-      return notFound(who, path);
+      if (!['epub', 'md', 'html'].includes(parts[3])) return notFound(who, path);
+      const bytes = await L.exportBook(bslug, parts[3], who); if (!bytes) return notFound(who, path);
+      return parts[3] === 'epub' ? download(`${bslug}.epub`, 'application/epub+zip', bytes) : download(`${bslug}-${parts[3] === 'md' ? 'markdown' : 'web'}.zip`, 'application/zip', bytes);
     }
     if (parts[2] === 'chapter' && parts.length === 4) {
       const r = await L.chapter(bslug, parts[3], who); if (!r) return notFound(who, path);
@@ -379,4 +369,11 @@ export class ScoutClip extends WorkerEntrypoint {
       return { ok: false, code: 'failed', error: 'Scout could not save that page' };
     }
   }
+}
+
+// Private RPC for Kennel's weekly backups (service binding SCOUT, entrypoint ScoutBackup).
+// The work runs in the Library Durable Object, which writes to the kennel-backups bucket.
+export class ScoutBackup extends WorkerEntrypoint {
+  async backup({ date } = {}) { const L = lib(this.env); await ensureSeed(this.env, L); return L.backupTo(String(date || '')); }
+  async restore({ date } = {}) { return lib(this.env).restoreFrom(String(date || '')); }
 }
