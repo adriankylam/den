@@ -65,6 +65,14 @@ function fromMarkdown(files, kind) {
     let text = dec.decode(f.data);
     let tags = [];
     if (/\.html?$/i.test(f.path)) { const m = /<body[^>]*>([\s\S]*)<\/body>/i.exec(text); text = m ? m[1] : text; }
+    if (/\.html?$/i.test(f.path)) { // pictures inlined as data: URLs (BookStack "Contained web file") become real files
+      let n = 0;
+      text = text.replace(/(<img\b[^>]*?\bsrc=)(["'])data:image\/(png|jpe?g|gif|webp|avif);base64,([A-Za-z0-9+/=\s]+)\2/gi, (m, pre, q, ext, b64) => {
+        const bin = atob(b64.replace(/\s+/g, '')); const data = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+        const path = `${f.path}.img${++n}.${ext.toLowerCase().replace('jpeg', 'jpg')}`; const x = { path, data }; files.push(x); media.set(path, x);
+        return `${pre}${q}scout-media:${encodeURIComponent(path)}${q}`;
+      });
+    }
     else {
       const fm = /^---\n([\s\S]*?)\n---\n/.exec(text); // front matter: tags only
       if (fm) { text = text.slice(fm[0].length); const t = /^tags:\s*\[?([^\n\]]*)\]?/m.exec(fm[1]); if (t) tags = t[1].split(',').map((x) => x.trim().replace(/^["'#]|["']$/g, '')).filter(Boolean).map((name) => ({ name, value: '' })); }
@@ -133,7 +141,9 @@ async function prepare() {
   const files = await gather();
   if (!files.length) throw new Error('Pick some files or a folder first');
   const kind = form.kind.value;
-  plan = kind === 'bookstack' ? fromBookStack(files) : fromMarkdown(files, kind);
+  // A BookStack "Contained web file" is one .html page with its images inlined: read it as a web page.
+  const bsHtml = kind === 'bookstack' && !files.some((f) => /(^|\/)data\.json$/.test(f.path)) && files.some((f) => /\.html?$/i.test(f.path));
+  plan = kind === 'bookstack' && !bsHtml ? fromBookStack(files) : fromMarkdown(files, bsHtml ? 'html' : kind);
   const b = plan.books[0];
   if (form.book_name.value.trim()) b.name = form.book_name.value.trim();
   const pages = b.items.reduce((n, i) => n + (i.type === 'chapter' ? i.pages.length : 1), 0);

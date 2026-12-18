@@ -11,6 +11,6 @@ export const ASSETS = {
   "wiki.js": "/assets/wiki.6bf9459c.js",
   "manage.js": "/assets/manage.efcc3a37.js",
   "editor.js": "/assets/editor.8f202aa5.js",
-  "import.js": "/assets/import.52f287b0.js"
+  "import.js": "/assets/import.4ea1fd17.js"
 };
 export const SEED = "/seed/18f.2267a599.json";
