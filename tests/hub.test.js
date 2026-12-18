@@ -187,3 +187,26 @@ test('Feed icons come from Paws, 404 when it has none', async () => {
   assert.equal(res.status, 200);
   assert.equal((await api('GET', '/api/v1/feeds/icon/4')).status, 404);
 });
+
+test('Parcel alerts: settings and a test alert go to Paws over PawsReader, only known keys', async () => {
+  const seen = [];
+  const paws = { fetch: async (req) => {
+    const u = new URL(req.url);
+    const body = req.method === 'GET' ? null : JSON.parse(await req.text());
+    seen.push([req.method, u.pathname, body]);
+    if (u.pathname === '/parcels/settings') return Response.json({ settings: { notify: 'key', dogear: true, ...(body || {}) }, sounds: [{ id: '', name: 'Howl default' }], dogear: true });
+    if (u.pathname === '/parcels/dogear/test') return Response.json({ result: { sent: true } });
+    return new Response('Not found', { status: 404 });
+  } };
+  const api = client(freshEnv({ PAWS: paws }));
+  let r = await api('GET', '/api/v1/hub/parcels/settings');
+  assert.equal(r.status, 200);
+  assert.equal(r.data.settings.notify, 'key');
+  r = await api('PUT', '/api/v1/hub/parcels/settings', { notify: 'updates', sound: 'chime', source: 'links', evil: 1 });
+  assert.deepEqual(seen.at(-1), ['PUT', '/parcels/settings', { notify: 'updates', sound: 'chime' }], 'source and unknown keys are not sent on');
+  r = await api('POST', '/api/v1/hub/parcels/test', { sound: 'bark' });
+  assert.equal(r.data.result.sent, true);
+  assert.deepEqual(seen.at(-1), ['POST', '/parcels/dogear/test', { sound: 'bark' }]);
+  const none = await client(freshEnv())('GET', '/api/v1/hub/parcels/settings');
+  assert.equal(none.status, 503);
+});

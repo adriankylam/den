@@ -130,6 +130,20 @@ function pawsFail(err) {
   return error(err.status || 502, err.code || 'paws_error', err.message || 'Paws could not be reached');
 }
 
+// Paws' /parcels/* on PawsReader (settings and a test alert). Only these settings are sent on.
+const PARCEL_KEYS = ['notify', 'dogear', 'sound', 'sound_delivered', 'urgent', 'eta_change', 'morning', 'quiet', 'quiet_from', 'quiet_to', 'email', 'push'];
+async function parcelsCall(env, method, path, body) {
+  if (!env.PAWS) return notSetUp('Paws', 'add the PAWS service binding');
+  const send = body ? JSON.stringify(Object.fromEntries(PARCEL_KEYS.filter((k) => k in body).map((k) => [k, body[k]]).concat(path === 'dogear/test' && body.sound != null ? [['sound', body.sound]] : []))) : undefined;
+  let res;
+  try {
+    res = await timed(env.PAWS.fetch(new Request(`https://paws.internal/parcels/${path}`, { method, headers: { 'content-type': 'application/json' }, body: method === 'GET' ? undefined : send || '{}' })), 10000, 'Paws');
+  } catch (e) { return pawsFail(e); }
+  if (res.status === 404) return notSetUp('Parcels', 'deploy Paws with Parcels alerts for Dogear');
+  const data = await res.json().catch(() => ({}));
+  return json(data, { status: res.status });
+}
+
 // ---------- Routes ----------
 export const hubRoutes = {
   // ----- Home -----
@@ -226,6 +240,12 @@ export const hubRoutes = {
     const status = r && r.status >= 400 && r.status < 600 ? r.status : 502;
     return error(status, (r && r.code) || 'fetch_failed', (r && r.error) || 'Could not read the original page');
   },
+  // ----- Parcel alerts (Settings > Parcel alerts on the iPhone) -----
+  // Paws Parcels' alert settings, over PawsReader: which updates, sounds, time-sensitive,
+  // morning summary, quiet hours. The alerts themselves reach the phone through Howl.
+  'GET /api/v1/hub/parcels/settings': async (req, env) => parcelsCall(env, 'GET', 'settings'),
+  'PUT /api/v1/hub/parcels/settings': async (req, env) => parcelsCall(env, 'PUT', 'settings', await readBody(req)),
+  'POST /api/v1/hub/parcels/test': async (req, env) => parcelsCall(env, 'POST', 'dogear/test', await readBody(req)),
   // { ids: [...], read?: bool, starred?: bool }
   'POST /api/v1/feeds/mark': async (req, env) => {
     if (!env.PAWS) return notSetUp('Paws', 'add the PAWS service binding');
