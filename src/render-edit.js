@@ -141,6 +141,7 @@ export function editorView(d, templates) {
           <button type="button" data-cmd="table" title="Table" aria-label="Table">${icon('table')}</button>
           <button type="button" data-cmd="image" title="Image" aria-label="Image">${icon('img')}</button>
           <button type="button" data-cmd="attach" title="Attach a file" aria-label="Attach a file">${icon('clip')}</button>
+          <button type="button" data-cmd="diagram" title="Diagram (draw it in Doodle)" aria-label="Diagram">${icon('diagram')}</button>
           <button type="button" data-cmd="insertHorizontalRule" title="Divider" aria-label="Divider">${icon('hr')}</button>
           <span class="sep"></span>
           <button type="button" data-cmd="undo" title="Undo (Ctrl Z)" aria-label="Undo">${icon('undo')}</button>

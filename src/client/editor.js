@@ -162,6 +162,7 @@ function cmd(name) {
     case 'table': document.execCommand('insertHTML', false, '<table><thead><tr><th>Heading</th><th>Heading</th><th>Heading</th></tr></thead><tbody><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table><p><br></p>'); break;
     case 'image': $('[data-tab="images"]').click(); $('[data-upload="image"]').click(); return;
     case 'attach': $('[data-tab="files"]').click(); $('[data-upload="file"]').click(); return;
+    case 'diagram': openDiagram(null); return;
     default: document.execCommand(name, false, null);
   }
   changed(); syncToolbar();
@@ -178,6 +179,7 @@ function mdCmd(name) {
     case 'table': mdText.setRangeText('\n| Heading | Heading |\n| --- | --- |\n|  |  |\n', mdText.selectionStart, mdText.selectionEnd, 'end'); break;
     case 'image': $('[data-tab="images"]').click(); $('[data-upload="image"]').click(); return;
     case 'attach': $('[data-tab="files"]').click(); $('[data-upload="file"]').click(); return;
+    case 'diagram': setStatus('Diagrams are drawn in rich text mode: switch to Rich text to add one.', true); return;
     case 'undo': document.execCommand('undo'); break; case 'redo': document.execCommand('redo'); break;
     default: return;
   }
@@ -223,7 +225,7 @@ rich.addEventListener('drop', (e) => {
 });
 
 // "/" at the start of an empty line: a quick block menu.
-const SLASH = [['h2', 'Heading'], ['h3', 'Subheading'], ['checklist', 'Checklist'], ['insertUnorderedList', 'Bulleted list'], ['insertOrderedList', 'Numbered list'], ['callout', 'Callout'], ['table', 'Table'], ['image', 'Image'], ['attach', 'File'], ['pre', 'Code block'], ['blockquote', 'Quote'], ['insertHorizontalRule', 'Divider']];
+const SLASH = [['h2', 'Heading'], ['h3', 'Subheading'], ['checklist', 'Checklist'], ['insertUnorderedList', 'Bulleted list'], ['insertOrderedList', 'Numbered list'], ['callout', 'Callout'], ['table', 'Table'], ['image', 'Image'], ['attach', 'File'], ['diagram', 'Diagram'], ['pre', 'Code block'], ['blockquote', 'Quote'], ['insertHorizontalRule', 'Divider']];
 let slash = null;
 function closeSlash() { if (slash) { slash.remove(); slash = null; } }
 rich.addEventListener('keyup', (e) => {
@@ -294,3 +296,44 @@ $$('[data-template]').forEach((b) => b.addEventListener('click', async () => {
     }
   } catch (e) { setStatus(e.message, true); }
 }));
+
+
+// ---------- diagrams, drawn in Doodle (draw.io in embed mode) ----------
+// The diagram is saved as an SVG that carries its own draw.io data, uploaded like any
+// image, and shown as <img class="diagram">. Double-click one to edit it again.
+const DOODLE = 'https://doodle.adrianlam.com';
+let diagramBox = null;
+async function openDiagram(img) {
+  if (diagramBox) return;
+  let xml = '';
+  if (img) {
+    try { const svg = await (await fetch(img.getAttribute('src'))).text(); xml = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement.getAttribute('content') || ''; } catch { /* start blank */ }
+    if (!xml) { setStatus('That picture has no diagram data to edit', true); return; }
+  }
+  const box = document.createElement('div'); box.className = 'diagram-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Diagram editor');
+  const frame = document.createElement('iframe'); frame.title = 'Doodle diagram editor';
+  frame.src = `${DOODLE}/?embed=1&proto=json&spin=1&saveAndExit=1&noSaveBtn=1&libraries=1&solo=1`;
+  box.append(frame); document.body.append(box); diagramBox = box;
+  const post = (m) => frame.contentWindow.postMessage(JSON.stringify(m), DOODLE);
+  const close = () => { window.removeEventListener('message', onMsg); box.remove(); diagramBox = null; focusRich(); };
+  async function onMsg(e) {
+    if (e.origin !== DOODLE || e.source !== frame.contentWindow || typeof e.data !== 'string') return;
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.event === 'init') post({ action: 'load', xml, autosave: 0, title: 'Diagram' });
+    else if (m.event === 'save') post({ action: 'export', format: 'xmlsvg', spinKey: 'saving' });
+    else if (m.event === 'export' && /^data:image\/svg\+xml/.test(m.data || '')) {
+      try {
+        const [, meta, data] = /^data:image\/svg\+xml(;base64)?,(.*)$/s.exec(m.data);
+        const text = meta ? new TextDecoder().decode(Uint8Array.from(atob(data), (c) => c.charCodeAt(0))) : decodeURIComponent(data);
+        const file = new File([text], 'diagram.svg', { type: 'image/svg+xml' });
+        setStatus('Saving the diagram…');
+        const r = await api('POST', `/api/edit/files?page=${D.id}&kind=image&name=diagram.svg`, null, file);
+        if (img) { img.setAttribute('src', r.url); changed(); } else insertHtml(`<p><img class="diagram" src="${esc(r.url)}" alt="Diagram"></p>`);
+        setStatus('Diagram saved into the page');
+      } catch (err) { setStatus(err.message, true); }
+      close();
+    } else if (m.event === 'exit') close();
+  }
+  window.addEventListener('message', onMsg);
+}
+rich.addEventListener('dblclick', (e) => { const img = e.target.closest('img.diagram'); if (img) { e.preventDefault(); openDiagram(img); } });

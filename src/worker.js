@@ -15,7 +15,7 @@ import { esc, slugify } from './html.js';
 
 export { Library };
 
-const CSP = "default-src 'self'; img-src 'self' https: data: blob:; style-src 'self' https://adrianlam.com; frame-src https://adrianlam.com; script-src 'self'; connect-src 'self' https://adrianlam.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+const CSP = "default-src 'self'; img-src 'self' https: data: blob:; style-src 'self' https://adrianlam.com; frame-src https://adrianlam.com https://doodle.adrianlam.com; script-src 'self'; connect-src 'self' https://adrianlam.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 const BASE_HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'content-security-policy': CSP };
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const EDIT_HEADER = 'x-scout'; // every write sends it, so another site can't post a form at the API

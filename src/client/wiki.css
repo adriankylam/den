@@ -369,6 +369,12 @@ body.editing .site-foot { display: none }
 .book-table tbody tr:last-child > * { border-bottom: 0 }
 .book-table .late, .due .late { color: var(--del-text); font-weight: 600 }
 
+/* ---------- diagrams ---------- */
+.diagram-box { position: fixed; inset: 0; z-index: 2147483000; background: var(--surface) }
+.diagram-box iframe { width: 100%; height: 100%; border: 0 }
+.prose img.diagram { background: #fff; border-radius: 6px; padding: 8px }
+[data-rich] img.diagram { cursor: pointer; outline: 1px dashed var(--line); outline-offset: 2px }
+
 /* ---------- ask the wiki ---------- */
 .ask { padding: 14px 16px; margin: 12px 0 16px }
 .ask label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px }
