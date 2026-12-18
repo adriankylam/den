@@ -144,18 +144,29 @@ async function parcelsCall(env, method, path, body) {
   return json(data, { status: res.status });
 }
 
+// The briefing's settings live beside it (Kennel Sites > Briefing, key
+// home:briefing:config). With RSS off (the default, Adrian 17-18 Dec), lines
+// about feeds are dropped here too, so a briefing written before that never
+// shows them. Same words as adrianlam.com briefing.js dropRss().
+const RSS_WORDS = /\b(rss|feeds?|unread|articles?|newsletters?|worth (a )?read(ing)?|consider reading|paws)\b/i;
+export function briefingText(text, config) {
+  if (config && config.include && config.include.rss === true) return text;
+  return String(text || '').split('\n').filter((l) => !RSS_WORDS.test(l)).join('\n');
+}
+
 // ---------- Routes ----------
 export const hubRoutes = {
   // ----- Home -----
   'GET /api/v1/hub/home': async (req, env, ctx, p, url) => {
     const fresh = url.searchParams.get('fresh') === '1';
-    const [summary, brief, wx] = await Promise.all([
+    const [summary, brief, wx, briefCfg] = await Promise.all([
       env.KENNEL ? timed(env.KENNEL.summary({ fresh }), 9000, 'Kennel').catch((e) => ({ error: e.message })) : { error: 'Kennel is not connected (KENNEL binding)' },
       env.HOME ? env.HOME.get('home:briefing', 'json').catch(() => null) : null,
       weather().catch((e) => ({ error: e.message })),
+      env.HOME ? env.HOME.get('home:briefing:config', 'json').catch(() => null) : null,
     ]);
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
-    const briefing = brief && brief.date === today ? { text: brief.text, at: brief.at } : null;
+    const briefing = brief && brief.date === today ? { text: briefingText(brief.text, briefCfg), at: brief.at } : null;
     return json({ updated: new Date().toISOString(), briefing, weather: wx, summary: summary || {} });
   },
   // One part of Kennel's checks at a time, so a slow part doesn't hold the page.
