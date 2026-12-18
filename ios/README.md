@@ -33,3 +33,11 @@ Repository secrets (not environment secrets). The API key needs the Admin role, 
 upload signs with Apple's cloud-managed distribution certificate. Build numbers are the
 workflow run number. Each build shows in TestFlight once Apple has processed it; add yourself to an
 Internal Testing group to install it.
+
+**New-build alerts (Howl).** After each upload, the `howl` job in `ios.yml` asks App Store
+Connect every 30 s until the build can be installed from TestFlight (usually 5-15 minutes),
+then sends one Howl alert with what changed since the last build and a link that opens
+TestFlight. A failed build, upload or Apple processing sends a high-priority alert instead.
+It needs one more repository secret, `HOWL_TOKEN` = a Howl app token (howl.adrianlam.com ›
+Apps › New app, e.g. "TestFlight"); without it the job only logs. Script:
+`.github/testflight-howl.mjs` (the same file in Dogear, Satchel and Pedigree).
