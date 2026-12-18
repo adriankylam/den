@@ -68,6 +68,14 @@ struct SettingsView: View {
                          : "No task reminders will show on this iPhone.")
                 }
 
+                if isOwner {
+                    Section {
+                        NavigationLink("Parcel alerts") { ParcelAlertsView() }
+                    } footer: {
+                        Text("Deliveries from Paws Parcels: which updates, sounds, quiet hours and a morning summary.")
+                    }
+                }
+
                 Section {
                     Toggle("Lock with \(AppLock.methodName)", isOn: Binding(
                         get: { lockOn },
