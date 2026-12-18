@@ -1,5 +1,5 @@
-# Runs on pushes to main and on PRs: the build and link checks, then a headless
-# Chrome smoke test of the site (.github/smoke.mjs). No browser download: the
+# Runs on pushes to main and on PRs: the build check and unit tests, then a headless
+# Chrome smoke test of the Worker under wrangler dev (.github/smoke.mjs). No browser download: the
 # runner already has Chrome.
 name: Test
 
@@ -44,13 +44,15 @@ jobs:
           restore-keys: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-
       - name: Shared style check (mini-apps-shared)
         run: node .github/mini-style-check.mjs
-      - name: Build is up to date, and links work
-        run: |
-          node tools/build.js --check
-          node tools/check.js
+      - name: Build is up to date
+        run: node tools/build.js --check
+      - name: Unit tests (Library over node:sqlite)
+        run: npm test
       - name: Wrangler dry run (Workers Builds only builds main)
         run: npx --yes --prefer-offline wrangler@4 deploy --dry-run --outdir /tmp/dry
-      - name: Smoke test in Chrome
+      - name: Smoke test in Chrome (against wrangler dev)
         run: |
           npm install --prefer-offline --no-save --no-package-lock --ignore-scripts playwright-core@1.65
-          node .github/smoke.mjs public .github/smoke-extra.mjs
+          node tools/dev.js --port 8787 --ip 127.0.0.1 > /tmp/wrangler.log 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8787/ && break; sleep 1; done
+          node .github/smoke.mjs http://127.0.0.1:8787/ .github/smoke-extra.mjs || { tail -40 /tmp/wrangler.log; exit 1; }
