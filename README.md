@@ -1,55 +1,60 @@
 # Scout
 
-A library of good public-domain handbooks, easy to read and search. Live at **[scout.adrianlam.com](https://scout.adrianlam.com)**.
+A wiki of good handbooks, easy to read and search, in the spirit of BookStack: **shelves** hold **books**, books hold **chapters** and **pages**. Live at **[scout.adrianlam.com](https://scout.adrianlam.com)**.
 
-It starts with the [18F Guides](https://github.com/18F/guides): accessibility, content, UX, 50 design methods, product, engineering, agile, de-risking and engineering hiring, 245 pages in all. (18F's visual identity guide is left out: it is their own logo and brand kit.) Scout is an independent copy, not affiliated with or endorsed by the authors of any guide.
+It starts with the [18F Guides](https://github.com/18F/guides) (public domain), rebuilt as ten books on the "18F Guides" shelf: accessibility, content, UX, design methods, product, engineering, agile, de-risking and engineering hiring, 245 pages in all. They are normal editable books now, with 18F's credit kept on each one. Old `/18f/...` addresses redirect to the new pages. Scout is not affiliated with or endorsed by 18F.
 
-Every page is a plain HTML file, so it works without JavaScript and loads fast. The script adds search across every guide (<kbd>/</kbd>), the phone menu, "on this page" highlighting, and <kbd>[</kbd> / <kbd>]</kbd> for the previous and next page.
+Reading is public for public books and needs no JavaScript. Signing in (Cloudflare Access) lets Adrian write: new books are **private** until he makes them public.
 
-## Run it locally
+## What it does
 
-The site in `public/` is built and committed, so it can be served as it is:
+- Rich text editor and a Markdown editor with preview, autosaved drafts, paste and drop of images, a `/` menu, callouts, tables, code and **checklists** (ticks are kept apart from the page, so ticking makes no revision).
+- **Revisions** for every save, a word-by-word compare, and restore. Saving over someone else's newer revision is refused.
+- **Tags** with values, page **templates**, attachments, favourites, recently viewed, a recycle bin kept 30 days, drag-to-sort and move/copy.
+- **Search** with BookStack-style filters: `"exact words"`, `-not`, `[tag]`, `[tag=value]`, `{in:book}`, `{type:page}`, `{updated:week}`, `{is:favourite}`.
+- **Exports**: a page as HTML, Markdown or text; a book as print/PDF, EPUB, or a zip of HTML or Markdown files.
+- **Imports**: Markdown folders, Obsidian, Notion exports and BookStack's portable zips.
+- **Reading settings** (text size, width, font, line spacing, focus mode), **offline** reading of chosen books, and Sketchbook-style book covers.
+- `ScoutClip`, a private RPC entrypoint other Workers call through a service binding (`clip({ url, title, text, note })`) to drop a web page into the private Inbox book. Dogear's share button uses it.
 
-```sh
-python3 -m http.server -d public   # then open http://localhost:8000
-node tools/build.js                # rebuild public/ after changing content/ or src/
-```
+## How it is built
 
 | Path | What it is |
 | --- | --- |
-| `sources/<id>/import.js` | One importer per source of guides; it turns the source into `content/<id>/` |
-| `content/<id>/source.json` | The source: name, publisher, licence, and each guide with its navigation |
-| `content/<id>/pages/*.json` | One file per page: title, headings, plain text for search, and clean HTML |
-| `src/site.css`, `src/site.js` | The look and the small script |
-| `tools/build.js` | Builds `public/`: every page, the home page, a page per source, search data and sitemap, with hashed asset names |
-| `tools/check.js` | Checks every link, image and #anchor in `public/` |
-| `public/shared/` | The shared mini-apps template (see below). Don't edit here |
+| `src/worker.js` | Routes: reading pages, `/edit/*` editor pages, `/api/edit/*` (signed in), `/api/search`, files, exports; `ScoutClip` |
+| `src/library.js` | `Library`, one SQLite-backed Durable Object holding everything: shelves, books, chapters, pages, revisions, tags, files list, FTS5 search |
+| `src/render.js`, `src/render-edit.js` | The HTML for every page |
+| `src/html.js` | The HTML sanitiser (allowlist), headings and plain text |
+| `src/client/` | Browser scripts and `wiki.css`; `tools/build.js` hashes them into `public/assets/` |
+| `src/covers.js`, `src/icons.js` | Book covers (Sketchbook style) and icons |
+| `tools/seed.js` | Turns `content/18f/` into the wiki seed (`public/seed/18f.<hash>.json`), imported once into an empty library |
+| `sources/18f/import.cjs` | Refreshes `content/18f/` from 18F's repo (only needed to re-seed) |
 
-**Updating the 18F guides.** The importer reads the HTML that 18F's Eleventy site builds, so their includes and shortcodes come out right, and keeps only plain, safe HTML:
+Uploaded images and attachments live in the R2 bucket `scout-files`. No D1 database is used. Kennel backs the library up each week (both a restorable copy and a readable zip of HTML and Markdown).
+
+## Run it locally
 
 ```sh
-git clone https://github.com/18F/guides /tmp/18f-guides
-(cd /tmp/18f-guides && npm ci && npx @11ty/eleventy)
-node sources/18f/import.js /tmp/18f-guides
-node tools/build.js && node tools/check.js
+node tools/build.js                 # after changing src/client/ or content/
+echo DEV_OWNER=1 > .dev.vars        # optional: be the signed-in owner locally (never set on Cloudflare)
+npx wrangler dev                    # http://localhost:8787
 ```
-
-**Adding another source.** Write `sources/<id>/import.js` that produces `content/<id>/` in the same shape (each page's `url` starts with `/<id>/`), put images under `public/files/<id>/`, and run `node tools/build.js`; the home page, navigation, search and sitemap pick it up. Only add guides whose licence allows it (public domain, CC0, CC BY and similar) and credit them in `source.json`, which shows the credit on every page.
 
 ## Tests
 
 ```sh
-node tools/build.js --check   # public/ matches content/ and src/
-node tools/check.js           # no broken links
+node tools/build.js --check         # built files match src/ and content/
+npm test                            # Library tests over node:sqlite
+npx wrangler dev --port 8787 &      # then the browser smoke test:
 npm install --no-save playwright-core
-node .github/smoke.mjs public .github/smoke-extra.mjs
+node .github/smoke.mjs http://127.0.0.1:8787/ .github/smoke-extra.mjs
 ```
-
-The smoke test opens the site in headless Chrome and fails on any console error. GitHub Actions runs all three on every push.
 
 ## Deploy
 
-The Cloudflare Worker `scout` (static assets only, `wrangler.jsonc`), deployed by Workers Builds on every push to `main` with no build command, since `public/` is committed. There is no workers.dev address and no preview URLs. Workers Builds doesn't build other branches, so check a branch with `npx wrangler deploy --dry-run`.
+The Cloudflare Worker `scout`, deployed by Workers Builds on every push to `main` with no build command (the built files are committed). There is no workers.dev address and no preview URLs.
+
+One-time setup in Cloudflare: the R2 bucket `scout-files`; an Access application covering `scout.adrianlam.com/edit` and `scout.adrianlam.com/api/edit`; and the Worker secrets `ACCESS_TEAM`, `ACCESS_AUD` (that Access app's audience tag) and `ALLOWED_EMAIL`.
 
 ## Shared look
 

@@ -1,6 +1,8 @@
 # Pages keep Cache-Control no-transform (11 Dec 2026): without it Cloudflare's Bot
 # Fight Mode injects an inline JavaScript-detections script that the CSP blocks
 # (console error). Web Analytics is off, but Bot Fight Mode can't drop that script.
+# Wiki pages come from the Worker (src/worker.js), which sets its own headers and CSP;
+# these apply to the static files below and anything else served from public/.
 # Every response: base headers and the CSP. The only outside host is adrianlam.com
 # (shared stylesheet, app switcher, page-view stats); guide images may come from any
 # https address. Pages are revalidated on every visit and sent with no-transform, so
@@ -21,5 +23,8 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 /icons/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/seed/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

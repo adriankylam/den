@@ -3,8 +3,9 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.js",
-    "test": "node tools/build.js --check && node tools/check.js",
+    "test": "node --import ./tests/cf-shim.mjs --test --no-warnings tests/*.test.js",
     "dev": "npx --yes wrangler@4 dev",
     "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/scout-dry"
-  }
+  },
+  "type": "module"
 }
