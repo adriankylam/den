@@ -25,12 +25,16 @@ const MODULES = [
   ['vendor/turndown.js', 'src/vendor/turndown.7.2.5.js'],
   ['vendor/turndown-plugin-gfm.js', 'src/vendor/turndown-plugin-gfm.1.0.2.js'],
   ['html.js', 'src/html.js'],
+  ['symbols.js', 'src/lib/symbols.js'],
+  ['covers.js', 'src/covers.js'],
   ['zip.js', 'src/zip.js'],
   ['mdconv.js', 'src/client/mdconv.js'],
   ['wiki.js', 'src/client/wiki.js'],
   ['manage.js', 'src/client/manage.js'],
   ['editor.js', 'src/client/editor.js'],
   ['import.js', 'src/client/import.js'],
+  ['covers-pick.js', 'src/client/covers-pick.js'],
+  ['tidy.js', 'src/client/tidy.js'],
 ];
 const PLAIN = [['prefs.js', 'src/client/prefs.js'], ['wiki.css', 'src/client/wiki.css']];
 const ASSETS = {};

@@ -173,3 +173,34 @@ test('backupTo writes a restorable copy and a readable zip; restoreFrom puts it 
   assert.equal(back.pages, 246);
   assert.equal(B.search('garage', OWNER).results.length, 1);
 });
+
+test('a new book gets a cover from its name, and imports get one too', () => {
+  const L = lib();
+  assert.equal(L.saveBook({ name: 'Car' }).cover.symbol, 'car');
+  assert.equal(L.saveBook({ name: 'Qwzx' }).cover.symbol, 'book');
+  assert.equal(L.saveBook({ name: 'Recipes', cover: { symbol: 'pizza', color: '#EA580C' } }).cover.symbol, 'pizza');
+  L.importBooks({ books: [{ name: 'Wedding', items: [{ type: 'page', name: 'Guests', html: '<p>List</p>' }] }] });
+  assert.equal(L.cover(L.one("SELECT cover FROM books WHERE name = 'Wedding'").cover).symbol, 'ring');
+});
+
+test('tidy library suggests covers, shelves, duplicates and empty books, leaving 18F alone', () => {
+  const L = lib();
+  L.importBooks(buildSeed('.'), { mark: 'seeded-18f' });
+  const car = L.saveBook({ name: 'Car' });
+  L.run('UPDATE books SET cover = NULL WHERE id = ?', car.id); // e.g. made before covers existed
+  L.saveBook({ name: 'Homelab', cover: { symbol: 'book', color: '#475569' } });
+  L.saveBook({ name: 'Homelab (2)', cover: { symbol: 'server', color: '#2563EB' } });
+  const r = L.tidyReport();
+  assert.equal(r.books, 3);
+  assert.deepEqual(r.covers.map((c) => [c.name, c.suggestion.symbol]).sort(), [['Car', 'car'], ['Homelab', 'server']]);
+  assert.ok(r.shelves.some((s) => s.name === 'Car' && s.shelf.name === 'Travel' && !s.shelf.id));
+  assert.equal(r.duplicates.length, 1);
+  assert.equal(r.empty.length, 3);
+  const out = L.applyTidy({ covers: r.covers.map((c) => ({ id: c.id, ...c.suggestion })), shelves: r.shelves.map((s) => ({ book_id: s.id, shelf_id: s.shelf.id, shelf_name: s.shelf.name })) });
+  assert.ok(out.changed >= 4);
+  const after = L.tidyReport();
+  assert.equal(after.covers.length, 0);
+  assert.equal(after.shelves.length, 0);
+  assert.equal(L.one("SELECT COUNT(*) AS n FROM shelves WHERE name = 'Tech'").n, 1);
+  assert.deepEqual(L.applyTidy({ covers: [{ id: car.id, symbol: 'no-such-symbol' }] }), { changed: 0 });
+});

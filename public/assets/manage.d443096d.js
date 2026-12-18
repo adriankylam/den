@@ -48,23 +48,7 @@ for (const form of $$('form[data-api]')) {
   });
 }
 
-// ---------- cover preview ----------
-const preview = $('[data-cover-preview]');
-if (preview) {
-  const update = () => {
-    const sym = $('input[name="cover_symbol"]:checked'); const col = $('input[name="cover_color"]:checked');
-    if (!sym || !col) return;
-    for (const svg of $$('svg', preview)) {
-      const src = $(`input[name="cover_symbol"][value="${sym.value}"]`).parentElement.querySelector('svg');
-      const dark = svg.classList.contains('cov-d');
-      const groups = $$('g', src).map((g) => g.innerHTML);
-      $$('g', svg).forEach((g, i) => { g.innerHTML = groups[i].replace(/stroke="#[0-9A-Fa-f]{6}"/g, `stroke="${dark ? '#F1ECE0' : '#2A2A2A'}"`); });
-      const swipe = $$('path', svg).find((p) => p.getAttribute('opacity'));
-      if (swipe) swipe.setAttribute('fill', col.value);
-    }
-  };
-  for (const i of $$('input[name="cover_symbol"], input[name="cover_color"]')) i.addEventListener('change', update);
-}
+// The cover picker and its preview are in covers-pick.js.
 
 // ---------- drag to sort (shelf books, the book's order) ----------
 function draggable(list, { nested = false } = {}) {

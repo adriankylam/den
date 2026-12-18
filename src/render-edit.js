@@ -2,7 +2,7 @@
 // the recycle bin and imports. Forms are sent by assets/manage.js as JSON to /api/edit/*.
 import { esc } from './html.js';
 import { icon } from './icons.js';
-import { SYMBOLS, COLORS, coverSvg } from './covers.js';
+import { SYMBOLS, COLORS } from './covers.js';
 import { when, cover } from './render.js';
 
 const tagRows = (tags) => `<div class="tag-rows" data-tags>${[...(tags || []), { name: '', value: '' }].map((t) => `<div class="tag-row"><input name="tag_name" value="${esc(t.name)}" placeholder="Tag" aria-label="Tag name" list="tag-names"><input name="tag_value" value="${esc(t.value)}" placeholder="Value (optional)" aria-label="Tag value"><button type="button" class="icon-btn" data-tag-remove aria-label="Remove tag">${icon('x')}</button></div>`).join('')}</div><button type="button" class="btn small" data-tag-add>${icon('plus')}<span>Add a tag</span></button>`;
@@ -22,7 +22,10 @@ export function bookFormView({ book, shelves, onShelves = [], templates = [], ta
     <fieldset class="field cover-pick"><legend>Cover</legend>
       <div class="cover-preview" data-cover-preview>${cover(cov, 'pv', '')}</div>
       <div><div class="swatches">${COLORS.map((c) => `<label class="swatch"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="${c}"/></svg><input type="radio" name="cover_color" value="${c}"${c.toLowerCase() === String(cov.color).toLowerCase() ? ' checked' : ''} aria-label="Colour ${c}"></label>`).join('')}</div>
-      <div class="symbols">${Object.entries(SYMBOLS).map(([k, s]) => `<label class="symbol" title="${esc(s.name)}"><input type="radio" name="cover_symbol" value="${k}"${k === cov.symbol ? ' checked' : ''} aria-label="${esc(s.name)}">${coverSvg({ symbol: k, color: '#999999' }, { uid: `sy${k}` })}</label>`).join('')}</div></div></fieldset>
+      <div class="symbol-pick" data-symbols data-current="${esc(SYMBOLS[cov.symbol] ? cov.symbol : 'book')}"${book ? '' : ' data-auto'}>
+        <div class="symbol-tools"><input type="search" placeholder="Find a symbol: car, money, garden…" aria-label="Find a symbol" data-symbol-search><button type="button" class="btn small" data-suggest>${icon('sparkle')}<span>Suggest</span></button></div>
+        <p class="muted small" data-suggest-note>${book ? '' : 'Scout picks a cover from the name as you type, until you choose one yourself.'}</p>
+        <div class="symbols" data-symbol-grid><input type="hidden" name="cover_symbol" value="${esc(cov.symbol)}"></div></div></div></fieldset>
     ${shelves.length ? `<fieldset class="field"><legend>Shelves</legend><div class="checks">${shelves.map((s) => `<label class="check"><input type="checkbox" name="shelves" value="${s.id}"${onShelves.includes(s.id) || shelfPick === s.id ? ' checked' : ''}> ${esc(s.name)}</label>`).join('')}</div></fieldset>` : ''}
     ${templates.length ? field('Default template for new pages', `<select name="template_id"><option value="">None</option>${templates.map((t) => `<option value="${t.id}"${b.template_id === t.id ? ' selected' : ''}>${esc(t.name)} (${esc(t.book_name)})</option>`).join('')}</select>`) : ''}
     ${field('Credit', `<input name="credit" maxlength="2000" value="${esc(b.credit || '')}">`, 'Shown at the foot of every page, for books from another source.')}
@@ -165,4 +168,23 @@ export function editorView(d, templates) {
     </div>
     <script type="application/json" id="page-data">${JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')}</script>
   </div>`;
+}
+
+// Tidy library: suggestions for the owner's own books (the 18F guides are left alone).
+export function tidyView(r) {
+  const row = (b, right, data) => `<li class="tidy-row"><label class="check"><input type="checkbox" checked ${data}></label><a class="tidy-book" href="/books/${esc(b.slug)}">${cover(b.cover || { symbol: 'book', color: '#78716C' }, `t${b.id}a`, '')}<span>${esc(b.name)}</span></a>${right}</li>`;
+  const section = (title, lead, items, body, kind) => `<section class="card tidy" data-tidy-section="${kind}"><div class="tidy-head"><h2 class="sub">${title} <span class="muted">(${items.length})</span></h2>${kind && items.length ? `<label class="check small"><input type="checkbox" checked data-tidy-all> All</label>` : ''}</div><p class="muted small">${lead}</p>${items.length ? body : '<p class="small">Nothing to do here.</p>'}</section>`;
+  const covers = section('Covers', 'Books with no cover, or a plain book where a better symbol fits. Untick any you want to keep, or open the book to choose another.',
+    r.covers, `<ul class="tidy-list">${r.covers.map((c) => row(c, `<span class="tidy-arrow" aria-hidden="true">→</span><span class="tidy-to">${cover(c.suggestion, `t${c.id}b`, '')}<small>${esc(SYMBOLS[c.suggestion.symbol]?.name || '')} · ${esc(c.reason)}</small></span>`, `data-cover="${c.id}" data-symbol="${esc(c.suggestion.symbol)}" data-color="${esc(c.suggestion.color)}"`)).join('')}</ul>`, 'covers');
+  const shelves = section('Shelves', 'Books on no shelf, with a shelf for their topic. A shelf that doesn\'t exist yet is made when you apply.',
+    r.shelves, `<ul class="tidy-list">${r.shelves.map((s) => row(s, `<span class="tidy-arrow" aria-hidden="true">→</span><span class="tidy-to">${icon('shelf')} <b>${esc(s.shelf.name)}</b>${s.shelf.id ? '' : ' <small>(new shelf)</small>'}</span>`, `data-shelf-book="${s.id}" data-shelf-id="${s.shelf.id || ''}" data-shelf-name="${esc(s.shelf.name)}"`)).join('')}</ul>`, 'shelves');
+  const dups = section('Possible duplicates', 'Books with the same or nearly the same name. Open both to compare; move pages with Move, then delete the spare.',
+    r.duplicates, `<ul class="list">${r.duplicates.map(([a, b]) => `<li><a href="/books/${esc(a.slug)}">${esc(a.name)}</a> <small>${a.pages} page${a.pages === 1 ? "" : "s"}</small> and <a href="/books/${esc(b.slug)}">${esc(b.name)}</a> <small>${b.pages} page${b.pages === 1 ? "" : "s"}</small></li>`).join('')}</ul>`, '');
+  const empty = section('Empty books', 'No pages, or one page with almost nothing on it. Deleting moves a book to the recycle bin, where it can be restored.',
+    r.empty, `<ul class="list">${r.empty.map((b) => `<li><a href="/books/${esc(b.slug)}">${esc(b.name)}</a> <small>${b.pages ? '1 almost empty page' : 'no pages'}</small> <button type="button" class="btn small danger" data-delete="book:${b.id}" data-after="/edit/tidy">${icon('bin')}<span>Delete</span></button></li>`).join('')}</ul>`, '');
+  const n = r.covers.length + r.shelves.length;
+  return `<section class="page-head"><p class="eyebrow">Library</p><h1>Tidy library</h1><p class="lead">Suggestions for your ${r.books} own book${r.books === 1 ? '' : 's'} (the 18F guides are left as they are). Nothing changes until you press Apply.</p></section>
+  <div class="tidy-page" data-tidy>${covers}${shelves}
+  ${n ? `<div class="row-end"><span class="muted small" data-tidy-status></span><a class="btn" href="/">Cancel</a><button class="btn primary" type="button" data-tidy-apply>${icon('check')}<span>Apply ticked changes</span></button></div>` : ''}
+  ${dups}${empty}</div>`;
 }

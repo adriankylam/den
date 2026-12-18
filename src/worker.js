@@ -197,14 +197,14 @@ async function editor(request, env, url, who) {
     return redirect(`/books/${r.slug}`, 303);
   }
   if (parts[1] === 'new' && parts[2] === 'book') {
-    return shell('New book', E.bookFormView({ book: null, shelves: await L.shelfList(), templates: await L.templates(), shelfPick: parseInt(url.searchParams.get('shelf'), 10) || null }), { scripts: ['manage.js'] });
+    return shell('New book', E.bookFormView({ book: null, shelves: await L.shelfList(), templates: await L.templates(), shelfPick: parseInt(url.searchParams.get('shelf'), 10) || null }), { scripts: ['manage.js', 'covers-pick.js'] });
   }
   if (parts[1] === 'book' && parts[2]) {
     const all = await L.books(who); const b = all.find((x) => x.id === +parts[2]); if (!b) return notFound(who, path);
     const r = await L.book(b.slug, who);
     if (parts[3] === 'sort') return shell(`Sort ${b.name}`, E.sortView({ book: r.book, items: r.items }), { scripts: ['manage.js'] });
     const shelves = await L.shelfList();
-    return shell(`Edit ${b.name}`, E.bookFormView({ book: r.book, shelves, onShelves: shelves.filter((s) => r.shelves.some((x) => x.slug === s.slug)).map((s) => s.id), templates: await L.templates(), tags: r.tags }), { scripts: ['manage.js'] });
+    return shell(`Edit ${b.name}`, E.bookFormView({ book: r.book, shelves, onShelves: shelves.filter((s) => r.shelves.some((x) => x.slug === s.slug)).map((s) => s.id), templates: await L.templates(), tags: r.tags }), { scripts: ['manage.js', 'covers-pick.js'] });
   }
   if (parts[1] === 'new' && parts[2] === 'chapter') {
     const r = await findBook(url.searchParams.get('book')); if (!r) return notFound(who, path);
@@ -225,6 +225,7 @@ async function editor(request, env, url, who) {
     return shell(`Edit ${s.name}`, E.shelfFormView({ shelf: s, books: await L.books(who), onShelf: s.books.map((b) => b.id), tags: s.tags }), { scripts: ['manage.js'] });
   }
   if (parts[1] === 'bin') return shell('Recycle bin', E.binView(await L.bin()), { scripts: ['manage.js'] });
+  if (parts[1] === 'tidy') return shell('Tidy library', E.tidyView(await L.tidyReport()), { scripts: ['tidy.js'] });
   if (parts[1] === 'import') return shell('Import', E.importView({ books: await L.books(who) }), { scripts: ['import.js'] });
   return notFound(who, path);
 }
@@ -298,6 +299,7 @@ const editApi = router({
   },
   'POST /api/edit/files/attach': wrap(async (req, env) => { const b = await body(req); return lib(env).attachFiles((b.ids || []).map(String).slice(0, 2000), +b.book_id); }),
   'DELETE /api/edit/files/:id': wrap((req, env, ctx, { id }) => lib(env).deleteFile(id)),
+  'POST /api/edit/tidy': wrap(async (req, env) => { const b = await body(req); return lib(env).applyTidy({ covers: Array.isArray(b.covers) ? b.covers : [], shelves: Array.isArray(b.shelves) ? b.shelves : [] }); }),
   'POST /api/edit/bin/:action': wrap(async (req, env, ctx, { action }) => { const b = await body(req); const L = lib(env); return action === 'restore' ? L.restore(b.kind, +b.id) : L.purge(b.kind, +b.id); }),
   'POST /api/edit/import': wrap(async (req, env) => {
     const b = await body(req); const L = lib(env);

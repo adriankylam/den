@@ -282,8 +282,14 @@ input.inline { width: auto; padding: 4px 8px }
 .swatch svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .swatch input { appearance: none; margin: 0; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; position: relative }
 .swatch input:checked { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text) }
-.symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-height: 220px; overflow: auto; padding: 2px }
-.symbol { position: relative; cursor: pointer; border-radius: 6px; overflow: hidden; border: 2px solid transparent }
+.symbol-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 4px }
+.symbol-tools input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; background: var(--bg); color: var(--text); font: 13.5px var(--font) }
+[data-suggest-note]:empty { display: none }
+.symbols { max-height: 300px; overflow: auto; padding: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px 8px }
+.symbol-group { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 10px 0 4px; position: sticky; top: -4px; background: var(--surface); padding: 2px 0 }
+.symbol-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px }
+.symbol { position: relative; cursor: pointer; border-radius: 6px; overflow: hidden; border: 2px solid transparent; color: var(--text); padding: 4px }
+.symbol:hover { background: var(--surface-2) }
 .symbol svg { width: 100%; height: auto; display: block }
 .symbol input { position: absolute; opacity: 0 }
 .symbol:has(input:checked) { border-color: var(--accent) }
@@ -407,3 +413,16 @@ body.editing .site-foot { display: none }
   .book-head .cover { width: 76px }
 }
 @media (max-width: 520px) { .books { grid-template-columns: 1fr 1fr } .book-body .desc { display: none } .pg .meta { display: none } }
+
+/* Tidy library */
+.tidy { margin-bottom: 16px }
+.tidy-head { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.tidy-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px }
+.tidy-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface) }
+.tidy-book, .tidy-to { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.tidy-book span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tidy-row .cover { width: 44px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line) }
+.tidy-to small { color: var(--muted) }
+.tidy-arrow { color: var(--muted); text-align: center }
+.tidy-page .row-end { margin: 4px 0 20px }
+@media (max-width: 640px) { .tidy-row { grid-template-columns: 26px 1fr; } .tidy-arrow { display: none } .tidy-to { grid-column: 2 } }

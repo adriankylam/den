@@ -9,6 +9,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { esc, cleanPage, slugify, plain, parse, sanitize, mapLinks } from './html.js';
 import { diffHtml } from './diff.js';
 import { archive, epub } from './exports.js';
+import { suggestCover, SYMBOLS } from './lib/symbols.js';
 
 const BIN_DAYS = 30;
 const MAX_REVISIONS = 200; // per page; the oldest are dropped past this (the first is kept)
@@ -436,7 +437,8 @@ export class Library extends DurableObject {
     this.tidy();
     name = String(name || '').trim().slice(0, 120); if (!name) throw new Error('A book needs a name');
     visibility = visibility === 'public' ? 'public' : 'private';
-    const cov = cover && typeof cover === 'object' ? JSON.stringify({ symbol: String(cover.symbol || 'book').slice(0, 40), color: /^#[0-9a-f]{6}$/i.test(cover.color) ? cover.color : '#475569' }) : null;
+    let cov = cover && typeof cover === 'object' && cover.symbol ? JSON.stringify({ symbol: String(cover.symbol).slice(0, 40), color: /^#[0-9a-f]{6}$/i.test(cover.color) ? cover.color : '#475569' }) : null;
+    if (!cov && !id) { const c = suggestCover({ name, description, tags }); cov = JSON.stringify({ symbol: c.symbol, color: c.color }); } // a new book always gets a cover
     return this.tx(() => {
       let created = false;
       if (id) {
@@ -701,6 +703,79 @@ export class Library extends DurableObject {
   deletedFiles() { return this.all('SELECT id FROM files WHERE deleted IS NOT NULL AND deleted < ? LIMIT 100', new Date(Date.now() - BIN_DAYS * 864e5).toISOString()); }
   forgetFiles(ids) { for (const id of ids) this.run('DELETE FROM files WHERE id = ?', id); }
 
+  // ---------- tidy library ----------
+  // Suggestions for the owner's own books (not the 18F guides): covers to add or improve,
+  // shelves for books on none, likely duplicates and empty books. Nothing changes until
+  // applyTidy() is called with the ticked rows.
+  tidyReport() {
+    const books = this.all("SELECT id, slug, name, description, cover, credit, updated FROM books WHERE deleted IS NULL ORDER BY name COLLATE NOCASE");
+    const tags = new Map(); for (const t of this.all("SELECT item_id, name, value FROM tags WHERE kind = 'book'")) { if (!tags.has(t.item_id)) tags.set(t.item_id, []); tags.get(t.item_id).push(t); }
+    const is18F = (b) => /18F/i.test(b.credit || '') || (tags.get(b.id) || []).some((t) => t.name === 'source' && /18F/i.test(t.value));
+    const own = books.filter((b) => !is18F(b)).map((b) => ({ ...b, cover: this.cover(b.cover), tags: tags.get(b.id) || [] }));
+    const counts = new Map(this.all('SELECT book_id, COUNT(*) AS n, SUM(LENGTH(text)) AS chars FROM pages WHERE deleted IS NULL AND template = 0 GROUP BY book_id').map((r) => [r.book_id, r]));
+    const shelves = this.all('SELECT id, slug, name FROM shelves ORDER BY sort, name');
+    const onShelf = new Set(this.all('SELECT DISTINCT book_id FROM shelf_books').map((r) => r.book_id));
+    const sug = new Map(own.map((b) => [b.id, suggestCover(b)]));
+    const card = (b) => ({ id: b.id, slug: b.slug, name: b.name, cover: b.cover });
+    // Covers: none at all, an unknown symbol, or the plain open book when a clear match exists.
+    const covers = own.filter((b) => {
+      const s = sug.get(b.id);
+      if (!b.cover || !SYMBOLS[b.cover.symbol]) return true;
+      return b.cover.symbol === 'book' && s.sure && s.symbol !== 'book';
+    }).map((b) => ({ ...card(b), suggestion: { symbol: sug.get(b.id).symbol, color: sug.get(b.id).color }, reason: !b.cover ? 'No cover' : !SYMBOLS[b.cover.symbol] ? 'Cover symbol no longer exists' : 'Plain book cover' }));
+    // Shelves: a book on no shelf goes to a shelf named after its topic group (an existing
+    // shelf with that name, or a new one) when the cover match is clear.
+    const byName = new Map(shelves.map((s) => [s.name.toLowerCase(), s]));
+    const group = (b) => SYMBOLS[(b.cover && SYMBOLS[b.cover.symbol] && b.cover.symbol !== 'book') ? b.cover.symbol : sug.get(b.id).symbol]?.group;
+    const shelfFor = own.filter((b) => !onShelf.has(b.id)).map((b) => {
+      const g = (b.cover && b.cover.symbol !== 'book') || sug.get(b.id).sure ? group(b) : null;
+      if (!g) return null;
+      const s = byName.get(g.toLowerCase());
+      return { ...card(b), shelf: s ? { id: s.id, name: s.name } : { id: null, name: g } };
+    }).filter(Boolean);
+    // Duplicates: same name once cleaned, or nearly the same set of words.
+    const norm = (n) => n.toLowerCase().replace(/\(\d+\)|copy|\bv?\d+\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+    const wordsOf = (n) => new Set(norm(n).split(' ').filter((w) => w.length > 2));
+    const dups = [];
+    for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) {
+      const a = own[i], b = own[j]; const na = norm(a.name), nb = norm(b.name);
+      const wa = wordsOf(a.name), wb = wordsOf(b.name); const inter = [...wa].filter((w) => wb.has(w)).length; const uni = new Set([...wa, ...wb]).size;
+      if ((na && na === nb) || (uni >= 2 && inter / uni >= 0.75)) dups.push([{ ...card(a), pages: counts.get(a.id)?.n || 0 }, { ...card(b), pages: counts.get(b.id)?.n || 0 }]);
+    }
+    // Empty: no pages, or one page with almost nothing on it.
+    const empty = own.map((b) => ({ ...card(b), pages: counts.get(b.id)?.n || 0, chars: counts.get(b.id)?.chars || 0 })).filter((b) => b.pages === 0 || (b.pages === 1 && b.chars < 80));
+    return { books: own.length, covers, shelves: shelfFor, duplicates: dups.slice(0, 50), empty, shelfList: shelves };
+  }
+  applyTidy({ covers = [], shelves = [] } = {}) {
+    const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#475569');
+    let n = 0; const made = new Map();
+    this.tx(() => {
+      for (const c of covers.slice(0, 500)) {
+        if (!SYMBOLS[c.symbol]) continue;
+        const b = this.one('SELECT id, name FROM books WHERE id = ? AND deleted IS NULL', +c.id); if (!b) continue;
+        this.run('UPDATE books SET cover = ?, updated = ? WHERE id = ?', JSON.stringify({ symbol: c.symbol, color: hex(c.color) }), now(), b.id); n++;
+      }
+      for (const s of shelves.slice(0, 500)) {
+        const b = this.one('SELECT id FROM books WHERE id = ? AND deleted IS NULL', +s.book_id); if (!b) continue;
+        let id = s.shelf_id ? this.one('SELECT id FROM shelves WHERE id = ?', +s.shelf_id)?.id : null;
+        if (!id && s.shelf_name) {
+          const name = String(s.shelf_name).trim().slice(0, 120); if (!name) continue;
+          id = made.get(name.toLowerCase()) || this.one('SELECT id FROM shelves WHERE name = ? COLLATE NOCASE', name)?.id;
+          if (!id) {
+            const slug = this.uniqueSlug('shelves', name); const sort = (this.one('SELECT MAX(sort) AS m FROM shelves').m ?? -1) + 1;
+            this.run('INSERT INTO shelves (slug, name, description, sort, created, updated) VALUES (?, ?, ?, ?, ?, ?)', slug, name, '', sort, now(), now());
+            id = this.lastId(); this.log('created', 'shelf', id, name);
+          }
+          made.set(name.toLowerCase(), id);
+        }
+        if (!id) continue;
+        this.run('INSERT OR IGNORE INTO shelf_books (shelf_id, book_id, sort) VALUES (?, ?, (SELECT COALESCE(MAX(sort), -1) + 1 FROM shelf_books WHERE shelf_id = ?))', id, b.id, id); n++;
+      }
+    });
+    if (n) this.log('updated', 'library', 0, `Tidy: ${n} change${n === 1 ? '' : 's'}`);
+    return { changed: n };
+  }
+
   // ---------- import ----------
   isEmpty() { return !this.one('SELECT 1 AS x FROM books LIMIT 1') && !this.getMeta('seeded'); }
 
@@ -719,7 +794,7 @@ export class Library extends DurableObject {
       }
       for (const bk of data.books || []) {
         const slug = this.uniqueSlug('books', bk.slug || bk.name);
-        this.run('INSERT INTO books (slug, name, description, cover, visibility, credit, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', slug, String(bk.name).slice(0, 120), String(bk.description || '').slice(0, 4000), bk.cover ? JSON.stringify(bk.cover) : null, bk.visibility === 'public' ? 'public' : 'private', String(bk.credit || '').slice(0, 2000), now(), now());
+        this.run('INSERT INTO books (slug, name, description, cover, visibility, credit, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', slug, String(bk.name).slice(0, 120), String(bk.description || '').slice(0, 4000), JSON.stringify(bk.cover || (({ symbol, color }) => ({ symbol, color }))(suggestCover(bk))), bk.visibility === 'public' ? 'public' : 'private', String(bk.credit || '').slice(0, 2000), now(), now());
         const bookId = this.lastId();
         this.setTags('book', bookId, bk.tags || []);
         if (shelfId) this.run('INSERT OR IGNORE INTO shelf_books (shelf_id, book_id, sort) VALUES (?, ?, (SELECT COALESCE(MAX(sort), -1) + 1 FROM shelf_books WHERE shelf_id = ?))', shelfId, bookId, shelfId);
