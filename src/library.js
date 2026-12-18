@@ -141,8 +141,54 @@ export class Library extends DurableObject {
       stats: this.stats(who),
       recent,
       favourites: who?.owner ? this.favourites() : [],
+      due: who?.owner ? this.due(who) : [],
       drafts: who?.owner ? this.all(`SELECT p.id, p.slug, p.name, json_extract(p.draft, '$.updated') AS updated, b.slug AS book_slug, b.name AS book_name FROM pages p JOIN books b ON b.id = p.book_id WHERE p.draft IS NOT NULL AND p.deleted IS NULL ORDER BY updated DESC LIMIT 5`) : [],
     };
+  }
+
+  // Dates kept as page tags: "review by", "warranty until" and "expires" with a YYYY-MM-DD
+  // value. Home lists what is overdue or due within `days` (the household inventory uses them).
+  due(who, { days = 60 } = {}) {
+    const vis = [...this.visibleBookIds(who)].join(',') || '0';
+    const until = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+    return this.all(`SELECT t.name AS kind, t.value AS date, p.id, p.slug, p.name, b.slug AS book_slug, b.name AS book_name
+      FROM tags t JOIN pages p ON p.id = t.item_id JOIN books b ON b.id = p.book_id
+      WHERE t.kind = 'page' AND lower(t.name) IN ('review by', 'warranty until', 'expires') AND t.value GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
+        AND substr(t.value, 1, 10) <= ? AND p.deleted IS NULL AND p.template = 0 AND p.book_id IN (${vis})
+      ORDER BY substr(t.value, 1, 10) LIMIT 20`, until).map((r) => ({ ...r, date: r.date.slice(0, 10) }));
+  }
+
+  // A book as a table: one row per page, one column per tag name (the inventory view).
+  table(slug, who) {
+    const book = this.one('SELECT * FROM books WHERE slug = ? AND deleted IS NULL', slug);
+    if (!this.bookVisible(book, who)) return null;
+    const pages = this.all(`SELECT p.id, p.slug, p.name, p.updated, c.name AS chapter_name, c.sort AS csort, p.sort FROM pages p LEFT JOIN chapters c ON c.id = p.chapter_id
+      WHERE p.book_id = ? AND p.deleted IS NULL AND p.template = 0 AND p.revision > 0 ORDER BY COALESCE(c.sort, p.sort), p.sort`, book.id);
+    const tags = this.all(`SELECT t.item_id, t.name, t.value FROM tags t JOIN pages p ON p.id = t.item_id WHERE t.kind = 'page' AND p.book_id = ? AND p.deleted IS NULL AND p.template = 0 ORDER BY t.sort, t.id`, book.id);
+    const columns = [];
+    const byPage = new Map();
+    for (const t of tags) {
+      const key = t.name.toLowerCase();
+      if (!columns.some((c) => c.toLowerCase() === key)) columns.push(t.name);
+      if (!byPage.has(t.item_id)) byPage.set(t.item_id, {});
+      const row = byPage.get(t.item_id); row[key] = row[key] ? `${row[key]}, ${t.value || '✓'}` : (t.value || '✓');
+    }
+    return { book: { ...book, cover: book.cover ? JSON.parse(book.cover) : null }, columns, rows: pages.map((p) => ({ ...p, tags: byPage.get(p.id) || {} })) };
+  }
+
+  // Starts a household inventory: a private book with a chapter per room and an "Item"
+  // template whose tags (room, bought, price, warranty until, review by…) fill the table view.
+  newInventory() {
+    const existing = this.one("SELECT slug FROM books WHERE deleted IS NULL AND name = 'Household inventory'");
+    if (existing) return { slug: existing.slug, existed: true };
+    const b = this.saveBook({ name: 'Household inventory', description: 'Things in the house: where they are, when they were bought, receipts, manuals and warranties. Each item is a page; open the table view to see them all.', visibility: 'private', cover: { symbol: 'home', color: '#0f766e' }, tags: [{ name: 'inventory' }] });
+    const tpl = this.createPage({ book_id: b.id, name: 'Item template' });
+    this.savePage({ id: tpl.id, name: 'Item template', template: true, base: 0, summary: 'Inventory item template',
+      tags: [{ name: 'room', value: '' }, { name: 'brand', value: '' }, { name: 'model', value: '' }, { name: 'serial', value: '' }, { name: 'bought', value: 'YYYY-MM-DD' }, { name: 'price', value: '' }, { name: 'from', value: '' }, { name: 'warranty until', value: 'YYYY-MM-DD' }, { name: 'review by', value: 'YYYY-MM-DD' }],
+      html: '<div class="callout callout-info"><p>Fill in the tags (Tags tab): dates as YYYY-MM-DD. Attach the receipt and manual in the Files tab.</p></div><h2>Receipt and manual</h2><p>Attached below.</p><h2>How to use it</h2><p></p><h2>Care and servicing</h2><ul class="checklist"><li data-checked="false">Clean the filter</li></ul><h2>Notes</h2><p></p>' });
+    this.run('UPDATE books SET template_id = ? WHERE id = ?', tpl.id, b.id);
+    ['Kitchen', 'Laundry', 'Living room', 'Bedrooms', 'Outdoors and garage', 'Tech'].forEach((name) => this.saveChapter({ book_id: b.id, name }));
+    return { slug: b.slug, existed: false };
   }
 
   shelf(slug, who) {
@@ -314,7 +360,9 @@ export class Library extends DurableObject {
       const cols = `p.id, p.slug, p.name, p.updated, b.slug AS book_slug, b.name AS book_name, c.name AS chapter_name, c.slug AS chapter_slug`;
       if (q.match) {
         try {
-          rows = this.all(`SELECT ${cols}, snippet(pages_fts, 1, '\u0001', '\u0002', '…', 24) AS snip, bm25(pages_fts, 8.0, 1.0, 3.0) AS rank FROM pages_fts JOIN pages p ON p.id = pages_fts.page_id JOIN books b ON b.id = p.book_id LEFT JOIN chapters c ON c.id = p.chapter_id WHERE pages_fts MATCH ? AND ${where.join(' AND ')} ORDER BY rank LIMIT ? OFFSET ?`, q.match, ...args, limit, offset);
+          const run = (m) => this.all(`SELECT ${cols}, snippet(pages_fts, 1, '\u0001', '\u0002', '…', 24) AS snip, bm25(pages_fts, 8.0, 1.0, 3.0) AS rank FROM pages_fts JOIN pages p ON p.id = pages_fts.page_id JOIN books b ON b.id = p.book_id LEFT JOIN chapters c ON c.id = p.chapter_id WHERE pages_fts MATCH ? AND ${where.join(' AND ')} ORDER BY rank LIMIT ? OFFSET ?`, m, ...args, limit, offset);
+          rows = run(q.match);
+          if (!rows.length && q.loose && offset === 0) { rows = run(q.loose); q.loosened = rows.length > 0; }
         } catch { rows = []; }
       } else if (q.tags.length || q.is.length || since || q.in) {
         rows = this.all(`SELECT ${cols}, substr(p.text, 1, 220) AS snip FROM pages p JOIN books b ON b.id = p.book_id LEFT JOIN chapters c ON c.id = p.chapter_id WHERE ${where.join(' AND ')} ORDER BY p.updated DESC LIMIT ? OFFSET ?`, ...args, limit, offset);
@@ -330,6 +378,27 @@ export class Library extends DurableObject {
       if (types.includes('book')) for (const b of this.all(`SELECT id, slug, name, description AS snip FROM books WHERE deleted IS NULL AND id IN (${visQ}) AND ${like} LIMIT 5`, ...largs)) results.unshift({ type: 'book', ...b, book_slug: b.slug, tags: [] });
     }
     return { query: q, results };
+  }
+
+  // Ask the wiki: the pages most likely to answer a question, for the AI to read. Uses
+  // the FTS index (any of the question's words, best matches first) and keeps a window
+  // of each page's text around the first match, so the prompt stays small.
+  askContext(question, who, { pages = 6, chars = 1600 } = {}) {
+    const words = [...new Set(String(question || '').toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [])].filter((w) => !STOP_WORDS.has(w)).slice(0, 12);
+    if (!words.length) return [];
+    const vis = [...this.visibleBookIds(who)].join(',') || '0';
+    let rows = [];
+    try {
+      rows = this.all(`SELECT p.id, p.slug, p.name, p.text, b.slug AS book_slug, b.name AS book_name FROM pages_fts JOIN pages p ON p.id = pages_fts.page_id JOIN books b ON b.id = p.book_id
+        WHERE pages_fts MATCH ? AND p.deleted IS NULL AND p.template = 0 AND p.book_id IN (${vis}) ORDER BY bm25(pages_fts, 8.0, 1.0, 3.0) LIMIT ?`, words.map((w) => `"${w}"*`).join(' OR '), pages);
+    } catch { rows = []; }
+    return rows.map((r) => {
+      const text = r.text || '';
+      const lower = text.toLowerCase();
+      const at = Math.max(0, Math.min(...words.map((w) => { const i = lower.indexOf(w); return i < 0 ? Infinity : i; }).concat(text.length)) - 300);
+      const start = at > text.length - chars ? Math.max(0, text.length - chars) : at;
+      return { name: r.name, book: r.book_name, path: `/books/${r.book_slug}/page/${r.slug}`, text: (start ? '…' : '') + text.slice(start, start + chars) + (start + chars < text.length ? '…' : '') };
+    });
   }
 
   // ---------- writing: shelves ----------
@@ -730,6 +799,8 @@ export class Library extends DurableObject {
   }
 }
 
+const STOP_WORDS = new Set('a an and are as at be by can do does for from how i if in is it me my of on or should the this to was what when where which who why will with you your'.split(' '));
+
 export function parseQuery(input) {
   const q = { words: [], phrases: [], not: [], tags: [], types: [], in: null, updated: null, is: [], raw: String(input || '').slice(0, 300) };
   const re = /(-?)"([^"]+)"|\[([^\]=<>!]+?)\s*(?:(!=|=|<|>|~)\s*([^\]]*))?\]|\{(\w+):([^}]+)\}|(-?)(\S+)/g;
@@ -749,5 +820,10 @@ export function parseQuery(input) {
   const quote = (s) => `"${s.replace(/"/g, '')}"`;
   const pos = [...q.phrases.map(quote), ...q.words.map((w) => `${quote(w)}*`)];
   q.match = pos.length ? pos.join(' AND ') + q.not.map((w) => ` NOT ${quote(w)}`).join('') : null;
+  // A question in plain words ("how do I reset the dishwasher") rarely has every word on
+  // one page: when the strict search finds nothing, search() retries with any of the
+  // meaningful words, best matches first.
+  const meaningful = q.words.filter((w) => !STOP_WORDS.has(w.toLowerCase()));
+  q.loose = q.words.length > 1 && !q.phrases.length && meaningful.length ? `(${meaningful.map((w) => `${quote(w)}*`).join(' OR ')})${q.not.map((w) => ` NOT ${quote(w)}`).join('')}` : null;
   return q;
 }

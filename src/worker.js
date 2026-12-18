@@ -86,6 +86,10 @@ async function reader(request, env, ctx, url, who) {
       const r = await L.book(bslug, who); if (!r) return notFound(who, path);
       return page(who, { title: r.book.name, url: path, description: r.book.description, book: bslug, crumbs: [r.shelves[0] ? { title: r.shelves[0].name, url: `/shelves/${r.shelves[0].slug}` } : { title: 'Books', url: '/books' }, { title: r.book.name }], body: V.bookView(r, who) });
     }
+    if (parts[2] === 'table' && parts.length === 3) {
+      const t = await L.table(bslug, who); if (!t) return notFound(who, path);
+      return page(who, { title: `${t.book.name}: table`, url: path, book: bslug, noindex: true, crumbs: [{ title: t.book.name, url: `/books/${bslug}` }, { title: 'Table view' }], body: V.tableView(t, who, { sort: url.searchParams.get('sort') || '', dir: url.searchParams.get('dir') === 'desc' ? 'desc' : 'asc' }) });
+    }
     if (parts[2] === 'print' && parts.length === 3) {
       const r = await L.bookFull(bslug, who); if (!r) return notFound(who, path);
       const pages = new Map(r.items.flatMap((i) => (i.type === 'chapter' ? i.pages : [i])).map((p) => [p.id, p]));
@@ -198,6 +202,10 @@ async function editor(request, env, url, who) {
     }
     return html(V.layout({ who, title: `Editing ${d.page.name}`, url: path, noindex: true, bodyClass: 'editing', book: d.book.slug, body: E.editorView(d, await L.templates()), scripts: ['editor.js'] }), { owner: true });
   }
+  if (parts[1] === 'new' && parts[2] === 'inventory') {
+    const r = await L.newInventory();
+    return redirect(`/books/${r.slug}`, 303);
+  }
   if (parts[1] === 'new' && parts[2] === 'book') {
     return shell('New book', E.bookFormView({ book: null, shelves: await L.shelfList(), templates: await L.templates(), shelfPick: parseInt(url.searchParams.get('shelf'), 10) || null }), { scripts: ['manage.js'] });
   }
@@ -235,10 +243,32 @@ async function editor(request, env, url, who) {
 const body = async (request) => { try { return await request.json(); } catch { return {}; } };
 const tagsFrom = (b) => (Array.isArray(b.tags) ? b.tags : []).map((t) => ({ name: String(t.name || ''), value: String(t.value || '') }));
 const ok = (data) => json(data ?? { ok: true });
-const fail = (e) => error(e.code === 'conflict' ? 409 : 400, e.code || 'bad_request', e.message || 'That did not work');
+const fail = (e) => error(e.code === 'conflict' ? 409 : e.status || 400, e.code || (e.status === 503 ? 'unavailable' : 'bad_request'), e.message || 'That did not work');
 const wrap = (fn) => async (req, env, ctx, params, url) => { try { return ok(await fn(req, env, ctx, params, url)); } catch (e) { return fail(e); } };
 
+// Ask the wiki (Workers AI). Owner only, since every question uses the account's free daily
+// AI allowance. The answer may only use the pages found by search, and cites them as [1], [2].
+const ASK_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
+export async function ask(env, question, who) {
+  question = String(question || '').trim().slice(0, 500);
+  if (!question) throw Object.assign(new Error('Type a question first'), { status: 400 });
+  if (!env.AI) throw Object.assign(new Error('Ask the wiki needs the Workers AI binding (AI) on this Worker'), { status: 503 });
+  const sources = await lib(env).askContext(question, who);
+  if (!sources.length) return { answer: "I couldn't find any pages about that, so I can't answer from the wiki.", sources: [] };
+  const context = sources.map((s, i) => `[${i + 1}] ${s.name} (${s.book})\n${s.text}`).join('\n\n');
+  const messages = [
+    { role: 'system', content: 'You answer questions using only the wiki pages given. Be brief and practical (at most about 150 words). Cite the pages you used as [1], [2] and so on. If the pages do not contain the answer, say so plainly and do not guess. Use Australian English.' },
+    { role: 'user', content: `Wiki pages:\n\n${context}\n\nQuestion: ${question}` },
+  ];
+  let out;
+  try { out = await env.AI.run(env.AI_MODEL || ASK_MODEL, { messages, max_tokens: 500, temperature: 0.2 }); }
+  catch (e) { console.error('ask:', e && e.message); throw Object.assign(new Error('The AI service is not answering right now (the free daily allowance may be used up). Try again later.'), { status: 503 }); }
+  const answer = String(out?.response ?? out?.result?.response ?? '').trim() || 'No answer came back.';
+  return { answer, sources: sources.map(({ name, book, path }) => ({ name, book, path })) };
+}
+
 const editApi = router({
+  'POST /api/edit/ask': wrap(async (req, env) => ask(env, (await body(req)).question, { owner: true })),
   'POST /api/edit/books': wrap(async (req, env) => { const b = await body(req); return lib(env).saveBook({ ...b, cover: { symbol: b.cover_symbol, color: b.cover_color }, shelves: (b.shelves || []).map(Number), tags: tagsFrom(b) }); }),
   'PUT /api/edit/books/:id': wrap(async (req, env, ctx, { id }) => { const b = await body(req); return lib(env).saveBook({ ...b, id: +id, cover: b.cover_symbol ? { symbol: b.cover_symbol, color: b.cover_color } : null, shelves: (b.shelves || []).map(Number), tags: tagsFrom(b) }); }),
   'DELETE /api/edit/books/:id': wrap((req, env, ctx, { id }) => lib(env).deleteBook(+id)),

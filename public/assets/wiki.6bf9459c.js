@@ -209,3 +209,33 @@ async function saveOffline(b) {
   b.disabled = false; label.textContent = 'Saved for offline'; toast(`Saved ${pages.length} pages: they open without a connection on this device.`);
   setTimeout(() => { label.textContent = was; }, 4000);
 }
+
+// ---------- ask the wiki (owner, search page) ----------
+const askForm = $('[data-ask]');
+if (askForm) {
+  askForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const out = $('[data-ask-answer]', askForm); const btnEl = $('button', askForm);
+    const question = askForm.elements.question.value.trim(); if (!question) return;
+    out.hidden = false; out.textContent = 'Reading your pages…'; btnEl.disabled = true;
+    try {
+      const r = await api('POST', '/api/edit/ask', { question });
+      out.replaceChildren();
+      for (const para of r.answer.split(/\n{2,}/)) {
+        const p = document.createElement('p');
+        // Plain text, with [n] turned into links to the cited page.
+        for (const part of para.split(/(\[\d+\])/)) {
+          const m = /^\[(\d+)\]$/.exec(part); const src = m && r.sources[+m[1] - 1];
+          if (src) { const sup = document.createElement('sup'); const a = document.createElement('a'); a.href = src.path; a.textContent = part; a.title = src.name; sup.append(a); p.append(sup); } else p.append(part);
+        }
+        out.append(p);
+      }
+      if (r.sources.length) {
+        const ol = document.createElement('ol');
+        for (const s of r.sources) { const li = document.createElement('li'); const a = document.createElement('a'); a.href = s.path; a.textContent = s.name; li.append(a, ` · ${s.book}`); ol.append(li); }
+        out.append(ol);
+      }
+    } catch (err) { out.textContent = err.message; }
+    btnEl.disabled = false;
+  });
+}

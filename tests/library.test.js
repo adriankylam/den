@@ -111,3 +111,42 @@ test('clip adds a shared web page to a private Inbox book', () => {
   assert.equal(L.one("SELECT COUNT(*) AS n FROM books WHERE name = 'Inbox'").n, 1);
   assert.equal(L.clip({ url: 'javascript:alert(1)' }).ok, false);
 });
+
+test('household inventory: items, table view and coming-up dates', () => {
+  const L = lib();
+  const inv = L.newInventory();
+  assert.equal(L.newInventory().existed, true);
+  const b = L.one('SELECT * FROM books WHERE slug = ?', inv.slug);
+  assert.equal(b.visibility, 'private');
+  const chapters = L.all('SELECT name FROM chapters WHERE book_id = ?', b.id).map((c) => c.name);
+  assert.ok(chapters.includes('Kitchen'));
+  const p = L.createPage({ book_id: b.id, name: 'Dishwasher' });
+  assert.match(L.pageForEdit(p.id).page.html, /Receipt and manual/, 'new items start from the Item template');
+  const soon = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10);
+  L.savePage({ id: p.id, name: 'Dishwasher', html: '<p>Bosch</p>', base: 0, tags: [{ name: 'room', value: 'Kitchen' }, { name: 'warranty until', value: soon }, { name: 'review by', value: '2099-01-01' }] });
+  const t = L.table(inv.slug, OWNER);
+  assert.deepEqual(t.columns, ['room', 'warranty until', 'review by']);
+  assert.equal(t.rows.length, 1); assert.equal(t.rows[0].tags.room, 'Kitchen');
+  assert.equal(L.table(inv.slug, PUBLIC), null);
+  const due = L.due(OWNER);
+  assert.equal(due.length, 1); assert.equal(due[0].kind, 'warranty until'); assert.equal(due[0].date, soon);
+  assert.deepEqual(L.due(PUBLIC), []);
+});
+
+test('ask context finds pages and keeps text short', () => {
+  const L = lib();
+  L.importBooks(buildSeed('.'), { mark: 'seeded-18f' });
+  const ctx = L.askContext('How should I write in plain language?', PUBLIC);
+  assert.ok(ctx.length > 0 && ctx.length <= 6);
+  assert.ok(ctx.every((c) => c.text.length <= 1602 && c.path.startsWith('/books/')));
+  assert.deepEqual(L.askContext('the of and', PUBLIC), []);
+});
+
+test('a plain-words question falls back to matching any meaningful word', () => {
+  const L = lib();
+  const b = L.saveBook({ name: 'House', visibility: 'public' });
+  const p = L.createPage({ book_id: b.id, name: 'Dishwasher' });
+  L.savePage({ id: p.id, name: 'Dishwasher', html: '<p>Hold Start to reset.</p>', base: 0 });
+  const r = L.search('how do I reset the dishwasher', PUBLIC);
+  assert.equal(r.results.length, 1); assert.equal(r.query.loosened, true);
+});

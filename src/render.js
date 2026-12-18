@@ -97,7 +97,7 @@ export function layout({ title, description = '', url = '/', body, who, crumbs =
       <nav class="top-nav" aria-label="Library">${nav('/shelves', 'Shelves', '/shelves')}${nav('/books', 'Books', '/books')}${nav('/recent', 'Recent', '/recent')}${nav('/tags', 'Tags', '/tags')}</nav>
       <div class="header-actions">
         <button type="button" class="icon-btn" data-prefs aria-label="Reading settings" title="Reading settings (A)">${icon('aa')}</button>
-        ${owner ? `<details class="new-menu"><summary class="btn small">${icon('plus')}<span>New</span></summary><div class="menu">${book ? `<a href="/edit/new/page?book=${esc(book)}" data-new-page>${icon('file')}Page in this book</a><a href="/edit/new/chapter?book=${esc(book)}">${icon('folder')}Chapter in this book</a>` : ''}<a href="/edit/new/book">${icon('book')}Book</a><a href="/edit/new/shelf">${icon('shelf')}Shelf</a><hr><a href="/edit/import">${icon('dl')}Import</a><a href="/edit/bin">${icon('bin')}Recycle bin</a></div></details>` : `<a class="icon-btn signin" href="/edit/signin?to=${encodeURIComponent(url)}" title="Sign in to edit" aria-label="Sign in to edit">${icon('signin')}</a>`}
+        ${owner ? `<details class="new-menu"><summary class="btn small">${icon('plus')}<span>New</span></summary><div class="menu">${book ? `<a href="/edit/new/page?book=${esc(book)}" data-new-page>${icon('file')}Page in this book</a><a href="/edit/new/chapter?book=${esc(book)}">${icon('folder')}Chapter in this book</a>` : ''}<a href="/edit/new/book">${icon('book')}Book</a><a href="/edit/new/shelf">${icon('shelf')}Shelf</a><a href="/edit/new/inventory">${icon('tmpl')}Household inventory</a><hr><a href="/edit/import">${icon('dl')}Import</a><a href="/edit/bin">${icon('bin')}Recycle bin</a></div></details>` : `<a class="icon-btn signin" href="/edit/signin?to=${encodeURIComponent(url)}" title="Sign in to edit" aria-label="Sign in to edit">${icon('signin')}</a>`}
       </div>
     </div>
   </header>
@@ -168,6 +168,9 @@ export function homeView(d, who) {
   const owner = !!who?.owner;
   const recent = d.recent.length ? `<section class="panel"><h2 class="sub">Recently updated</h2><ul class="list">${d.recent.map((p) => `<li><a href="${pageUrl(esc(p.book_slug), esc(p.slug))}">${esc(p.name)}</a><small>${esc(p.book_name)}${p.chapter_name ? ` › ${esc(p.chapter_name)}` : ''} · ${when(p.updated)}</small></li>`).join('')}</ul><a class="more" href="/recent">All recent changes</a></section>` : '';
   const favs = owner && d.favourites.length ? `<section class="panel"><h2 class="sub">Favourites</h2><ul class="list">${d.favourites.map((f) => `<li><a href="${f.kind === 'page' ? pageUrl(esc(f.book_slug), esc(f.slug)) : `/books/${esc(f.slug)}`}">${icon('star', 'fav')} ${esc(f.name)}</a>${f.book_name ? `<small>${esc(f.book_name)}</small>` : ''}</li>`).join('')}</ul></section>` : '';
+  const dueLabel = (k) => ({ 'review by': 'Review', 'warranty until': 'Warranty ends', expires: 'Expires' })[k.toLowerCase()] || k;
+  const today = new Date().toISOString().slice(0, 10);
+  const due = owner && d.due?.length ? `<section class="panel due"><h2 class="sub">Coming up</h2><ul class="list">${d.due.map((x) => `<li><a href="${pageUrl(esc(x.book_slug), esc(x.slug))}">${esc(x.name)}</a><small class="${x.date < today ? 'late' : ''}">${esc(dueLabel(x.kind))} ${x.date < today ? 'was due' : 'by'} ${esc(dueDate(x.date))} · ${esc(x.book_name)}</small></li>`).join('')}</ul></section>` : '';
   const drafts = owner && d.drafts.length ? `<section class="panel"><h2 class="sub">Your drafts</h2><ul class="list">${d.drafts.map((p) => `<li><a href="/edit/page/${p.id}">${esc(p.name)}</a><small>${esc(p.book_name)} · ${when(p.updated)}</small></li>`).join('')}</ul></section>` : '';
   const shelves = d.shelves.map((s) => `<section class="shelf"><div class="shelf-head"><h2><a href="/shelves/${esc(s.slug)}">${esc(s.name)}</a></h2>${tagList(s.tags)}<a class="more" href="/shelves/${esc(s.slug)}">Open shelf</a></div>${s.books.length ? bookGrid(s.books, who) : '<p class="empty">No books on this shelf yet.</p>'}</section>`).join('');
   const loose = d.loose.length ? `<section class="shelf"><div class="shelf-head"><h2>${d.shelves.length ? 'Not on a shelf' : 'Books'}</h2></div>${bookGrid(d.loose, who)}</section>` : '';
@@ -175,7 +178,7 @@ export function homeView(d, who) {
   return `<section class="hero"><div><p class="eyebrow">${owner ? 'Your wiki' : 'A wiki of handbooks'}</p><h1>Good handbooks, easy to read.</h1>
     <p class="lead">${plural(d.stats.shelves, 'shelf', 'shelves')} · ${plural(d.stats.books, 'book')} · ${plural(d.stats.pages, 'page')}. Every page is searchable, works on a phone, and has a dark mode.</p></div>
     ${actions([`<button type="button" class="btn" data-search-open>${icon('search')}<span>Search</span><kbd>/</kbd></button>`, owner && btn('/edit/new/shelf', 'shelf', 'New shelf'), owner && btn('/edit/new/book', 'plus', 'New book', 'primary')])}</section>
-    <div class="home">${'<div class="home-main">' + shelves + loose + empty + '</div>'}<div class="home-side">${drafts}${recent}${favs}</div></div>`;
+    <div class="home">${'<div class="home-main">' + shelves + loose + empty + '</div>'}<div class="home-side">${due}${drafts}${recent}${favs}</div></div>`;
 }
 
 export function shelvesView(d, who) {
@@ -203,6 +206,7 @@ export function bookView(r, who) {
       owner && btn(`/edit/new/chapter?book=${esc(b.slug)}`, 'folder', 'New chapter'),
       owner && btn(`/edit/book/${b.id}`, 'edit', 'Edit book'),
       owner && btn(`/edit/book/${b.id}/sort`, 'sort', 'Sort'),
+      btn(`/books/${esc(b.slug)}/table`, 'table', 'Table'),
       `<details class="menu-btn-wrap"><summary class="btn">${icon('dl')}<span>Export</span></summary><div class="menu"><a href="/books/${esc(b.slug)}/print">${icon('printer')}Print or save as PDF</a><a href="/books/${esc(b.slug)}/export/epub">${icon('book')}EPUB e-book</a><a href="/books/${esc(b.slug)}/export/md">${icon('md')}Markdown (zip)</a><a href="/books/${esc(b.slug)}/export/html">${icon('code')}Web pages (zip)</a></div></details>`,
       `<button type="button" class="btn" data-offline-book data-pages="${esc(JSON.stringify(pages))}">${icon('offline')}<span>Save for offline</span></button>`,
       owner && `<button type="button" class="btn${r.favourite ? ' on' : ''}" data-fav="book:${b.id}" aria-pressed="${r.favourite}">${icon('star')}<span>Favourite</span></button>`,
@@ -283,8 +287,9 @@ export function searchView(q, r, who, facets) {
     </form>
     <div>
       <form class="big-search" method="get" action="/search">${icon('search')}<input type="search" name="q" value="${esc(q)}" aria-label="Search" placeholder="Search the wiki" autofocus></form>
+      ${who?.owner ? `<form class="ask card" data-ask><label for="ask-q">${icon('sparkle')} <b>Ask the wiki</b> <span class="muted small">An AI answer from your pages, with links. Uses the free Workers AI allowance.</span></label><div class="ask-row"><input id="ask-q" name="question" maxlength="500" placeholder="How do I reset the dishwasher?" value="${esc(q && !/[[\]{}"]/.test(q) && /\s\S+\s/.test(q) ? q : '')}"><button class="btn primary" type="submit">Ask</button></div><div class="ask-answer" data-ask-answer hidden></div></form>` : ''}
       <p class="search-tips">Tips: <code>"exact words"</code> <code>[tag]</code> <code>[tag=value]</code> <code>{in:book}</code> <code>{type:page}</code> <code>-word</code></p>
-      ${q.trim() ? `<p class="muted small">${plural(r.results.length, 'result')}${r.results.length >= 30 ? ' (the first 30)' : ''}</p>` : ''}
+      ${q.trim() ? `<p class="muted small">${plural(r.results.length, 'result')}${r.results.length >= 30 ? ' (the first 30)' : ''}${r.query.loosened ? '. No page has every word, so these have some of them.' : ''}</p>` : ''}
       ${results ? `<ol class="results-list">${results}</ol>` : q.trim() ? '<p class="empty">Nothing found. Try fewer or different words.</p>' : ''}
       ${!q.trim() && facets.tags.length ? `<h2 class="sub">Popular tags</h2>${tagList(facets.tags.slice(0, 30))}` : ''}
     </div></div>`;
@@ -329,4 +334,24 @@ export function printView(r, pages) {
 
 export function messageView(title, text, link) {
   return `<section class="page-head"><h1>${esc(title)}</h1><p class="lead">${text}</p>${link ? `<p><a class="btn primary" href="${esc(link.url)}">${esc(link.label)}</a></p>` : ''}</section>`;
+}
+
+// "12 Mar 2027" from "2027-03-12".
+export function dueDate(iso) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(+d) ? iso : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+// A book as a table: a row per page, a column per tag (the household inventory view).
+export function tableView(t, who, { sort = '', dir = 'asc' } = {}) {
+  const b = t.book;
+  const key = sort.toLowerCase();
+  const rows = [...t.rows];
+  if (key) rows.sort((x, y) => { const a = key === 'name' ? x.name : x.tags[key] ?? ''; const c = key === 'name' ? y.name : y.tags[key] ?? ''; const n = String(a).localeCompare(String(c), 'en', { numeric: true }); return dir === 'desc' ? -n : n; });
+  const head = (label, k) => { const on = key === k.toLowerCase(); const next = on && dir === 'asc' ? 'desc' : 'asc'; return `<th scope="col"${on ? ` aria-sort="${dir === 'asc' ? 'ascending' : 'descending'}"` : ''}><a href="?sort=${encodeURIComponent(k)}&amp;dir=${next}">${esc(label)}${on ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</a></th>`; };
+  const today = new Date().toISOString().slice(0, 10);
+  const cell = (col, v) => { if (v == null) return '<td></td>'; const date = /^\d{4}-\d{2}-\d{2}/.test(v); const late = date && /review|warranty|expires/i.test(col) && v.slice(0, 10) < today; return `<td${late ? ' class="late"' : ''}>${esc(date ? dueDate(v.slice(0, 10)) : v)}</td>`; };
+  return `<section class="page-head"><p class="eyebrow"><a href="/books/${esc(b.slug)}">${esc(b.name)}</a></p><h1>Table view</h1><p class="lead">${plural(rows.length, 'page')}. Columns are the pages' tags; click a heading to sort.</p>
+    ${actions([btn(`/books/${esc(b.slug)}`, 'book', 'Back to the book'), who?.owner && `<a class="btn primary" href="/edit/new/page?book=${esc(b.slug)}" data-new-page>${icon('plus')}<span>New page</span></a>`])}</section>
+    ${rows.length ? `<div class="table-wrap card"><table class="book-table"><thead><tr>${head('Page', 'name')}${t.rows.some((r) => r.chapter_name) ? '<th scope="col">Chapter</th>' : ''}${t.columns.map((c) => head(c, c)).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row"><a href="${pageUrl(esc(b.slug), esc(r.slug))}">${esc(r.name)}</a></th>${t.rows.some((x) => x.chapter_name) ? `<td>${esc(r.chapter_name || '')}</td>` : ''}${t.columns.map((c) => cell(c, r.tags[c.toLowerCase()])).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="empty">No pages yet.</p>'}`;
 }

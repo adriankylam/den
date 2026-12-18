@@ -37,7 +37,7 @@ Uploaded images and attachments live in the R2 bucket `scout-files`. No D1 datab
 ```sh
 node tools/build.js                 # after changing src/client/ or content/
 echo DEV_OWNER=1 > .dev.vars        # optional: be the signed-in owner locally (never set on Cloudflare)
-npx wrangler dev                    # http://localhost:8787
+npm run dev                         # http://localhost:8787 (wrangler dev without the AI binding)
 ```
 
 ## Tests
@@ -45,7 +45,7 @@ npx wrangler dev                    # http://localhost:8787
 ```sh
 node tools/build.js --check         # built files match src/ and content/
 npm test                            # Library tests over node:sqlite
-npx wrangler dev --port 8787 &      # then the browser smoke test:
+npm run dev -- --port 8787 &        # then the browser smoke test:
 npm install --no-save playwright-core
 node .github/smoke.mjs http://127.0.0.1:8787/ .github/smoke-extra.mjs
 ```

@@ -359,6 +359,26 @@ body.editing .site-foot { display: none }
   .prose a { color: #000 } .prose pre { white-space: pre-wrap }
 }
 
+/* ---------- table view, coming up ---------- */
+.table-wrap { overflow-x: auto; padding: 0 }
+.book-table { border-collapse: collapse; width: 100%; font-size: 14px }
+.book-table th, .book-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap }
+.book-table thead th { background: var(--surface-2); font-weight: 600 }
+.book-table thead a { color: inherit; text-decoration: none }
+.book-table tbody th { font-weight: 500 }
+.book-table tbody tr:last-child > * { border-bottom: 0 }
+.book-table .late, .due .late { color: var(--del-text); font-weight: 600 }
+
+/* ---------- ask the wiki ---------- */
+.ask { padding: 14px 16px; margin: 12px 0 16px }
+.ask label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px }
+.ask-row { display: flex; gap: 8px }
+.ask-row input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit }
+.ask-answer { margin-top: 12px; line-height: 1.6 }
+.ask-answer p { margin: 0 0 .6em }
+.ask-answer ol { margin: 8px 0 0; padding-left: 1.3em; font-size: 14px }
+.ask-answer sup a { text-decoration: none }
+
 /* ---------- narrower screens ---------- */
 @media (max-width: 1180px) {
   .doc { grid-template-columns: 230px minmax(0, 1fr) } .doc > .toc { display: none } .toc-inline { display: block }

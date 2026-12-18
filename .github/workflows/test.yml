@@ -53,6 +53,6 @@ jobs:
       - name: Smoke test in Chrome (against wrangler dev)
         run: |
           npm install --prefer-offline --no-save --no-package-lock --ignore-scripts playwright-core@1.65
-          npx --yes --prefer-offline wrangler@4 dev --port 8787 --ip 127.0.0.1 > /tmp/wrangler.log 2>&1 &
+          node tools/dev.js --port 8787 --ip 127.0.0.1 > /tmp/wrangler.log 2>&1 &
           for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8787/ && break; sleep 1; done
           node .github/smoke.mjs http://127.0.0.1:8787/ .github/smoke-extra.mjs || { tail -40 /tmp/wrangler.log; exit 1; }
