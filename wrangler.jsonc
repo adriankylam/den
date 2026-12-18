@@ -26,6 +26,13 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Library"] }],
   // Ask the wiki (owner only): Workers AI, on the account's free daily allowance.
   "ai": { "binding": "AI" },
+  // Signed-out visitors: a per-visitor limit on page renders that miss the edge cache, and a
+  // tighter one on search, export, print and table views. Namespace ids are unique across
+  // Adrian's apps (55xx = Scout).
+  "ratelimits": [
+    { "name": "PUBLIC_LIMIT", "namespace_id": "5501", "simple": { "limit": 120, "period": 60 } },
+    { "name": "HEAVY_LIMIT", "namespace_id": "5502", "simple": { "limit": 20, "period": 60 } }
+  ],
   // FILES: uploaded images and attachments (keys files/<id>). BACKUPS: Kennel's backup
   // bucket; Scout writes its own weekly copy there when Kennel calls ScoutBackup.backup().
   "r2_buckets": [

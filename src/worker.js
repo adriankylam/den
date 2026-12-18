@@ -138,7 +138,7 @@ async function reader(request, env, ctx, url, who) {
     const urls = ['/', '/shelves', '/books', ...books.map((b) => `/books/${b}`), ...pages.map((p) => `/books/${p.book_slug}/page/${p.slug}`)];
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${V.ORIGIN}${esc(u)}</loc></url>`).join('\n')}\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
   }
-  if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nDisallow: /edit/\nDisallow: /api/\nDisallow: /search\nSitemap: ${V.ORIGIN}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+  if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nDisallow: /edit/\nDisallow: /api/\nDisallow: /search\nDisallow: /books/*/print\nDisallow: /books/*/table\nDisallow: /books/*/export/\nDisallow: /books/*/page/*/export/\nSitemap: ${V.ORIGIN}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
 
   // Old addresses (the static 18F library, renamed pages) go to their new home.
   const to = await L.redirect(url.pathname) || await L.redirect(url.pathname.endsWith('/') ? url.pathname : url.pathname + '/');
@@ -327,6 +327,50 @@ const publicApi = router({
   },
 }, { prefix: '/api/' });
 
+// ---------- signed-out visitors: edge cache and rate limits (review 18 Dec 2026) ----------
+// A visitor with no Access cookie sees only public books, so the page is the same for all of
+// them: it is kept in this data centre's cache for a few minutes (the browser is still told
+// no-cache, so the address bar never shows a stale copy for long). Edits reach signed-out
+// visitors within PUBLIC_TTL. A cache miss counts against a per-visitor limit; search,
+// export, print and table views (heavier, and what crawlers hammer) have a tighter one.
+const PUBLIC_TTL = 300;
+const HEAVY = /^\/(search$|api\/search$|books\/[^/]+\/(print|table|export\/[^/]+)$|books\/[^/]+\/page\/[^/]+\/export\/[^/]+$)/;
+export function anonymous(request) {
+  return !request.headers.get('cf-access-jwt-assertion') && !/(?:^|;\s*)CF_Authorization=/.test(request.headers.get('cookie') || '');
+}
+async function limited(binding, request) {
+  if (!binding) return false;
+  const { success } = await binding.limit({ key: request.headers.get('cf-connecting-ip') || 'x' });
+  return !success;
+}
+async function publicRead(request, env, ctx, url) {
+  const cache = globalThis.caches && globalThis.caches.default;
+  const key = new Request(`${url.origin}${url.pathname}${url.search}`, { method: 'GET' });
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) return clientCopy(hit, request);
+  }
+  const heavy = HEAVY.test(url.pathname.replace(/\/+$/, ''));
+  if (await limited(heavy ? env.HEAVY_LIMIT : env.PUBLIC_LIMIT, request)) {
+    return html(V.layout({ who: null, title: 'Slow down', url: url.pathname, noindex: true, body: V.messageView('Slow down a little', 'Too many pages at once. Try again in a minute.') }), { status: 429, headers: { 'retry-after': '60' } });
+  }
+  const res = await reader(request, env, ctx, url, null);
+  if (cache && res.status === 200 && !/private|no-store/.test(res.headers.get('cache-control') || '')) {
+    const keep = new Response(res.clone().body, res);
+    keep.headers.set('cache-control', `public, max-age=${PUBLIC_TTL}`);
+    keep.headers.set('x-scout-cc', res.headers.get('cache-control') || 'no-cache, no-transform');
+    ctx.waitUntil(cache.put(key, keep).catch(() => {}));
+  }
+  return res;
+}
+// The cached copy, with the Cache-Control the browser would have had from a fresh render.
+function clientCopy(hit, request) {
+  const out = new Response(request.method === 'HEAD' ? null : hit.body, hit);
+  out.headers.set('cache-control', out.headers.get('x-scout-cc') || 'no-cache, no-transform');
+  out.headers.delete('x-scout-cc');
+  return out;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -339,7 +383,11 @@ export default {
         await ensureSeed(env, lib(env));
         return (await editApi(request, env, ctx)) || error(404, 'not_found', 'Not found');
       }
-      if (path.startsWith('/api/')) return (await publicApi(request, env, ctx)) || error(404, 'not_found', 'Not found');
+      if (path.startsWith('/api/')) {
+        const slow = await limited(env.HEAVY_LIMIT, request);
+        if (slow) return error(429, 'rate_limited', 'Too many searches. Try again in a minute.', { headers: { 'retry-after': '60' } });
+        return (await publicApi(request, env, ctx)) || error(404, 'not_found', 'Not found');
+      }
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
       const who = await whoIs(request, env);
       const fm = /^\/files\/([A-Za-z0-9_-]{8,40})(?:\/|$)/.exec(path);
@@ -347,6 +395,7 @@ export default {
       if (path === '/edit' || path.startsWith('/edit/')) return await editor(request, env, url, who);
       // Old static addresses like /18f/methods/ end with a slash; new ones don't.
       if (path.length > 1 && path.endsWith('/') && !path.startsWith('/18f/')) return redirect(path.replace(/\/+$/, '') + url.search, 301);
+      if (!who && anonymous(request)) return await publicRead(request, env, ctx, url);
       return await reader(request, env, ctx, url, who);
     } catch (e) {
       console.error(`${request.method} ${path}:`, e && e.stack || e);
