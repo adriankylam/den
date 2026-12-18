@@ -87,7 +87,7 @@ test('Feeds without the PAWS binding say how to connect it', async () => {
 });
 
 test('Shopping goes to Chow; Home gathers Kennel, briefing and weather', async () => {
-  const kv = new Map([['home:briefing', JSON.stringify({ date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date()), text: 'Quiet day.', at: 'x' })]]);
+  const kv = new Map([['home:briefing', JSON.stringify({ date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date()), text: 'Quiet day.\n- You have 2 unread articles in your RSS feed.\n- Consider reading the new post.', at: 'x' })]]);
   const env = freshEnv({
     CHOW: fakeChow(),
     KENNEL: { async summary() { return { paws: { unread: 3 }, meals: { meals: [] } }; }, async todayNeeds(part) { return { part, needs: [] }; } },
