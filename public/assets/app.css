@@ -1103,6 +1103,12 @@ html[data-shell="ios"] .fd-row.fd-prow { background: transparent; }
 /* iPhone Alerts tab: alerts only (no Send/Apps/Devices/Settings tabs). */
 .hw-only .hw-tabs { display: none; }
 .hw-host .hw-alert { touch-action: pan-y; will-change: transform; }
+/* Phone swipe back: the screen underneath shows while the top one slides away. */
+@media (max-width: 800px) {
+  .fd-wrap[data-peek] > * { grid-area: 1 / 1; }
+  .fd-wrap[data-peek="list"] .fd-list, .fd-wrap[data-peek="sources"] .fd-sources { display: flex; flex-direction: column; z-index: 0; }
+  .fd-wrap[data-peek] .fd-reader, .fd-wrap[data-peek="sources"] .fd-list { position: relative; z-index: 1; box-shadow: -8px 0 24px rgba(0, 0, 0, .12); background-color: var(--ios-bg, var(--mini-bg)); }
+}
 /* Deliveries card: a discreet add-parcel button at the end of its heading. */
 .hb-parcels h2 { display: flex; align-items: center; gap: 6px; }
 .hb-add { margin-left: auto; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mini-muted); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; opacity: .55; }
