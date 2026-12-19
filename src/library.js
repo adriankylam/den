@@ -9,7 +9,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { esc, cleanPage, slugify, plain, parse, sanitize, mapLinks } from './html.js';
 import { diffHtml } from './diff.js';
 import { archive, epub } from './exports.js';
-import { suggestCover, SYMBOLS } from './lib/symbols.js';
+import { suggestCover, suggest, SYMBOLS, stem } from './lib/symbols.js';
 
 const BIN_DAYS = 30;
 const MAX_REVISIONS = 200; // per page; the oldest are dropped past this (the first is kept)
@@ -744,9 +744,52 @@ export class Library extends DurableObject {
     }
     // Empty: no pages, or one page with almost nothing on it.
     const empty = own.map((b) => ({ ...card(b), pages: counts.get(b.id)?.n || 0, chars: counts.get(b.id)?.chars || 0 })).filter((b) => b.pages === 0 || (b.pages === 1 && b.chars < 80));
-    return { books: own.length, covers, shelves: shelfFor, duplicates: dups.slice(0, 50), empty, shelfList: shelves };
+    // Descriptions: books with none get one drafted from their chapters or first page, to edit.
+    const describe = (b) => {
+      const chs = this.all('SELECT name FROM chapters WHERE book_id = ? AND deleted IS NULL ORDER BY sort LIMIT 6', b.id).map((c) => c.name);
+      const pgs = this.all('SELECT name, text FROM pages WHERE book_id = ? AND deleted IS NULL AND template = 0 ORDER BY chapter_id IS NOT NULL, sort LIMIT 6', b.id);
+      const first = (pgs.find((p) => (p.text || '').trim().length > 40)?.text || '').replace(/\s+/g, ' ').trim();
+      const sentence = (first.match(/^.{20,200}?[.!?](\s|$)/) || [first.slice(0, 160)])[0].trim();
+      const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+      if (chs.length >= 2) return `Covers ${list(chs.slice(0, 5))}.`;
+      if (sentence) return sentence.length < first.length && !/[.!?]$/.test(sentence) ? `${sentence}…` : sentence;
+      if (pgs.length) return `Pages on ${list(pgs.slice(0, 5).map((p) => p.name))}.`;
+      return '';
+    };
+    const descriptions = own.filter((b) => !String(b.description || '').trim()).map((b) => ({ ...card(b), suggestion: describe(b) }));
+    // Tags: a "topic" tag for books (their cover's group), and for pages the tags already used
+    // elsewhere in the library whose word is in the page's title or used often in its text,
+    // plus the subject the cover matcher finds clearly in the title.
+    const tagRows = this.all("SELECT kind, item_id, name, value FROM tags WHERE kind IN ('book', 'page')");
+    const has = new Map(); for (const t of tagRows) { const k = `${t.kind}:${t.item_id}`; if (!has.has(k)) has.set(k, new Set()); has.get(k).add(t.name.toLowerCase()); }
+    const ownIds = new Set(own.map((b) => b.id));
+    const vocab = [...new Set(tagRows.filter((t) => t.kind === 'page' || ownIds.has(t.item_id)).map((t) => t.name.toLowerCase()))].filter((n) => n.length >= 3 && !['source', 'topic', 'inventory'].includes(n));
+    const wordsIn = (txt) => (String(txt || '').toLowerCase().match(/[a-z0-9][a-z0-9'-]+/g) || []).map(stem);
+    const tagSugs = [];
+    for (const b of own) {
+      const mine = has.get(`book:${b.id}`) || new Set();
+      const sym = b.cover && SYMBOLS[b.cover.symbol] && b.cover.symbol !== 'book' ? b.cover.symbol : (sug.get(b.id).sure ? sug.get(b.id).symbol : null);
+      if (sym && !mine.has('topic')) tagSugs.push({ kind: 'book', id: b.id, name: b.name, url: `/books/${b.slug}`, tags: [{ name: 'topic', value: SYMBOLS[sym].group }] });
+    }
+    const pages = own.length ? this.all(`SELECT p.id, p.slug, p.name, p.text, b.slug AS book_slug, b.name AS book_name FROM pages p JOIN books b ON b.id = p.book_id WHERE p.deleted IS NULL AND p.template = 0 AND p.book_id IN (${[...ownIds].join(',')}) ORDER BY b.name, p.sort LIMIT 2000`) : [];
+    for (const p of pages) {
+      if (tagSugs.length >= 300) break;
+      const mine = has.get(`page:${p.id}`) || new Set();
+      const title = new Set(wordsIn(p.name)); const body = wordsIn(String(p.text).slice(0, 20000));
+      const freq = new Map(); for (const w of body) freq.set(w, (freq.get(w) || 0) + 1);
+      const add = new Map();
+      for (const v of vocab) { const st = stem(v); if (mine.has(v) || v.includes(' ')) continue; if (title.has(st) || (freq.get(st) || 0) >= 3) add.set(v, ''); }
+      const [m] = suggest({ name: p.name }, 1);
+      if (m && m.score >= 3 && m.symbol !== 'book' && !mine.has(m.symbol)) { // the title's own word ("washing", not its stem "wash")
+        const raw = String(p.name).toLowerCase().match(/[a-z0-9][a-z0-9'-]+/g) || [];
+        const w = raw.find((x) => SYMBOLS[m.symbol].keywords.some((k) => stem(k) === stem(x)) || stem(m.symbol) === stem(x));
+        if (w && !mine.has(w)) add.set(w, '');
+      }
+      if (add.size) tagSugs.push({ kind: 'page', id: p.id, name: p.name, where: p.book_name, url: `/books/${p.book_slug}/page/${p.slug}`, tags: [...add.keys()].slice(0, 4).map((name) => ({ name, value: '' })) });
+    }
+    return { books: own.length, covers, shelves: shelfFor, descriptions, tags: tagSugs, duplicates: dups.slice(0, 50), empty, shelfList: shelves };
   }
-  applyTidy({ covers = [], shelves = [] } = {}) {
+  applyTidy({ covers = [], shelves = [], descriptions = [], tags = [] } = {}) {
     const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#475569');
     let n = 0; const made = new Map();
     this.tx(() => {
@@ -754,6 +797,23 @@ export class Library extends DurableObject {
         if (!SYMBOLS[c.symbol]) continue;
         const b = this.one('SELECT id, name FROM books WHERE id = ? AND deleted IS NULL', +c.id); if (!b) continue;
         this.run('UPDATE books SET cover = ?, updated = ? WHERE id = ?', JSON.stringify({ symbol: c.symbol, color: hex(c.color) }), now(), b.id); n++;
+      }
+      const reindex = new Set();
+      for (const t of tags.slice(0, 2000)) {
+        const kind = t.kind === 'page' ? 'page' : t.kind === 'book' ? 'book' : null; if (!kind) continue;
+        const name = String(t.name || '').trim().slice(0, 60); if (!name) continue;
+        const table = kind === 'page' ? 'pages' : 'books';
+        if (!this.one(`SELECT id FROM ${table} WHERE id = ? AND deleted IS NULL`, +t.id)) continue;
+        if (this.one('SELECT id FROM tags WHERE kind = ? AND item_id = ? AND name = ? COLLATE NOCASE', kind, +t.id, name)) continue;
+        const sort = (this.one('SELECT MAX(sort) AS m FROM tags WHERE kind = ? AND item_id = ?', kind, +t.id).m ?? -1) + 1;
+        this.run('INSERT INTO tags (kind, item_id, name, value, sort) VALUES (?, ?, ?, ?, ?)', kind, +t.id, name, String(t.value || '').trim().slice(0, 120), sort); n++;
+        if (kind === 'page') reindex.add(+t.id);
+      }
+      for (const id of reindex) this.index(id);
+      for (const d of descriptions.slice(0, 500)) {
+        const text = String(d.description || '').trim().slice(0, 4000); if (!text) continue;
+        const b = this.one('SELECT id FROM books WHERE id = ? AND deleted IS NULL', +d.id); if (!b) continue;
+        this.run('UPDATE books SET description = ?, updated = ? WHERE id = ?', text, now(), b.id); n++;
       }
       for (const s of shelves.slice(0, 500)) {
         const b = this.one('SELECT id FROM books WHERE id = ? AND deleted IS NULL', +s.book_id); if (!b) continue;

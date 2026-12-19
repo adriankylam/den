@@ -299,7 +299,7 @@ const editApi = router({
   },
   'POST /api/edit/files/attach': wrap(async (req, env) => { const b = await body(req); return lib(env).attachFiles((b.ids || []).map(String).slice(0, 2000), +b.book_id); }),
   'DELETE /api/edit/files/:id': wrap((req, env, ctx, { id }) => lib(env).deleteFile(id)),
-  'POST /api/edit/tidy': wrap(async (req, env) => { const b = await body(req); return lib(env).applyTidy({ covers: Array.isArray(b.covers) ? b.covers : [], shelves: Array.isArray(b.shelves) ? b.shelves : [] }); }),
+  'POST /api/edit/tidy': wrap(async (req, env) => { const b = await body(req); return lib(env).applyTidy({ covers: Array.isArray(b.covers) ? b.covers : [], shelves: Array.isArray(b.shelves) ? b.shelves : [], descriptions: Array.isArray(b.descriptions) ? b.descriptions : [], tags: Array.isArray(b.tags) ? b.tags : [] }); }),
   'POST /api/edit/bin/:action': wrap(async (req, env, ctx, { action }) => { const b = await body(req); const L = lib(env); return action === 'restore' ? L.restore(b.kind, +b.id) : L.purge(b.kind, +b.id); }),
   'POST /api/edit/import': wrap(async (req, env) => {
     const b = await body(req); const L = lib(env);

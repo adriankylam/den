@@ -424,5 +424,11 @@ body.editing .site-foot { display: none }
 .tidy-row .cover { width: 44px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line) }
 .tidy-to small { color: var(--muted) }
 .tidy-arrow { color: var(--muted); text-align: center }
+.tidy-tags li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px }
+.tag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto }
+.tag-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px 2px 6px; font-size: 13px; background: var(--surface-2); cursor: pointer }
+.tag-chip:has(input:not(:checked)) { opacity: .55; text-decoration: line-through }
+.tidy-desc { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 2fr) }
+.tidy-desc textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; background: var(--bg); color: var(--text); font: 13.5px var(--font); resize: vertical }
 .tidy-page .row-end { margin: 4px 0 20px }
-@media (max-width: 640px) { .tidy-row { grid-template-columns: 26px 1fr; } .tidy-arrow { display: none } .tidy-to { grid-column: 2 } }
+@media (max-width: 640px) { .tidy-row, .tidy-desc { grid-template-columns: 26px 1fr; } .tidy-arrow { display: none } .tidy-to, .tidy-desc textarea { grid-column: 2 } }

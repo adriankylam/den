@@ -20,7 +20,7 @@ if (box) {
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
   };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const tile = (k) => `<label class="symbol" title="${esc(SYMBOLS[k].name)}"><input type="radio" name="cover_symbol" value="${k}"${k === current ? ' checked' : ''} aria-label="${esc(SYMBOLS[k].name)}">${line(k)}</label>`;
+  const tile = (k) => `<label class="symbol" title="${esc(SYMBOLS[k].name)}"><input type="radio" name="cover_pick" value="${k}"${k === current ? ' checked' : ''} aria-label="${esc(SYMBOLS[k].name)}">${line(k)}</label>`;
 
   const draw = (q = '') => {
     const keys = q.trim() ? search(q) : null;
@@ -32,9 +32,11 @@ if (box) {
         return ks.length ? `<h3 class="symbol-group">${g}</h3><div class="symbol-row">${ks.map(tile).join('')}</div>` : '';
       }).join('');
     }
-    // keep the chosen symbol in the form even when the search hides it
-    if (!$(`input[name="cover_symbol"][value="${current}"]`, grid)) grid.insertAdjacentHTML('beforeend', `<input type="hidden" name="cover_symbol" value="${esc(current)}">`);
   };
+  // The form sends one hidden field (cover_symbol); the radios (cover_pick) only set it, so a
+  // search that hides the chosen symbol can't lose or override the choice.
+  const value = $('[data-symbol-value]', box);
+  const set = (k) => { current = k; if (value) value.value = k; };
 
   const color = () => ($('input[name="cover_color"]:checked', form) || {}).value || '#475569';
   const show = () => {
@@ -43,9 +45,9 @@ if (box) {
     preview.innerHTML = `<span class="cover">${coverSvg(c, { uid: 'pvl' }).replace('<svg', '<svg class="cov-l"')}${coverSvg(c, { uid: 'pvd', dark: true }).replace('<svg', '<svg class="cov-d"')}</span>`;
   };
   const choose = (k, col) => {
-    current = k;
+    set(k);
     if (col) { const r = $(`input[name="cover_color"][value="${col}"]`, form); if (r) r.checked = true; }
-    const r = $(`input[name="cover_symbol"][value="${k}"]`, grid); if (r) r.checked = true; else draw($('[data-symbol-search]', box).value);
+    const r = $(`input[name="cover_pick"][value="${k}"]`, grid); if (r) r.checked = true;
     show();
   };
   const fromForm = () => ({
@@ -60,7 +62,7 @@ if (box) {
   };
 
   draw(); show();
-  grid.addEventListener('change', (e) => { if (e.target.name === 'cover_symbol') { current = e.target.value; auto = false; show(); } });
+  grid.addEventListener('change', (e) => { if (e.target.name === 'cover_pick') { set(e.target.value); auto = false; show(); } });
   for (const r of $$('input[name="cover_color"]', form)) r.addEventListener('change', () => { auto = false; show(); });
   $('[data-symbol-search]', box).addEventListener('input', (e) => draw(e.target.value));
   $('[data-suggest]', box).addEventListener('click', () => suggestNow(false));

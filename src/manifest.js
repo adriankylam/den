@@ -1,7 +1,7 @@
 // Made by tools/build.js: the hashed names of the browser files and the 18F seed. Don't edit.
 export const ASSETS = {
   "prefs.js": "/assets/prefs.1e47db2d.js",
-  "wiki.css": "/assets/wiki.6e5dfb0c.css",
+  "wiki.css": "/assets/wiki.6c0b6902.css",
   "vendor/marked.js": "/assets/vendor/marked.5d098b6b.js",
   "vendor/turndown.js": "/assets/vendor/turndown.bea8cd6a.js",
   "vendor/turndown-plugin-gfm.js": "/assets/vendor/turndown-plugin-gfm.a72c38fc.js",
@@ -14,7 +14,7 @@ export const ASSETS = {
   "manage.js": "/assets/manage.d443096d.js",
   "editor.js": "/assets/editor.8f202aa5.js",
   "import.js": "/assets/import.4ea1fd17.js",
-  "covers-pick.js": "/assets/covers-pick.c3fff233.js",
-  "tidy.js": "/assets/tidy.7d475683.js"
+  "covers-pick.js": "/assets/covers-pick.042474aa.js",
+  "tidy.js": "/assets/tidy.daac2588.js"
 };
 export const SEED = "/seed/18f.2267a599.json";
