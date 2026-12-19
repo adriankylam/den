@@ -257,9 +257,17 @@ test('Widget: next trains to the city and the weather now, in one answer', async
   assert.deepEqual(w.train.departures[0], { at: at(6), live: true, late: 2, cancelled: false, platform: '1', destination: 'Flinders Street', line: 'Hurstbridge' });
   assert.equal(w.train.departures[1].cancelled, true);
   assert.equal(w.train.disruption, 'Delays up to 10 min');
+  assert.equal(w.back.from, 'City', 'trains home come from the arrivals stop');
+  assert.equal(w.back.departures.length, 1);
+  assert.equal(w.back.departures[0].at, at(3));
   assert.equal(w.weather.temp, 22);
   assert.equal(w.weather.max, 27);
   assert.equal(w.weather.hours.length, 1);
+  assert.equal(w.weather.rainSoon, false);
+  assert.equal(w.sites, undefined, 'no dot without Kennel');
+  const w2 = widgetData(board, { ...wx, hours: [{ temp: 18, code: 2, rain: 10 }, { temp: 17, code: 61, rain: 60 }] }, now, { sites: [{ up: true }, { up: false }, { up: true }] });
+  assert.equal(w2.weather.rainSoon, true);
+  assert.deepEqual(w2.sites, { total: 3, down: 1 });
   const bad = widgetData({ error: 'Departures need a PTV key' }, null, now);
   assert.equal(bad.train.error, 'Departures need a PTV key');
   assert.equal(bad.weather, null);
