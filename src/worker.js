@@ -6,7 +6,7 @@
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { router, json, error } from './lib/http.js';
 import { verifyAccess, signinReason } from './lib/access.js';
-import { Library } from './library.js';
+import { Library, warmAllAssets } from './library.js';
 import { ASSETS, SEED } from './manifest.js';
 import * as V from './render.js';
 import * as E from './render-edit.js';
@@ -89,6 +89,7 @@ async function reader(request, env, ctx, url, who) {
     }
     if (parts[2] === 'export' && parts.length === 4) {
       if (!['epub', 'md', 'html'].includes(parts[3])) return notFound(who, path);
+      await warmAllAssets(L); // 18F books: images from R2, not 50+ asset reads
       const bytes = await L.exportBook(bslug, parts[3], who); if (!bytes) return notFound(who, path);
       return parts[3] === 'epub' ? download(`${bslug}.epub`, 'application/epub+zip', bytes) : download(`${bslug}-${parts[3] === 'md' ? 'markdown' : 'web'}.zip`, 'application/zip', bytes);
     }
@@ -425,6 +426,6 @@ export class ScoutClip extends WorkerEntrypoint {
 // Private RPC for Kennel's weekly backups (service binding SCOUT, entrypoint ScoutBackup).
 // The work runs in the Library Durable Object, which writes to the kennel-backups bucket.
 export class ScoutBackup extends WorkerEntrypoint {
-  async backup({ date } = {}) { const L = lib(this.env); await ensureSeed(this.env, L); return L.backupTo(String(date || '')); }
+  async backup({ date } = {}) { const L = lib(this.env); await ensureSeed(this.env, L); await warmAllAssets(L); return L.backupTo(String(date || '')); }
   async restore({ date } = {}) { return lib(this.env).restoreFrom(String(date || '')); }
 }

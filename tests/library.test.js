@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Library, parseQuery } from '../src/library.js';
+import { Library, parseQuery, warmAllAssets, ASSET_STEP } from '../src/library.js';
 import { buildSeed } from '../tools/seed.js';
 import { fakeCtx } from './do.js';
 
@@ -172,6 +172,31 @@ test('backupTo writes a restorable copy and a readable zip; restoreFrom puts it 
   const back = await B.restoreFrom('2026-12-20');
   assert.equal(back.pages, 246);
   assert.equal(B.search('garage', OWNER).results.length, 1);
+});
+
+test('warmAssets copies 18F images into R2 in steps so backups stay under the subrequest limit', async () => {
+  const files = new Map(); let fetches = 0;
+  const FILES = {
+    list: async ({ prefix }) => ({ objects: [...files.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })), truncated: false }),
+    put: async (k, v) => { files.set(k, Buffer.from(v)); },
+    get: async (k) => { const b = files.get(k); return b ? { arrayBuffer: async () => b } : null; },
+  };
+  const ASSETS = { fetch: async (req) => { fetches += 1; const u = new URL(req.url).pathname; return u.includes('nope') ? new Response('', { status: 404 }) : new Response(`img:${u}`, { headers: { 'content-type': 'image/png' } }); } };
+  const L = new Library(fakeCtx(), { FILES, ASSETS });
+  L.importBooks(buildSeed('.'), { mark: 'seeded-18f' });
+  const b = L.saveBook({ name: 'Odd' }); const p = L.createPage({ book_id: b.id, name: 'Gone' });
+  L.savePage({ id: p.id, name: 'Gone', html: '<p><img src="/files/18f/nope.png"></p>', base: 0 });
+  const urls = L.assetUrls();
+  assert.ok(urls.length > ASSET_STEP, 'more images than one step');
+  const first = await L.warmAssets();
+  assert.equal(first.done, false); assert.ok(fetches <= ASSET_STEP);
+  await warmAllAssets(L);
+  assert.equal(files.size, urls.length - 1, 'every image but the missing one copied');
+  const before = fetches;
+  const bytes = await L.fileBytes(urls.find((u) => !u.includes('nope')), OWNER);
+  assert.ok(bytes && fetches === before, 'read from R2, no asset fetch');
+  await warmAllAssets(L);
+  assert.equal(fetches, before + 1, 'later runs only retry the missing one');
 });
 
 test('a new book gets a cover from its name, and imports get one too', () => {

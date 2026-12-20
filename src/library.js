@@ -38,6 +38,20 @@ const SCHEMA = [
   `CREATE VIRTUAL TABLE IF NOT EXISTS pages_fts USING fts5(name, text, tags, page_id UNINDEXED, tokenize = 'porter unicode61 remove_diacritics 2')`,
 ];
 
+// 18F images copied from the static assets into the files bucket (see warmAssets).
+export const ASSET_STEP = 30; // ASSETS reads per call: under the free plan's 50 subrequests
+export const assetKey = (url) => `assets${url}`;
+
+// Calls warmAssets() until every 18F image is in R2 (each call is its own invocation).
+export async function warmAllAssets(L) {
+  const skip = [];
+  for (let i = 0; i < 40; i += 1) {
+    const r = await L.warmAssets({ skip });
+    skip.push(...(r.missing || []));
+    if (r.done) return;
+  }
+}
+
 export class Library extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -908,8 +922,46 @@ export class Library extends DurableObject {
   async fileBytes(url, who) {
     const m = /^\/files\/([A-Za-z0-9_-]{8,40})\//.exec(url || '');
     if (m && this.env.FILES) { if (!this.file(m[1], who)) return null; const o = await this.env.FILES.get(`files/${m[1]}`); return o ? new Uint8Array(await o.arrayBuffer()) : null; }
-    if (url && url.startsWith('/files/18f/') && this.env.ASSETS) { const r = await this.env.ASSETS.fetch(new Request(`https://assets${url}`)); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; }
+    if (url && url.startsWith('/files/18f/')) {
+      // A copy made by warmAssets() first: an R2 read, not one of the 50 subrequests.
+      const c = this.env.FILES && await this.env.FILES.get(assetKey(url)); if (c) return new Uint8Array(await c.arrayBuffer());
+      if (this.env.ASSETS) { const r = await this.env.ASSETS.fetch(new Request(`https://assets${url}`)); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; }
+    }
     return null;
+  }
+
+  // The 18F guides' images are static assets. Reading one goes through the ASSETS binding,
+  // and a free Worker may make only 50 such subrequests per invocation, so a backup or export
+  // that read all 69 at once failed with "Too many subrequests". R2 calls have a separate
+  // allowance of 1,000. warmAssets() copies the images into the files bucket
+  // (assets/files/18f/...) ASSET_STEP at a time; call it until done, each call being a fresh
+  // Durable Object invocation, and fileBytes() then reads them from R2. Kennel's mirror only
+  // copies files/, so these copies are not backed up twice (they are in the repo anyway).
+  assetUrls() {
+    const set = new Set();
+    for (const r of this.all('SELECT html, markdown FROM pages WHERE deleted IS NULL')) {
+      for (const s of [r.html, r.markdown]) for (const m of String(s || '').matchAll(/\/files\/18f\/[^"'()\s<>]+/g)) set.add(m[0]);
+    }
+    return [...set].sort();
+  }
+  async warmAssets({ skip = [] } = {}) {
+    if (!this.env.FILES || !this.env.ASSETS) return { done: true, copied: 0, missing: [] };
+    const have = new Set(); let cursor;
+    do {
+      const page = await this.env.FILES.list({ prefix: 'assets/files/18f/', cursor });
+      for (const o of page.objects) have.add(o.key);
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+    const skipped = new Set(skip);
+    const todo = this.assetUrls().filter((u) => !have.has(assetKey(u)) && !skipped.has(u));
+    const missing = []; let copied = 0;
+    for (const u of todo.slice(0, ASSET_STEP)) {
+      const r = await this.env.ASSETS.fetch(new Request(`https://assets${u}`));
+      if (!r.ok) { missing.push(u); continue; }
+      await this.env.FILES.put(assetKey(u), await r.arrayBuffer(), { httpMetadata: { contentType: r.headers.get('content-type') || 'application/octet-stream' } });
+      copied += 1;
+    }
+    return { done: todo.length <= ASSET_STEP, copied, missing };
   }
   async exportBook(slug, fmt, who) {
     const r = this.bookFull(slug, who); if (!r) return null;
