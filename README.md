@@ -6,6 +6,8 @@ Status of the servers at home, at **sheepdog.adrianlam.com** behind Cloudflare A
 - **The Worker** (`src/`) keeps the latest report, 30 days of history and a year of activity in one Durable Object. Its alarm raises "Home is offline" when no report arrives for 5 minutes.
 - **The page** (`public/`) is an empty shell. All data comes from `/api/v1/*`, which needs a valid Access sign-in for the allowed email.
 
+**Kennel** shows a Home servers card from `SheepdogSummary` (`src/kennel-entry.js`), over a service binding. It can only read a short summary, and isn't reachable from the web.
+
 ## What leaves home
 
 Names of hosts, stacks, containers and app checks, their state, and CPU, memory, disk and download figures. Never IP addresses, MAC addresses, web addresses, or keys: `reporter/src/clean.js` checks each report and holds it back if one gets through. UniFi isn't read at all. Uptime Kuma's checks are sent by name, so keep network devices off its `homepage` status page.
