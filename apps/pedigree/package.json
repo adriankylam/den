@@ -7,5 +7,8 @@
     "test": "node --import ../../packages/testing/cf-shim.mjs --test --no-warnings tests/*.test.js",
     "dev": "npm run --silent web && node --import ../../packages/testing/cf-shim.mjs tests/serve.mjs",
     "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/pedigree-dry"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
   }
 }

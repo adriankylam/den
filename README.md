@@ -23,8 +23,9 @@ npm run check            # a trial build of every app (wrangler deploy --dry-run
 ```
 
 An app imports shared code by relative path, for example `../../../packages/kit/http.js`, and
-wrangler bundles it. An app that uses npm packages has its own `package-lock.json`, and `npm test`
-installs them the first time.
+wrangler bundles it. Each app has its own `package-lock.json`, and `npm test` installs from it the first
+time. It pins `wrangler`, the tool that deploys, so a deploy never picks up a new version by itself:
+Dependabot proposes updates monthly.
 
 Files a page loads (`packages/web/public`) have to sit in the app's own `public/`, so the app's
 `wrangler.jsonc` copies them in before each deploy (`npm run web`); they are never committed there.
@@ -39,6 +40,8 @@ Workers Builds deploys each app from `main`. Per app (Settings > Builds):
 | Deploy command | `npx wrangler deploy` |
 | Build watch paths, include | `apps/<name>/*`, `packages/*` |
 | Previews Base tab: Builds for Preview branches | Off (GitHub runs the tests and trial builds) |
+
+`main` only takes a pull request whose `test` check passed (Settings > Rules).
 
 ## Shared code during the move
 

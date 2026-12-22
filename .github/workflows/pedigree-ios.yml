@@ -138,13 +138,13 @@ jobs:
 
   # Sends a Howl alert once Apple has processed the build and it can be installed from
   # TestFlight (5-15 minutes after the upload), with what changed since the last build; or a
-  # high-priority one if the build failed or never got there. Needs the HOWL_TOKEN secret (a
+  # high-priority one if the build failed, was cancelled (no free Mac) or never got there. Needs the HOWL_TOKEN secret (a
   # Howl app token); without it the job only logs. Runs on Linux, which just waits.
   howl:
     needs: [build, testflight]
     if: >-
       always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
-      (needs.build.result == 'failure' || needs.testflight.result == 'failure' || needs.testflight.outputs.uploaded == 'true')
+      (contains(fromJSON('["failure", "cancelled"]'), needs.build.result) || contains(fromJSON('["failure", "cancelled"]'), needs.testflight.result) || needs.testflight.outputs.uploaded == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 55
     permissions:
@@ -169,14 +169,14 @@ jobs:
           { echo 'CHANGES<<CHANGES_END'; cat "$RUNNER_TEMP/changes.txt"; echo 'CHANGES_END'; } >> "$GITHUB_ENV"
       - name: Wait for TestFlight and tell Howl
         env:
-          UPLOAD: ${{ needs.testflight.outputs.uploaded == 'true' && 'success' || needs.build.result == 'failure' && 'tests' || 'failure' }}
+          UPLOAD: ${{ needs.testflight.outputs.uploaded == 'true' && 'success' || needs.build.result == 'failure' && 'tests' || (needs.build.result == 'cancelled' || needs.testflight.result == 'cancelled') && 'cancelled' || 'failure' }}
           APP_NAME: Pedigree
           BUNDLE_ID: com.adrianlam.pedigree
           HOWL_URL: https://howl.lamaservers.com
-          BUILD: ${{ needs.testflight.outputs.build }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           HOWL_TOKEN: ${{ secrets.HOWL_TOKEN }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: node ../../tools/testflight-howl.mjs
+        # The build number again: the upload job can't pass it on when it never started.
+        run: BUILD=$((GITHUB_RUN_NUMBER + 100)) node ../../tools/testflight-howl.mjs

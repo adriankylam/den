@@ -1,13 +1,13 @@
 name: test
 on:
   # Pushes to main, plus every PR (a plain "push:" ran every branch push, and
-  # PR pushes twice). Changes that only touch docs (Markdown, docs/, the
-  # licence, Dependabot's config) skip the run: nothing in them is tested.
+  # PR pushes twice). Every PR, whatever it touches: main only takes a PR whose
+  # "test" check passed, and GitHub would wait forever for a run that was
+  # skipped. Pushes to main that only touch docs or iPhone code do skip it.
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**', 'apps/*/ios/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', 'apps/*/ios/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
   workflow_dispatch:
 
 # A newer push to the same PR (or to main) cancels the run still going for
