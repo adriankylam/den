@@ -48,18 +48,18 @@ the columns on the import screen and save the layout.
 
 ```sh
 npm test                      # API and parser tests (Node 22+, no packages)
-DEMO=1 node --import ./tests/cf-shim.mjs .github/serve.mjs # http://localhost:8787 with made-up demo data
+DEMO=1 npm run dev            # http://localhost:8787 with made-up demo data
 npm run check                 # style check, kit check, wrangler dry run
 ```
 
-GitHub Actions are off for now, so run `npm test` and `npm run check` before pushing.
-Workers Builds deploys `main`.
+Workers Builds deploys `main` from this folder (settings: the repository's README). Shared
+browser files are copied into `public/` by `npm run web`, which a deploy runs by itself.
 
 ## Setup (Cloudflare)
 
 1. D1 database `stash`: put its id in `wrangler.jsonc` (`database_id`).
 2. R2 bucket `stash-files` (optional: without it, attachments are off).
-3. Worker `stash` from this repo (Workers Builds), on a custom domain, with no workers.dev or
+3. Worker `stash` from this folder (Workers Builds), on a custom domain, with no workers.dev or
    preview URLs.
 4. A Cloudflare Access application for the whole domain (your email only).
 5. Worker secrets: `ACCESS_TEAM`, `ACCESS_AUD`, `ALLOWED_EMAIL`, and optionally `UP_TOKEN`

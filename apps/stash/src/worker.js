@@ -3,13 +3,13 @@
 // Everything is private: there are no public or shared links. No cron, no queues: due
 // recurring transactions and exchange rates are done on the first page load of each day.
 
-import { error } from './lib/http.js';
-import { verifyAccess, signinReason, reasonCode } from './lib/access.js';
+import { error } from '../../../packages/kit/http.js';
+import { verifyAccess, signinReason, reasonCode } from '../../../packages/kit/access.js';
 import { ensureSchema } from './db.js';
 import { makeApi } from './api.js';
-import { isLocal, ownPage, limited } from './lib/web.js';
+import { isLocal, ownPage, limited } from '../../../packages/kit/web.js';
 import { stashToday } from './today.js';
-import { recordTime } from './lib/timespent.js';
+import { recordTime } from '../../../packages/kit/timespent.js';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { subscriptionAlerts, subscriptionList, importRenewals } from './subs.js';
 

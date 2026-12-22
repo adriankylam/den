@@ -1,6 +1,6 @@
 // The private API (/api/v1/*), called only by the Stash page after Access has let the person
 // in (src/worker.js checks that first). Amounts are cents, dates 'YYYY-MM-DD', months 'YYYY-MM'.
-import { router, json, error } from './lib/http.js';
+import { router, json, error } from '../../../packages/kit/http.js';
 import { today as todayIn, isDate, isMonth, addMonth, addDays, nextAfter, DEFAULT_TZ } from '../public/assets/dates.js';
 import { runRules, matches, applyActions } from '../public/assets/rules.js';
 import {

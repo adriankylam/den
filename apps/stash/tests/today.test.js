@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stashToday, monthIn } from '../src/today.js';
 import { StashSubs } from '../src/worker.js';
-import { FakeD1 } from './d1.js';
+import { FakeD1 } from '../../../packages/testing/d1.js';
 import { resetSchemaCache } from '../src/db.js';
 
 function fakeDb(rules) {

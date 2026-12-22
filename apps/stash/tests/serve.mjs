@@ -1,15 +1,15 @@
 // Local server for trying Stash: public/ as static files and the real Worker (src/worker.js)
 // on an in-memory database and file store. No outside network.
-//   node .github/serve.mjs            -> http://localhost:8787 (signed in as me@example.com)
-//   DEMO=1 node .github/serve.mjs     -> with made-up demo data (tests/demo.js)
+//   npm run dev            -> http://localhost:8787 (signed in as me@example.com)
+//   DEMO=1 npm run dev     -> with made-up demo data (tests/demo.js)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from '../src/worker.js';
 import { resetSchemaCache } from '../src/db.js';
-import { FakeD1 } from '../tests/d1.js';
-import { fakeR2 } from '../tests/helpers.js';
+import { FakeD1 } from '../../../packages/testing/d1.js';
+import { fakeR2 } from './helpers.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.txt': 'text/plain' };
@@ -54,7 +54,7 @@ export function serve(env, port = 0) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const env = makeEnv({ signedIn: !process.env.SIGNED_OUT });
-  if (process.env.DEMO) await (await import('../tests/demo.js')).seed(env);
+  if (process.env.DEMO) await (await import('./demo.js')).seed(env);
   const server = await serve(env, Number(process.env.PORT || 8787));
   console.log(`Stash on http://localhost:${server.address().port}`);
 }

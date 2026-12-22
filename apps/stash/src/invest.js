@@ -2,7 +2,7 @@
 // classifications. The page does the maths (public/assets/perf.js); the Worker stores
 // things, fetches prices and keeps the cash side in step: a buy or sell is a transfer between
 // the cash account and the portfolio's own account, a dividend is income, a fee is spending.
-import { json } from './lib/http.js';
+import { json } from '../../../packages/kit/http.js';
 import { Bad, newId, loadContext, normalize, insertStmts, deleteStmts } from './ledger.js';
 import { isDate, addDays, today as todayIn, DEFAULT_TZ } from '../public/assets/dates.js';
 import { TRADE_TYPES, TRADE_LABEL, cashEffect } from '../public/assets/perf.js';

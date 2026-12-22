@@ -6,6 +6,8 @@
   "name": "stash",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-09",
+  // Shared browser files (packages/web) are copied into public/ before every deploy.
+  "build": { "command": "npm run --silent web" },
   // Serve only on the custom domain (added in the dashboard, not here; see the routes
   // gotcha in the app kit README): no *.workers.dev or preview URLs.
   "workers_dev": false,
@@ -27,7 +29,7 @@
     { "binding": "FILES", "bucket_name": "stash-files" }
   ],
   // Per-person API limit. Namespace ids are unique across Adrian's apps (49xx = Stash).
-  // Time spent per person (src/lib/timespent.js), read by Kennel. Created on first write.
+  // Time spent per person (packages/kit/timespent.js), read by Kennel. Created on first write.
   "analytics_engine_datasets": [{ "binding": "TIME", "dataset": "app_time" }],
   "ratelimits": [
     { "name": "API_LIMIT", "namespace_id": "4901", "simple": { "limit": 600, "period": 60 } }
