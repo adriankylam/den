@@ -992,6 +992,7 @@ function quickFind() {
   // The other apps are asked once typing stops, from three characters, to keep database reads low.
   let appSeq = 0;
   const searchApps = debounce(async () => {
+    if (!d.isConnected) return; // closed while waiting
     const q = input.value.trim();
     const my = ++appSeq;
     if (q.length < 3) { if (apps.length) { apps = []; draw(); } return; }

@@ -71,6 +71,7 @@ async function newPage(viewport, extra = {}) {
   await page.keyboard.type('smoke');
   await page.waitForSelector('.de-find .de-mi', { timeout: 3000 }).catch(() => fail('find shows nothing'));
   await page.keyboard.press('Escape');
+  await page.waitForSelector('.de-find', { state: 'detached' }); // or the next Ctrl+K is ignored
   ok('find');
 
   // The same box searches the owner's other apps, and says when one doesn't answer.
@@ -79,6 +80,7 @@ async function newPage(viewport, extra = {}) {
   env.CHOW = { async search({ q }) { return { ok: true, results: q === 'bali' ? [{ kind: 'Trip', title: 'Bali <b>2027</b>', text: '2 Jan', url: 'https://satchel.adrianlam.com/#/trips/t1' }] : [] }; } };
   env.STASH = { async search() { throw new Error('down'); } };
   await page.keyboard.press('Control+KeyK');
+  await page.waitForSelector('.de-find input:focus');
   await page.keyboard.type('bali');
   const row = page.locator('.de-find .de-mi', { hasText: 'Bali <b>2027</b>' });
   await row.waitFor({ timeout: 4000 }).catch(() => fail('find does not show the other apps'));
