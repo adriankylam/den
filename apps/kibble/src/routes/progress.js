@@ -26,8 +26,8 @@
 // deleted by the daily cron. Table: migrations/0001_progress.sql, which the
 // Worker also runs itself (CREATE ... IF NOT EXISTS) the first time it needs
 // the database, so a deploy needs no manual migration step.
-import { guardPaused, retryAfter } from '../lib/guard.js';
-import { json as kitJson, error as kitError } from '../lib/http.js';
+import { guardPaused, retryAfter } from '../../../../packages/kit/guard.js';
+import { json as kitJson, error as kitError } from '../../../../packages/kit/http.js';
 
 // Extra hardening on every answer (the kit already sets Content-Type and
 // Cache-Control: no-store).
@@ -160,7 +160,7 @@ export const read = withSave(async (request, env, url, idHash) => {
 export const write = withSave(async (request, env, url, idHash) => {
   const bad = badWrite(request, url);
   if (bad) return bad;
-  // Kennel's cost guard (src/lib/guard.js): D1 is nearly used up for the day and Kibble sync is a
+  // Kennel's cost guard (packages/kit/guard.js): D1 is nearly used up for the day and Kibble sync is a
   // big part of it, so saves wait (games keep progress on the device and sync later). Reading a
   // save still works, so a new device can restore.
   const paused = await guardPaused(env, 'kibble:sync');

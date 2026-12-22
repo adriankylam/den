@@ -1,4 +1,4 @@
-// Kibble checks on top of .github/smoke.mjs. Called once per page, size and theme.
+// Kibble checks on top of packages/testing/site-smoke.mjs. Called once per page, size and theme.
 //   - every page shows the Kibble header (icon + name linking home) with the same game switch, the right
 //     game marked, the app switcher in the top-right corner, and ?solo hides
 //     them;

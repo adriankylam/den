@@ -2,9 +2,9 @@
 // running this script; the Worker only answers /api/* (see "run_worker_first"
 // in wrangler.jsonc); it has no cron (idle saves are cleared when a new sync code is
 // made). Every endpoint is listed in
-// ROUTES. lib/http.js is the shared kit's copy (mini-apps-shared kit/http.js);
+// ROUTES. packages/kit/http.js is the shared kit's router;
 // don't edit it here.
-import { router } from './lib/http.js';
+import { router } from '../../../packages/kit/http.js';
 import * as progress from './routes/progress.js';
 
 export const ROUTES = {

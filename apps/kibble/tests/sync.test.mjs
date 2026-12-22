@@ -234,7 +234,7 @@ test('worker: has no cron trigger (the account has no free slot)', async () => {
 });
 
 test("worker: Kennel's cost guard pauses saves (reads still work), and fails open", async () => {
-  const { resetGuardCache } = await import('../src/lib/guard.js');
+  const { resetGuardCache } = await import('../../../packages/kit/guard.js');
   const { id, key } = await core.derive(core.newCode());
   const box = await core.pack({ v: 1, data: { 'sudoku:prefs': '1' }, times: {} }, key);
   resetGuardCache();

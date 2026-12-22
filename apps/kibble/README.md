@@ -17,7 +17,7 @@ Add `?solo` to any game's address to show just the game, with no header (for exa
 
 ## Run it locally
 
-Plain HTML, CSS and JavaScript, with no build step and nothing to install.
+Plain HTML, CSS and JavaScript, with nothing to install. The one build step, `npm run web`, copies the shared template in from `packages/web` and runs before every deploy.
 
 ```sh
 npm run dev        # wrangler dev: static files with their _headers, plus the /api Worker
@@ -31,9 +31,9 @@ Then open http://localhost:8000.
 | `public/index.html`, `css/`, `js/` | Fetch |
 | `public/<game>/` | Each other game, with its rules in their own file (for example `mines.js`, `cards.js`, `nonogram.js`) and the page code in `app.js` |
 | `public/common/` | The Kibble header and game switch, the shared game title row (`game-head.*.css`), `?solo` and service worker registration |
-| `public/shared/` | The shared mini-apps template (see below). Don't edit here |
+| `public/shared/` | The shared mini-apps template (see below), put there by `npm run web` and never committed |
 | `public/common/sync.*.js` | Sync across devices: change times for every save, merging, encryption and the sync panel |
-| `src/` | The Worker, which only runs for `/api/*`: `worker.js` (route table), `routes/progress.js` (sync store), `lib/http.js` |
+| `src/` | The Worker, which only runs for `/api/*`: `worker.js` (route table), `routes/progress.js` (sync store) |
 | `migrations/` | D1 schema for the sync store |
 | `public/sw.js`, `public/_headers` | Offline cache, and cache rules (versioned files for a year, pages always rechecked) |
 | `tools/` | Builders for the Nonogram chapters and pools and the Letters word lists (see `tools/README.md`) |
@@ -50,14 +50,14 @@ New games use the shared title row in `public/common/game-head.*.css`: title and
 ```sh
 npm test
 npm install --no-save playwright-core
-node .github/smoke.mjs public .github/smoke-extra.mjs ,letters/,sudoku/,nonograms/,minesweeper/,solitaire/,mahjong/,2048/
+npm run smoke      # every game in headless Chrome
 ```
 
-The smoke test opens every game in headless Chrome (desktop and phone, light and dark) and fails on any console error; `smoke-extra.mjs` checks the header, `?solo`, and plays a quick round of Mines, Nonograms, Letters, Solitaire and Mahjong by touch. Set `CHROME_PATH` if Chrome isn't in the usual place. GitHub Actions runs both on every push (`.github/workflows/test.yml`).
+The smoke test opens every game in headless Chrome (desktop and phone, light and dark) and fails on any console error; `smoke-extra.mjs` checks the header, `?solo`, and plays a quick round of Mines, Nonograms, Letters, Solitaire and Mahjong by touch. Set `CHROME` if Chrome isn't in the usual place. GitHub Actions runs both on every push (`.github/workflows/test.yml`).
 
 ## Deploy
 
-The Cloudflare Worker `kibble` (`wrangler.jsonc`): static assets from `public/`, plus `src/worker.js` for `/api/*` only. Workers Builds deploys every push to `main`; a merge is live in a minute or two. There is no workers.dev address and no preview URLs. Workers Builds doesn't build other branches, so CI runs `npx wrangler deploy --dry-run`.
+The Cloudflare Worker `kibble` (`wrangler.jsonc`): static assets from `public/`, plus `src/worker.js` for `/api/*` only. Workers Builds deploys it from `apps/kibble` on every push to `main`; a merge is live in a minute or two. There is no workers.dev address and no preview URLs. Workers Builds doesn't build other branches, so CI runs `npx wrangler deploy --dry-run`.
 
 **Database.** D1 database `kibble-sync`, bound as `DB`. The Worker creates its tables and triggers on first use (the same SQL as `migrations/`), so a deploy needs no manual step. For later schema changes, add a file to `migrations/` and apply it with `npx wrangler d1 migrations apply DB --remote` (or set the Workers Builds deploy command to `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`). Rate limits (`READ_LIMIT`, `WRITE_LIMIT`, `CREATE_LIMIT`) need no setup. There is no cron (the account's 5 free cron slots are all used): saves no device has changed for 180 days are deleted when a new sync code is made, and a `totals` row keeps the number of saves so the 1,000-save check reads one row.
 
@@ -77,7 +77,7 @@ None. The sync store needs no keys, and the encryption key never leaves the brow
 
 ## Shared look
 
-The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `public/shared/` is a copy made by its `sync.sh`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied. The icons in `public/icons/` are the adrianlam.com dog with Kibble's badge, made by the template's icon generator. Apps carry no GitHub links; credits go in the `?` dialog.
+The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `public/shared/` comes from `packages/web`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied. The icons in `public/icons/` are the adrianlam.com dog with Kibble's badge, made by the template's icon generator. Apps carry no GitHub links; credits go in the `?` dialog.
 
 ## Credits and licence
 

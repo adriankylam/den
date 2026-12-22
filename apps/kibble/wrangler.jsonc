@@ -6,6 +6,8 @@
   // fails; rename it in both places together.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "kibble",
+  // Copies the shared template into public/ (packages/web) before every deploy.
+  "build": { "command": "npm run --silent web" },
   "observability": { "enabled": true }, // Workers Logs (free tier): lets you investigate misuse
   "main": "src/worker.js",
   "compatibility_date": "2026-12-09",
@@ -37,7 +39,7 @@
   // made. The free plan allows 5 cron triggers per account and they are all used. Keep the
   // empty list: leaving "triggers" out would make wrangler keep the old daily trigger.
   "triggers": { "crons": [] },
-  // Kennel's cost guard (src/lib/guard.js): asks Collar whether sync saves are paused because
+  // Kennel's cost guard (packages/kit/guard.js): asks Collar whether sync saves are paused because
   // D1 is nearly used up and Kibble is driving it. RPC only; fails open.
   "services": [{ "binding": "GUARD", "service": "collar", "entrypoint": "CollarGuard" }]
 }
