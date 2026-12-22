@@ -44,4 +44,6 @@ jobs:
           restore-keys: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-
       - run: npm test
       - run: node .github/mini-style-check.mjs
-      - run: npx --yes --prefer-offline wrangler@4 deploy --dry-run
+      - run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          npx wrangler deploy --dry-run
