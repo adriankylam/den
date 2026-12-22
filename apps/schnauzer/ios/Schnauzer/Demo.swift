@@ -1,9 +1,11 @@
-#if DEBUG
 import Foundation
 
-/// Made-up data for the screenshots GitHub takes: launch with "-demo good" or "-demo problems",
-/// "-tab stacks" to pick the tab, and "-server \"Server A\"" to open a server. Not in release builds.
+/// Made-up data: for looking around before linking, and for the screenshots GitHub takes. In debug
+/// builds, launch with "-demo good" or "-demo problems", "-tab stacks" to pick the tab, and
+/// "-server \"Server A\"" to open a server.
 struct Demo {
+    static let link = PairLink(server: URL(string: "https://schnauzer.example.com")!, token: "", name: "iPhone")
+
     let link: PairLink
     let status: Status
     let tab: Model.Tab
@@ -15,8 +17,7 @@ struct Demo {
             return args[i + 1]
         }
         guard let kind = value("-demo") else { return nil }
-        return Demo(link: PairLink(server: URL(string: "https://schnauzer.example.com")!, token: "", name: "iPhone"),
-                    status: sample(problems: kind == "problems"), tab: value("-tab").flatMap(Model.Tab.init) ?? .overview, server: value("-server"))
+        return Demo(link: link, status: sample(problems: kind == "problems"), tab: value("-tab").flatMap(Model.Tab.init) ?? .overview, server: value("-server"))
     }
 
     static func sample(problems: Bool) -> Status {
@@ -50,4 +51,3 @@ struct Demo {
         }
     }
 }
-#endif

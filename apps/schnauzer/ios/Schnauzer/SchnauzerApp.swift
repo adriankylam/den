@@ -33,7 +33,7 @@ final class Model: ObservableObject {
     @Published var path: [String] = [] // servers opened from the overview
     enum Tab: String { case overview, stacks, downloads, activity }
 
-    private let demo: Bool
+    @Published private(set) var demo = false // showing made-up data; nothing is sent or saved
     private var loading = false
 
     init() {
@@ -47,7 +47,6 @@ final class Model: ObservableObject {
             return
         }
         #endif
-        demo = false
         link = Keychain.load()
         if link != nil { status = Self.saved() }
     }
@@ -57,6 +56,7 @@ final class Model: ObservableObject {
     @discardableResult
     func pair(with text: String) -> Bool {
         guard let parsed = PairLink.parse(text) else { return false }
+        demo = false
         Keychain.save(parsed)
         status = nil; failed = false; notice = nil; tab = .overview; path = []
         link = parsed
@@ -82,16 +82,28 @@ final class Model: ObservableObject {
     }
 
     func history(host: String, hours: Int) async throws -> [Point] {
-        #if DEBUG
         if demo { return Demo.points(hours: hours) }
-        #endif
         guard let link else { throw SchnauzerError.notLinked }
         return try await APIClient(link: link).history(host: host, hours: hours)
     }
 
+    /// Looks around with made-up data, before linking.
+    func showSample() {
+        guard link == nil else { return }
+        demo = true; failed = false; notice = nil; tab = .overview; path = []
+        status = Demo.sample(problems: true)
+        link = Demo.link
+    }
+
+    func leaveSample() {
+        guard demo else { return }
+        link = nil; status = nil; path = []
+        demo = false
+    }
+
     /// Unlinks here and, when it can be reached, on the server too.
     func unlink() async {
-        guard let link else { return }
+        guard let link, !demo else { return }
         let told = (try? await APIClient(link: link).unlink()) != nil
         forget(because: told ? nil : "Unlinked on this iPhone. Schnauzer couldn’t be reached, so remove it on the web page too.")
     }
