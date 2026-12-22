@@ -9,14 +9,17 @@
 //                  { binding: "COLLAR", service: "collar", entrypoint: "CollarApp",
 //                    props: { app: "pedigree" } }
 //   CollarAdmin  for Kennel's People tab only: everyone, every app, groups, audit log.
+//   CollarGuard  for any app: which heavy features Kennel's cost guard has paused (src/guard.js).
+//                  { binding: "GUARD", service: "collar", entrypoint: "CollarGuard" }
 //
-// Every method returns { ok: true, ... } or { ok: false, status, code, error }.
+// Every CollarApp and CollarAdmin method returns { ok: true, ... } or { ok: false, status, code, error }.
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { ensureSchema } from './db.js';
 import { APPS } from './apps.js';
 import * as store from './store.js';
 import * as devices from './devices.js';
+import { pauseFlags } from './guard.js';
 import { syncAccessGroup, signOutEverywhere } from './access-sync.js';
 
 async function run(env, fn) {
@@ -39,6 +42,11 @@ async function afterAccessChange(env, email = null) {
   const out = { access };
   if (email) out.signout = await signOutEverywhere(env, email).catch((e) => ({ ok: false, code: 'api_error', error: String(e) }));
   return out;
+}
+
+export class CollarGuard extends WorkerEntrypoint {
+  // { [feature]: { until, reason, by } }, read by packages/kit/guard.js. Nothing private.
+  flags() { return pauseFlags(this.env); }
 }
 
 export class CollarApp extends WorkerEntrypoint {

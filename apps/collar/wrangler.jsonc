@@ -1,5 +1,5 @@
 // Collar: people, groups and roles for Adrian's apps (see README). No public address at all:
-// other Workers call it through service bindings (entrypoints CollarApp and CollarAdmin).
+// other Workers call it through service bindings (entrypoints CollarApp, CollarAdmin and CollarGuard).
 {
   "name": "collar",
   "main": "src/worker.js",
@@ -12,5 +12,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "collar", "database_id": "39a9b984-c23c-4b80-8f16-2b1df00368aa" }
   ],
+  // Kennel's small settings store (KV namespace "kennel"). Collar only reads guard:flags from it.
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "88d659e71aea40538cfe15266b68762b" }],
   "observability": { "enabled": true }
 }
