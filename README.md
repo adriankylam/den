@@ -12,7 +12,7 @@ every app here.
 | `packages/checks/` | The shared look and setup checks |
 | `packages/testing/` | Test helpers: a D1 stand-in and a `cloudflare:workers` shim |
 
-Collar, Stash, Howl and Pedigree are here so far. The other apps are still in their own repositories.
+Collar, Stash, Howl, Pedigree and Satchel are here so far. The other apps are still in their own repositories.
 
 ## Work on it
 

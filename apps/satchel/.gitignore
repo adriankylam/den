@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+# Put here by npm run web, from packages/web
+public/shared/
+public/assets/timespent.js
+.github/mini-shared.sha256

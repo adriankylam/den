@@ -1,0 +1,16 @@
+{
+  "name": "chow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "web": "node ../../packages/web/copy.mjs shared assets/timespent.js",
+    "test": "node --import ../../packages/testing/cf-shim.mjs --test --no-warnings tests/*.test.js",
+    "dev": "npx --yes wrangler@4 dev",
+    "serve": "npm run --silent web && node --import ../../packages/testing/cf-shim.mjs tests/serve.mjs",
+    "smoke": "npm run --silent web && node --no-warnings --import ../../packages/testing/cf-shim.mjs tests/smoke.mjs",
+    "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/chow-dry"
+  },
+  "dependencies": {
+    "postal-mime": "^4.2.1"
+  }
+}
