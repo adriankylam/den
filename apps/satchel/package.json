@@ -1,0 +1,15 @@
+{
+  "name": "chow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --import ./tests/cf-shim.mjs --test --no-warnings tests/*.test.js",
+    "dev": "npx --yes wrangler@4 dev",
+    "serve": "node --import ./tests/cf-shim.mjs .github/serve.mjs",
+    "smoke": "node --no-warnings --import ./tests/cf-shim.mjs .github/smoke.mjs",
+    "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/chow-dry"
+  },
+  "dependencies": {
+    "postal-mime": "^4.2.1"
+  }
+}
