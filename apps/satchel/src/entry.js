@@ -6,13 +6,13 @@
 //              services: [{ binding: "CHOW", service: "satchel", entrypoint: "ChowSave" }]
 //   ChowShop   Dogear's Shopping tab: lists(), list(id), rev(id), add(id, text), tick(itemId, checked), remove(itemId)
 //              services: [{ binding: "CHOW", service: "satchel", entrypoint: "ChowShop" }]
-//   ChowClock  Durable Object that wakes once per due webhook (no cron needed).
+//   ChowClock  Durable Object that wakes for webhooks, flight-day checks and leave-now alerts (no cron needed).
 // Every method returns { ok: true, ... } or { ok: false, code, error, status }.
 
 import { WorkerEntrypoint, DurableObject } from 'cloudflare:workers';
 import { ensureSchema, parseJSON } from './db.js';
 import { households, localDay } from './util.js';
-import { tz, nextDue, runDue } from './households.js';
+import { tz, nextDue, runDue, reschedule } from './households.js';
 import { plansBetween, shift } from './plans.js';
 import { scrape } from './scrape.js';
 import { saveRecipe, fetchImage, addTimeline } from './library.js';
@@ -24,6 +24,7 @@ import { ORIGIN } from './origin.js';
 import { tripsFeed } from './tripsfeed.js';
 import { usage } from './travel.js';
 import { nextFlightCheck, runFlightChecks } from './flightwatch.js';
+import { runLeaveAlerts } from './leavewatch.js';
 
 async function run(env, fn) {
   try {
@@ -103,11 +104,23 @@ export async function mealsAhead(env, { household, days = 7, now = Date.now() } 
   };
 }
 
+// The clock keeps itself going, but something has to start it. The dashboards ask for trips all
+// day, so that does (once per isolate).
+let started = false;
+function startClock(env, ctx) {
+  if (started || !env.CLOCK) return;
+  started = true;
+  ctx.waitUntil(reschedule(env));
+}
+
 export class ChowHome extends WorkerEntrypoint {
   // { household, days } -> { household, today, meals: [{ day, type, title, note, recipe: { name, url, totalMin } }], url }
   meals(opts = {}) { return run(this.env, () => mealsAhead(this.env, opts)); }
   // { household } -> { trips: [next ones], soon: [today/tomorrow stops with leaveBy], away: [{ name, start, end }], url }
-  trips(opts = {}) { return run(this.env, () => tripsFeed(this.env, opts)); }
+  trips(opts = {}) {
+    startClock(this.env, this.ctx);
+    return run(this.env, () => tripsFeed(this.env, opts));
+  }
   // Google Maps and PTV calls this month vs Google's free monthly caps (Kennel's usage card).
   usage() { return run(this.env, () => usage(this.env)); }
   // One call for everything Satchel adds to Kennel's weekly digest:
@@ -166,21 +179,28 @@ export class ChowSave extends WorkerEntrypoint {
   }
 }
 
-// One instance ("clock"): its alarm is set to the next webhook or flight-day check due time.
+// One instance ("clock"): its alarm is set to the next webhook, flight-day check or look for
+// leave-now alerts, whichever comes first.
 export class ChowClock extends DurableObject {
   async schedule() {
     await ensureSchema(this.env.DB);
     const hooks = await nextDue(this.env);
     const flight = await nextFlightCheck(this.env).catch(() => null);
-    const t = hooks == null ? flight : flight == null ? hooks : Math.min(hooks, flight);
-    if (t == null) await this.ctx.storage.deleteAlarm();
-    else await this.ctx.storage.setAlarm(t);
+    const leave = this.env.HOWL ? await this.ctx.storage.get('leaveNext') || Date.now() : null;
+    const times = [hooks, flight, leave].filter((t) => t != null);
+    if (!times.length) { await this.ctx.storage.deleteAlarm(); return null; }
+    const t = Math.min(...times);
+    await this.ctx.storage.setAlarm(t);
     return t;
   }
   async alarm() {
     await ensureSchema(this.env.DB);
     await runDue(this.env);
     await runFlightChecks(this.env).catch((e) => console.warn('flight checks', e && e.message));
+    if (this.env.HOWL && (await this.ctx.storage.get('leaveNext') || 0) <= Date.now()) {
+      const next = await runLeaveAlerts(this.env).catch((e) => { console.warn('leave-now', e && e.message); return Date.now() + 30 * 60e3; });
+      await this.ctx.storage.put('leaveNext', next);
+    }
     await this.schedule();
   }
 }
