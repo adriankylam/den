@@ -36,7 +36,9 @@ jobs:
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ steps.week.outputs.week }}
-      - name: Unit and role tests
+      - name: Every app's tests
         run: npm test
       - name: Wrangler dry run (Workers Builds only builds main)
-        run: npx --yes --prefer-offline wrangler@4 deploy --dry-run --outdir /tmp/dry
+        run: npm run check
+        env:
+          npm_config_prefer_offline: 'true'

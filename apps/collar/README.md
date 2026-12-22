@@ -27,7 +27,7 @@ Every method returns `{ ok: true, ... }` or `{ ok: false, status, code, error }`
 
 ```js
 import { verifyAccessUser, signinReason } from './lib/access.js'; // kit access.js with verifyAccessUser
-import { collarUser, collarRole } from './lib/collar.js';         // copy of client/collar.js
+import { collarUser, collarRole } from './lib/collar.js';         // packages/kit/collar.js
 
 const email = await verifyAccessUser(request, env);
 if (!email) return error(401, 'signin', `Sign in first (${signinReason(request, env, { anyEmail: true })})`);
@@ -83,8 +83,8 @@ per person per minute.
 ## Develop
 
 ```sh
-npm test        # node:test over node:sqlite (tests/d1.js), no packages
+npm test        # node:test over node:sqlite (packages/testing/d1.js), nothing to install
 npm run check   # wrangler deploy --dry-run
 ```
 
-No GitHub Actions while minutes are used up; test locally. Workers Builds deploys `main`.
+Workers Builds deploys `main` from this folder (settings: the repository's README).

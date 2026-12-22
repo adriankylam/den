@@ -1,5 +1,0 @@
-# Collar has no web address or pages: other Workers call it over service bindings.
-assets-dir no pages
-run-worker-first no pages
-headers-base no pages
-package-scripts no dev script: there is no page to open

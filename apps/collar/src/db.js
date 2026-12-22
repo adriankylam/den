@@ -2,7 +2,7 @@
 // isolate after that). Rules: only append numbered migrations, never edit an old one.
 //
 // Read budget: every lookup goes through a primary key or unique index; apps cache whoami
-// answers for 60 s (client/collar.js), so a busy day costs a few thousand rows read.
+// answers for 60 s (packages/kit/collar.js), so a busy day costs a few thousand rows read.
 
 export const MIGRATIONS = [
   // 1: first version

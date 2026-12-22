@@ -1,0 +1,5 @@
+{
+  "packages/kit/collar.js": "kit/collar.js",
+  "packages/testing/d1.js": "kit/testing/d1.js",
+  "packages/testing/cf-shim.mjs": "kit/testing/cf-shim.mjs"
+}

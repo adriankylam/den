@@ -50,7 +50,7 @@ export class CollarApp extends WorkerEntrypoint {
 
   // Signed-in email -> { user: { userId, email, name, status, owner, admin, scopes } } or
   // { user: null } when the person isn't invited to this app. Check user.status: 'paused'
-  // means no entry. Cache it for up to a minute (client/collar.js does).
+  // means no entry. Cache it for up to a minute (packages/kit/collar.js does).
   whoami(email) { return run(this.env, async () => ({ user: await store.whoami(this.env, this.app, email) })); }
 
   // The role a person holds in one scope (e.g. a tree id): { membership: { role, via } | null }.

@@ -1,10 +1,10 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { FakeD1 } from './d1.js';
+import { FakeD1 } from '../../../packages/testing/d1.js';
 import { CollarApp, CollarAdmin } from '../src/worker.js';
 import { resetSchemaCache } from '../src/db.js';
 import { resetOwnerCache } from '../src/store.js';
-import { collarUser, collarRole, clearCollarCache } from '../client/collar.js';
+import { collarUser, collarRole, clearCollarCache } from '../../../packages/kit/collar.js';
 
 const OWNER = 'owner@example.com';
 let env;
