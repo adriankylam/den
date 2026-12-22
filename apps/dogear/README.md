@@ -9,7 +9,7 @@ iPhone app (`ios/`).
 - **Pages** inside pages, with a block editor: text, headings, lists, to-dos, toggles, quotes,
   callouts, code, tables, pictures, files, page links (`[[`), dividers. Markdown shortcuts, the
   `/` menu, drag to move, colours, undo, history (a version every 10 minutes, 50 per page), trash
-  (30 days), favourites, templates, Find (`Ctrl+K`) with full-text search, "Linked from".
+  (30 days), favourites, templates, Find (`Ctrl+K`) with full-text search (for the owner it also searches Satchel, Paws, Scout and Stash, `src/find.js`), "Linked from".
 - **Databases**: table, board, list, calendar and gallery views; 12 property types; filters,
   sorts, CSV import and export. Each row is a page.
 - **Tasks** (`#/tasks/…`): quick add that reads dates, times, `#project`, `@label`, `p1`–`p4` and

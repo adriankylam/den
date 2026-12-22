@@ -69,7 +69,9 @@
     // have that entrypoint deployed first).
     { "binding": "DEPARTURES", "service": "adrianlam-com", "entrypoint": "HomeDepartures" },
     // Share button "Send to Scout": a page in Scout's Inbox book (src/hub.js POST /api/v1/hub/share).
-    { "binding": "SCOUT", "service": "scout", "entrypoint": "ScoutClip" }
+    { "binding": "SCOUT", "service": "scout", "entrypoint": "ScoutClip" },
+    // Quick find searches Stash too (src/find.js). Satchel, Paws and Scout answer it over their bindings above.
+    { "binding": "STASH", "service": "stash", "entrypoint": "StashSubs" }
   ],
   // Home tab: the homepage's daily briefing (key home:briefing), read only. Same namespace as
   // adrianlam.com's HOME binding.

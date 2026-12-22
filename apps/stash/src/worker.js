@@ -9,6 +9,7 @@ import { ensureSchema } from './db.js';
 import { makeApi } from './api.js';
 import { isLocal, ownPage, limited } from '../../../packages/kit/web.js';
 import { stashToday } from './today.js';
+import { stashSearch } from './find.js';
 import { recordTime } from '../../../packages/kit/timespent.js';
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { subscriptionAlerts, subscriptionList, importRenewals } from './subs.js';
@@ -59,6 +60,8 @@ export class StashSubs extends WorkerEntrypoint {
   async importRenewals(items) { await ensureSchema(this.env.DB); return importRenewals(this.env, items); }
   // The homepage's Stash card (src/today.js).
   async today() { await ensureSchema(this.env.DB); return stashToday(this.env.DB); }
+  // Dogear's quick find (src/find.js): { q, limit } -> { ok, results: [{ kind, title, text, url }] }.
+  async search(opts = {}) { await ensureSchema(this.env.DB); return { ok: true, results: await stashSearch(this.env.DB, opts) }; }
   async fetch() { return error(404, 'not_found', 'Use the RPC methods'); }
 }
 

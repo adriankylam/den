@@ -4,7 +4,8 @@
 //              services: [{ binding: "CHOW", service: "satchel", entrypoint: "ChowHome" }]
 //   ChowSave   Paws' "Save recipe" button: saveFromUrl({ url, email })
 //              services: [{ binding: "CHOW", service: "satchel", entrypoint: "ChowSave" }]
-//   ChowShop   Dogear's Shopping tab: lists(), list(id), rev(id), add(id, text), tick(itemId, checked), remove(itemId)
+//   ChowShop   Dogear's Shopping tab: lists(), list(id), rev(id), add(id, text), tick(itemId, checked), remove(itemId),
+//              and its quick find: search({ q, limit })
 //              services: [{ binding: "CHOW", service: "satchel", entrypoint: "ChowShop" }]
 //   ChowClock  Durable Object that wakes for webhooks, flight-day checks and leave-now alerts (no cron needed).
 // Every method returns { ok: true, ... } or { ok: false, code, error, status }.
@@ -23,6 +24,7 @@ import { shopLists, shopList, shopRev, shopAdd, shopTick, shopRemove } from './s
 import { ORIGIN } from './origin.js';
 import { tripsFeed } from './tripsfeed.js';
 import { usage } from './travel.js';
+import { satchelSearch } from './find.js';
 import { nextFlightCheck, runFlightChecks } from './flightwatch.js';
 import { runLeaveAlerts } from './leavewatch.js';
 
@@ -145,6 +147,8 @@ export class ChowShop extends WorkerEntrypoint {
   add(id, text) { return run(this.env, () => shopAdd(this.env, id, text)); }
   tick(itemId, checked) { return run(this.env, () => shopTick(this.env, itemId, checked)); }
   remove(itemId) { return run(this.env, () => shopRemove(this.env, itemId)); }
+  // Dogear's quick find: { q, limit } -> { results: [{ kind, title, text, url }] }
+  search(opts = {}) { return run(this.env, async () => ({ results: await satchelSearch(this.env, opts) })); }
 }
 
 export class ChowSave extends WorkerEntrypoint {
