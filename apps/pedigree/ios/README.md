@@ -34,7 +34,7 @@ upload signs with Apple's cloud-managed distribution certificate. Build numbers 
 workflow run number plus 100, to stay above the builds from Pedigree's old repository. Each build shows in TestFlight once Apple has processed it; add yourself to an
 Internal Testing group to install it.
 
-**New-build alerts (Howl).** After each upload, the `howl` job in `pedigree-ios.yml` asks App Store
+**New-build alerts (Howl).** After each upload, the `howl` job in `ios-app.yml` asks App Store
 Connect every 30 s until the build can be installed from TestFlight (usually 5-15 minutes),
 then sends one Howl alert with what changed since the last build and a link that opens
 TestFlight. A failed build, upload or Apple processing sends a high-priority alert instead.
