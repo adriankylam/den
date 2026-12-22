@@ -11,15 +11,15 @@
 //   HowlSend    service binding entrypoint for Kennel and other Workers: send(alert)
 //   Pager       Durable Object: emergency repeats and the daily clean-up
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import { error } from './lib/http.js';
+import { error } from '../../../packages/kit/http.js';
 import { compatApi } from './compat.js';
-import { verifyAccess, signinReason, reasonCode } from './lib/access.js';
+import { verifyAccess, signinReason, reasonCode } from '../../../packages/kit/access.js';
 import { ensureSchema } from './db.js';
 import { publicApi } from './papi.js';
 import { makeOwnerApi, attachmentResponse, appIconResponse, systemApp } from './owner.js';
 import { createMessage, readAttachment } from './send.js';
 import { handleEmail } from './email.js';
-import { isLocal, ownPage, limited, limitedByAddress } from './lib/web.js';
+import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
 
 const owner = makeOwnerApi();
 

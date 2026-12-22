@@ -16,7 +16,7 @@
 // Who may send: the alias's or main address's sender list; an empty list means the owner
 // (ALLOWED_EMAIL) only, and * means anyone. The sender must also pass Cloudflare's own SPF
 // or DKIM check for their domain (senderVerified), so a forged From is turned away.
-import { topAuthResults, senderVerified } from './lib/mailauth.js';
+import { topAuthResults, senderVerified } from '../../../packages/kit/mailauth.js';
 import PostalMime from 'postal-mime';
 import { settings, userKey } from './db.js';
 import { createMessage, sniffImage, LIMITS } from './send.js';

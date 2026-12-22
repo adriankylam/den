@@ -10,7 +10,7 @@
 //   GET  /1/apps/limits.json                   this month's limit for the app
 //   POST /1/glances.json                       update widget data (title, text, subtext, count, percent)
 //   GET  /1/groups/:group.json                 a group's name and devices
-import { json } from './lib/http.js';
+import { json } from '../../../packages/kit/http.js';
 import { userKey } from './db.js';
 import { SOUNDS } from './sounds.js';
 import { appForToken, createMessage, readAttachment, resolveTargets, receiptStatus, pokeGlances, LIMITS } from './send.js';

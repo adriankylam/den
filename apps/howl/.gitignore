@@ -1,3 +1,8 @@
 node_modules/
 .wrangler/
 .dev.vars
+# Put here by npm run web, from packages/web
+public/shared/
+public/assets/alerts.js
+public/assets/alerts.css
+.github/mini-shared.sha256

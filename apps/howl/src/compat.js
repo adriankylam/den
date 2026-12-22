@@ -12,8 +12,8 @@
 //
 // Every way takes ?user= (a user or group key; default you), ?device=, ?sound=, ?priority=
 // (Howl's -2 to 2) and ?title= in the address, to override what the app sends.
-import { json } from './lib/http.js';
-import { safeFetch } from './lib/net.js';
+import { json } from '../../../packages/kit/http.js';
+import { safeFetch } from '../../../packages/kit/net.js';
 import { appForToken, createMessage, sniffImage, LIMITS } from './send.js';
 import { fromWebhook, fromJson, parseJsonText, tidyJsonFields } from './readable.js';
 

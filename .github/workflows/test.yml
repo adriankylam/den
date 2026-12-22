@@ -35,7 +35,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.npm
-          key: npm-${{ runner.os }}-${{ steps.week.outputs.week }}
+          key: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-${{ hashFiles('apps/*/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-
       - name: Every app's tests
         run: npm test
       - name: Wrangler dry run (Workers Builds only builds main)

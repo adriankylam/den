@@ -94,14 +94,14 @@ an event its own URL, for example a quieter one for "Added NZB".
   adrianlam.com's `HomeDepartures.headsUp()` over the `HOMEPAGE` service binding), and rain
   starting within the hour in Fairfield (Open-Meteo 15-minute forecast, at most every 3 hours).
   While a watch is on, the pager wakes every 10 minutes in its hours and every 30 outside them.
-- `public/assets/alerts.js` + `alerts.css`: the screens, also copied into Dogear.
+- `packages/web/public/assets/alerts.js` + `alerts.css`: the screens, also copied into Dogear.
 - `tools/sounds.py`: makes the sounds in `public/sounds/` (and Dogear's copies).
 
 D1 database `howl`. Free plan: Workers, D1, one SQLite Durable Object.
 
 ## Setup (once)
 
-1. Workers Builds: import this repo as Worker `howl`, add the custom domain
+1. Workers Builds: connect Worker `howl` to this folder (settings: the repository's README), add the custom domain
    `howl.adrianlam.com`.
 2. Cloudflare Access: an app for `howl.adrianlam.com` (Adrian only) with **Bypass** for
    `howl.adrianlam.com/1/*`, `/i/*`, `/gotify`, `/gotify/*`, `/ntfy`, `/ntfy/*` and `/hook/*`.

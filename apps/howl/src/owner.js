@@ -2,7 +2,7 @@
 // groups and settings. Reached two ways:
 //   - howl.adrianlam.com in a browser, behind Cloudflare Access (src/worker.js checks it)
 //   - Dogear's Alerts tab, over the HowlApp service binding (Dogear checks its own owner)
-import { router, json, error } from './lib/http.js';
+import { router, json, error } from '../../../packages/kit/http.js';
 import { settings, setMeta, userKey, makeKey, sha256, people, forPerson, OWNER, DEFAULT_SETTINGS } from './db.js';
 import { SOUNDS, isSound } from './sounds.js';
 import { createMessage, readAttachment, acknowledge, deliver, wakePager, clearOnDevices, LIMITS } from './send.js';

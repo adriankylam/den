@@ -14,5 +14,9 @@
   "packages/web/public/shared/mini.1.5.0.js": "shared/mini.1.5.0.js",
   "packages/web/public/assets/timespent.js": "kit/client/timespent.js",
   "packages/checks/mini-style-check.mjs": "tools/mini-style-check.mjs",
-  "packages/checks/kit-check.mjs": "kit/kit-check.mjs"
+  "packages/checks/kit-check.mjs": "kit/kit-check.mjs",
+  "packages/kit/net.js": "kit/net.js",
+  "packages/kit/mailauth.js": "kit/mailauth.js",
+  "packages/web/public/assets/alerts.js": "kit/client/alerts.js",
+  "packages/web/public/assets/alerts.css": "kit/client/alerts.css"
 }

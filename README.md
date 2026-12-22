@@ -12,7 +12,7 @@ every app here.
 | `packages/checks/` | The shared look and setup checks |
 | `packages/testing/` | Test helpers: a D1 stand-in and a `cloudflare:workers` shim |
 
-Collar and Stash are here so far. The other apps are still in their own repositories.
+Collar, Stash and Howl are here so far. The other apps are still in their own repositories.
 
 ## Work on it
 
@@ -23,9 +23,11 @@ npm run check            # a trial build of every app (wrangler deploy --dry-run
 ```
 
 An app imports shared code by relative path, for example `../../../packages/kit/http.js`, and
-wrangler bundles it. Files a page loads (`packages/web/public`) have to sit in the app's own
-`public/`, so the app's `wrangler.jsonc` copies them in before each deploy (`npm run web`); they
-are never committed there.
+wrangler bundles it. An app that uses npm packages has its own `package-lock.json`, and `npm test`
+installs them the first time.
+
+Files a page loads (`packages/web/public`) have to sit in the app's own `public/`, so the app's
+`wrangler.jsonc` copies them in before each deploy (`npm run web`); they are never committed there.
 
 ## Deploy
 
