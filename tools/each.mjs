@@ -3,7 +3,7 @@
 //   node tools/each.mjs test [app...]
 // Exits 1 if any app fails, after running them all.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +16,9 @@ const unknown = names.filter((n) => !all.includes(n));
 if (unknown.length) { console.error(`No such app: ${unknown.join(', ')}`); process.exit(2); }
 
 const failed = [];
+const has = (app) => JSON.parse(readFileSync(join(root, 'apps', app, 'package.json'), 'utf8')).scripts?.[script];
 for (const app of names.length ? names : all) {
+  if (script === 'smoke' && !has(app)) { console.log(`\n== ${app}: no browser test`); continue; }
   console.log(`\n== ${app}: ${script}`);
   const dir = join(root, 'apps', app);
   // Apps with npm packages have a lock file; install them once.

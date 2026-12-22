@@ -72,8 +72,19 @@ export const kvPut = (k, v) => idbPut('kv', k, v);
 // ---------- One open tree ----------
 export const state = { me: null, treeId: null, info: null, tree: null, rev: 0, epoch: 0, vh: '', syncing: false, pending: 0, loaded: false };
 
+// Who is signed in and their trees. Kept on the device too, because without it the kept trees
+// can't be opened offline. Only a missing connection uses the kept one: any answer from the
+// server (signed out, no longer invited) wins, and "not invited" also drops it.
 export async function loadMe() {
-  state.me = await api('GET', '/me');
+  try {
+    state.me = await api('GET', '/me');
+    await kvPut('me', state.me);
+  } catch (err) {
+    if (err.code === 'not_invited') await kvPut('me', null);
+    const kept = err.code === 'offline' ? state.me || await kvGet('me') : null;
+    if (!kept) throw err;
+    state.me = kept;
+  }
   emit('me', state.me);
   return state.me;
 }

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node tools/each.mjs test",
-    "check": "node tools/each.mjs check"
+    "check": "node tools/each.mjs check",
+    "smoke": "node tools/each.mjs smoke"
   }
 }

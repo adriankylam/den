@@ -288,6 +288,7 @@ export function mapPage(params) {
     };
     walk(placeIndex(), []);
     const box = $('[data-mapbox]', el);
+    if (!box) return; // moved to another page while loading
     box.innerHTML = pts.length ? `<div class="pg-map" tabindex="0" aria-label="Map of places"><div class="pg-map-tiles"></div><div class="pg-map-pins"></div>
       <div class="pg-chart-tools"><button type="button" class="icon-btn small" data-z="in">${ICONS.plus}</button><button type="button" class="icon-btn small" data-z="out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
       <div class="pg-map-credit small">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div></div>

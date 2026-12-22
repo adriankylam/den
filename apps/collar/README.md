@@ -16,8 +16,9 @@ reach it only through service bindings. Runs on Workers Free with its own D1 (`c
 | --- | --- | --- |
 | `CollarApp` | each app (Pedigree, Dogear, ...) with `props: { app: "<id>" }` | its own app only: `whoami`, `membership`, `listMembers`, `invite`, `setRole`, `removeRole`, `removeFromApp`, device tokens |
 | `CollarAdmin` | Kennel only (People tab) | everyone and every app: users, groups, grants, pause, remove everywhere, devices, audit log, Access sync, health |
+| `CollarGuard` | any app (`GUARD` binding) | `flags()`: which heavy features Kennel's cost guard has paused. Kennel decides and writes `guard:flags` in the shared KV store; Collar only reads it (`src/guard.js`) |
 
-Every method returns `{ ok: true, ... }` or `{ ok: false, status, code, error }`.
+Every `CollarApp` and `CollarAdmin` method returns `{ ok: true, ... }` or `{ ok: false, status, code, error }`.
 
 ```jsonc
 // app wrangler.jsonc

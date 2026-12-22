@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "web": "node ../../packages/web/copy.mjs shared",
+    "smoke": "npm run --silent web && node --no-warnings --import ../../packages/testing/cf-shim.mjs tests/smoke.mjs",
+    "serve": "npm run --silent web && node --no-warnings --import ../../packages/testing/cf-shim.mjs tests/serve.mjs",
     "test": "node --test tests/*.test.js reporter/tests/*.test.js",
     "dev": "npx --yes wrangler@4 dev",
     "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/schnauzer-dry"
