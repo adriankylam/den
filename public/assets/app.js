@@ -1,4 +1,4 @@
-// Sheepdog's page. Everything shown comes from /api/v1/ and is set as text, never as HTML.
+// Schnauzer's page. Everything shown comes from /api/v1/ and is set as text, never as HTML.
 const $ = (id) => document.getElementById(id);
 const REFRESH = 30_000;
 
@@ -176,7 +176,7 @@ function lists(d) {
 
 class SignIn extends Error {}
 async function call(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`/api/v1/${path}`, { method, body: body && JSON.stringify(body), redirect: 'manual', headers: { accept: 'application/json', ...(method === 'GET' ? {} : { 'x-sheepdog': '1', 'content-type': 'application/json' }) } });
+  const res = await fetch(`/api/v1/${path}`, { method, body: body && JSON.stringify(body), redirect: 'manual', headers: { accept: 'application/json', ...(method === 'GET' ? {} : { 'x-schnauzer': '1', 'content-type': 'application/json' }) } });
   if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) throw new SignIn();
   if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || `HTTP ${res.status}`);
   return res.json();
@@ -216,8 +216,8 @@ async function link() {
   let path = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + 4} ${r + 4}h1v1h-1z`;
   const box = el('dialog', { class: 'pair', 'aria-labelledby': 'pair-title' },
-    el('h2', { id: 'pair-title' }, 'Scan with the Sheepdog app'),
-    el('p', { class: 'muted' }, 'On your iPhone, open Sheepdog and tap Scan link code. The code is shown only now. Treat it like a password.'),
+    el('h2', { id: 'pair-title' }, 'Scan with the Schnauzer app'),
+    el('p', { class: 'muted' }, 'On your iPhone, open Schnauzer and tap Scan link code. The code is shown only now. Treat it like a password.'),
     svg('svg', { class: 'qr', viewBox: `0 0 ${n + 8} ${n + 8}`, role: 'img', 'aria-label': 'Link code', 'shape-rendering': 'crispEdges' }, svg('path', { d: path })),
     el('details', {}, el('summary', {}, 'Can’t scan? Copy the code'), el('input', { readonly: true, value: out.pair, 'aria-label': 'Link code as text', onfocus: (e) => e.currentTarget.select() })),
     el('button', { type: 'button', class: 'main', onclick: () => box.close() }, 'Done'));
@@ -235,7 +235,7 @@ function notice(title, text, action) {
 }
 function render() {
   if (!data) return;
-  if (!data.report) { notice('Waiting for the first report', 'Sheepdog is ready. Start the reporter at home and this page fills in within a minute.'); return; }
+  if (!data.report) { notice('Waiting for the first report', 'Schnauzer is ready. Start the reporter at home and this page fills in within a minute.'); return; }
   $('notice').hidden = true; $('content').hidden = false;
   $('updated').textContent = failed ? 'Can’t refresh right now' : `Updated ${ago(data.at, data.now)}`;
   headline(data); servers(data); stacks(data); lists(data);
@@ -243,7 +243,7 @@ function render() {
 async function refresh() {
   try { data = await call('status'); failed = false; render(); } catch (err) {
     if (err instanceof SignIn) notice('Sign in to continue', 'Your sign-in has ended.', el('button', { type: 'button', onclick: () => location.reload() }, 'Sign in'));
-    else if (data) { failed = true; render(); } else notice('Can’t reach Sheepdog', 'Check your connection. This page tries again by itself.');
+    else if (data) { failed = true; render(); } else notice('Can’t reach Schnauzer', 'Check your connection. This page tries again by itself.');
   }
 }
 addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey && !e.altKey) refresh(); });

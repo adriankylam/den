@@ -30,10 +30,10 @@ struct Provider: TimelineProvider {
     }
 
     private static func load() async -> Entry {
-        guard let link = Keychain.load() else { return Entry(date: .now, message: "Open Sheepdog to link it") }
-        do { return Entry(date: .now, status: try await APIClient(link: link).status()) } catch SheepdogError.notLinked {
-            return Entry(date: .now, message: "Open Sheepdog to link it")
-        } catch { return Entry(date: .now, message: "Can’t reach Sheepdog") }
+        guard let link = Keychain.load() else { return Entry(date: .now, message: "Open Schnauzer to link it") }
+        do { return Entry(date: .now, status: try await APIClient(link: link).status()) } catch SchnauzerError.notLinked {
+            return Entry(date: .now, message: "Open Schnauzer to link it")
+        } catch { return Entry(date: .now, message: "Can’t reach Schnauzer") }
     }
 
     private static let sample = Status(now: 0, at: Date.now.timeIntervalSince1970 * 1000, offline: false,
@@ -95,9 +95,9 @@ struct StatusWidgetView: View {
 }
 
 @main
-struct SheepdogWidget: Widget {
+struct SchnauzerWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SheepdogStatus", provider: Provider()) { StatusWidgetView(entry: $0) }
+        StaticConfiguration(kind: "SchnauzerStatus", provider: Provider()) { StatusWidgetView(entry: $0) }
             .configurationDisplayName("Home status")
             .description("Whether your servers are all good, or what needs attention.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])

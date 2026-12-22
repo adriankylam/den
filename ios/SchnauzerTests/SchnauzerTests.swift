@@ -1,8 +1,8 @@
 import XCTest
-@testable import Sheepdog
+@testable import Schnauzer
 
-final class SheepdogTests: XCTestCase {
-    private let token = "sd1_" + String(repeating: "aB3x", count: 10)
+final class SchnauzerTests: XCTestCase {
+    private let token = "sz1_" + String(repeating: "aB3x", count: 10)
 
     private func status(offline: Bool = false, down: Bool = false, problems: String = "[]") throws -> Status {
         try JSONDecoder().decode(Status.self, from: Data("""
@@ -14,19 +14,19 @@ final class SheepdogTests: XCTestCase {
     }
 
     func testReadsALinkCode() throws {
-        let link = try XCTUnwrap(PairLink.parse(" sheepdog://pair?server=https%3A%2F%2Fsheepdog.example.com&token=\(token)&name=My%20iPhone\n"))
-        XCTAssertEqual(link.server.absoluteString, "https://sheepdog.example.com")
+        let link = try XCTUnwrap(PairLink.parse(" schnauzer://pair?server=https%3A%2F%2Fschnauzer.example.com&token=\(token)&name=My%20iPhone\n"))
+        XCTAssertEqual(link.server.absoluteString, "https://schnauzer.example.com")
         XCTAssertEqual(link.token, token)
         XCTAssertEqual(link.name, "My iPhone")
     }
 
     func testRefusesBadCodes() {
-        for bad in ["https://sheepdog.example.com", "sheepdog://pair?server=http%3A%2F%2Fsheepdog.example.com&token=\(token)",
-                    "sheepdog://pair?server=https%3A%2F%2Fx.example&token=short", "sheepdog://pair?server=https%3A%2F%2Fx.example%2Fevil&token=\(token)",
+        for bad in ["https://schnauzer.example.com", "schnauzer://pair?server=http%3A%2F%2Fschnauzer.example.com&token=\(token)",
+                    "schnauzer://pair?server=https%3A%2F%2Fx.example&token=short", "schnauzer://pair?server=https%3A%2F%2Fx.example%2Fevil&token=\(token)",
                     "dogear://pair?server=https%3A%2F%2Fx.example&token=\(token)"] {
             XCTAssertNil(PairLink.parse(bad), bad)
         }
-        XCTAssertNotNil(PairLink.parse("sheepdog://pair?server=http%3A%2F%2Flocalhost%3A8787&token=\(token)"))
+        XCTAssertNotNil(PairLink.parse("schnauzer://pair?server=http%3A%2F%2Flocalhost%3A8787&token=\(token)"))
     }
 
     func testSaysWhatNeedsAttention() throws {

@@ -1,12 +1,12 @@
 // Linked iPhones. A link is made on the web page (behind Access), shown once as a QR code, and
-// only the SHA-256 of its key is stored. The app sends the key as "Authorization: Bearer sd1_..."
+// only the SHA-256 of its key is stored. The app sends the key as "Authorization: Bearer sz1_..."
 // to /api/app/v1/*, which can read status and history and unlink itself, nothing else.
 
 export const MAX_DEVICES = 10;
 // An iPhone that hasn't asked for this long has to be linked again (as in Collar and Dogear).
 export const IDLE_MS = 90 * 86400_000;
 export const SEEN_EVERY = 3600_000; // "last used" is written at most once an hour per device
-const KEY = /^Bearer (sd1_[A-Za-z0-9]{40})$/;
+const KEY = /^Bearer (sz1_[A-Za-z0-9]{40})$/;
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 // n random base-62 characters. Bytes from 248 up are skipped so each one is equally likely.
@@ -28,8 +28,8 @@ export async function deviceHash(request) {
 }
 
 export async function newDevice(name) {
-  const key = `sd1_${random62(40)}`;
+  const key = `sz1_${random62(40)}`;
   return { key, row: { id: random62(16), name: String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'iPhone', hash: await sha256(key) } };
 }
 
-export const pairLink = (origin, key, name) => `sheepdog://pair?server=${encodeURIComponent(origin)}&token=${key}&name=${encodeURIComponent(name)}`;
+export const pairLink = (origin, key, name) => `schnauzer://pair?server=${encodeURIComponent(origin)}&token=${key}&name=${encodeURIComponent(name)}`;

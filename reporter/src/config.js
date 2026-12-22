@@ -1,7 +1,7 @@
 // Settings come from environment variables only (set in Portainer, never in Git).
 //
-//   SHEEPDOG_URL           https://sheepdog.adrianlam.com
-//   SHEEPDOG_KEY           the reporter's key (Sheepdog keeps only its SHA-256)
+//   SCHNAUZER_URL           https://schnauzer.adrianlam.com
+//   SCHNAUZER_KEY           the reporter's key (Schnauzer keeps only its SHA-256)
 //   HOSTS                  one per host, comma-separated: "Name;Portainer environment;Glances URL"
 //                          Glances may be left out: "Name;environment"
 //   PORTAINER_URL          https://<address>:9443
@@ -23,10 +23,10 @@ export function parseHosts(text) {
 }
 
 export function loadConfig(env) {
-  const url = trim(env.SHEEPDOG_URL);
-  if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(url)) throw new Error('SHEEPDOG_URL must start with https://');
-  const key = String(env.SHEEPDOG_KEY || '').trim();
-  if (key.length < 32) throw new Error('SHEEPDOG_KEY is missing or too short');
+  const url = trim(env.SCHNAUZER_URL);
+  if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(url)) throw new Error('SCHNAUZER_URL must start with https://');
+  const key = String(env.SCHNAUZER_KEY || '').trim();
+  if (key.length < 32) throw new Error('SCHNAUZER_KEY is missing or too short');
   const hosts = parseHosts(env.HOSTS);
   if (!hosts.length) throw new Error('HOSTS is empty');
 

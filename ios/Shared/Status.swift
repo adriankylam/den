@@ -1,6 +1,6 @@
 import Foundation
 
-// What Sheepdog sends, and what it means. Times are milliseconds since 1970 unless noted.
+// What Schnauzer sends, and what it means. Times are milliseconds since 1970 unless noted.
 
 struct Status: Codable, Equatable {
     let now: Double
@@ -135,7 +135,7 @@ extension Status {
     var reported: Date? { at.map { Date(timeIntervalSince1970: $0 / 1000) } }
     var isOffline: Bool { offline == true }
 
-    /// Sheepdog's open problems, then the apps Uptime Kuma can't reach. The same rule as the web
+    /// Schnauzer's open problems, then the apps Uptime Kuma can't reach. The same rule as the web
     /// page: while home is offline, old app checks say nothing.
     var attention: [Attention] {
         problems.map { Attention(id: $0.key, title: $0.title, text: $0.text, since: Date(timeIntervalSince1970: $0.since / 1000)) }

@@ -17,7 +17,7 @@ struct PairView: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
                 Text("Link this iPhone").font(.largeTitle.bold())
-                Text("On a computer, open Sheepdog, scroll to **iPhone app** and choose **Link an iPhone**. Then scan the code it shows.")
+                Text("On a computer, open Schnauzer, scroll to **iPhone app** and choose **Link an iPhone**. Then scan the code it shows.")
                     .foregroundStyle(.secondary)
                 if let notice = model.notice {
                     Label(notice, systemImage: "exclamationmark.triangle").foregroundStyle(Color.warn)
@@ -34,7 +34,7 @@ struct PairView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Or paste the code").font(.headline)
-                    TextField("sheepdog://pair?…", text: $code, axis: .vertical)
+                    TextField("schnauzer://pair?…", text: $code, axis: .vertical)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .font(.system(.footnote, design: .monospaced))
@@ -56,11 +56,11 @@ struct PairView: View {
     }
 
     private func link(_ text: String) {
-        if !model.pair(with: text) { problem = "That isn’t a Sheepdog link code. Make a new one on the web page." }
+        if !model.pair(with: text) { problem = "That isn’t a Schnauzer link code. Make a new one on the web page." }
     }
 }
 
-/// The camera, looking for a Sheepdog link code.
+/// The camera, looking for a Schnauzer link code.
 struct ScannerView: UIViewControllerRepresentable {
     let found: (String) -> Void
 

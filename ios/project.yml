@@ -1,5 +1,5 @@
-# XcodeGen spec: `xcodegen` turns this into Sheepdog.xcodeproj (the project file isn't kept in git).
-name: Sheepdog
+# XcodeGen spec: `xcodegen` turns this into Schnauzer.xcodeproj (the project file isn't kept in git).
+name: Schnauzer
 options:
   bundleIdPrefix: com.adrianlam
   deploymentTarget:
@@ -12,70 +12,70 @@ settings:
     SWIFT_VERSION: "5.10"
     DEVELOPMENT_TEAM: ""   # set from the APPLE_TEAM_ID secret when signing for TestFlight
 targets:
-  Sheepdog:
+  Schnauzer:
     type: application
     platform: iOS
-    sources: [Sheepdog, Shared]
+    sources: [Schnauzer, Shared]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.sheepdog
+        PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.schnauzer
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Sheepdog
-        INFOPLIST_KEY_NSCameraUsageDescription: "Sheepdog uses the camera to scan the link code shown on its web page."
+        INFOPLIST_KEY_CFBundleDisplayName: Schnauzer
+        INFOPLIST_KEY_NSCameraUsageDescription: "Schnauzer uses the camera to scan the link code shown on its web page."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
     dependencies:
-      - target: SheepdogWidget
+      - target: SchnauzerWidget
     entitlements:
-      path: Sheepdog/Sheepdog.entitlements
+      path: Schnauzer/Schnauzer.entitlements
       properties:
-        keychain-access-groups: ["$(AppIdentifierPrefix)com.adrianlam.sheepdog.shared"]
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.adrianlam.schnauzer.shared"]
     info:
-      path: Sheepdog/Info.plist
+      path: Schnauzer/Info.plist
       properties:
         # Plain http only to a test server on this Mac; Link.swift refuses it anywhere else.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         CFBundleURLTypes:
-          - CFBundleURLName: com.adrianlam.sheepdog.pair
-            CFBundleURLSchemes: [sheepdog]
-  SheepdogWidget:
+          - CFBundleURLName: com.adrianlam.schnauzer.pair
+            CFBundleURLSchemes: [schnauzer]
+  SchnauzerWidget:
     type: app-extension
     platform: iOS
-    sources: [SheepdogWidget, Shared]
+    sources: [SchnauzerWidget, Shared]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.sheepdog.widget
+        PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.schnauzer.widget
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Sheepdog
+        INFOPLIST_KEY_CFBundleDisplayName: Schnauzer
         SKIP_INSTALL: YES
     entitlements:
-      path: SheepdogWidget/SheepdogWidget.entitlements
+      path: SchnauzerWidget/SchnauzerWidget.entitlements
       properties:
-        keychain-access-groups: ["$(AppIdentifierPrefix)com.adrianlam.sheepdog.shared"]
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.adrianlam.schnauzer.shared"]
     info:
-      path: SheepdogWidget/Info.plist
+      path: SchnauzerWidget/Info.plist
       properties:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-  SheepdogTests:
+  SchnauzerTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [SheepdogTests]
+    sources: [SchnauzerTests]
     dependencies:
-      - target: Sheepdog
+      - target: Schnauzer
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  Sheepdog:
+  Schnauzer:
     build:
       targets:
-        Sheepdog: all
-        SheepdogTests: [test]
+        Schnauzer: all
+        SchnauzerTests: [test]
     test:
-      targets: [SheepdogTests]
+      targets: [SchnauzerTests]

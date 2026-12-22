@@ -1,4 +1,4 @@
-# Sheepdog
+# Schnauzer
 
 A personal status page and iPhone app for a home lab. View only. Not meant for anyone else to run.
 

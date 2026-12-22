@@ -1,9 +1,9 @@
 import Foundation
 import Security
 
-// Shared by the app and its widget: the link to Sheepdog and the calls it allows.
+// Shared by the app and its widget: the link to Schnauzer and the calls it allows.
 
-/// What a link code (QR) holds: sheepdog://pair?server=https://sheepdog.example.com&token=sd1_...&name=iPhone
+/// What a link code (QR) holds: schnauzer://pair?server=https://schnauzer.example.com&token=sz1_...&name=iPhone
 struct PairLink: Codable, Equatable {
     let server: URL
     let token: String
@@ -12,12 +12,12 @@ struct PairLink: Codable, Equatable {
     /// Reads a link code. Only https servers are accepted (http only for localhost while testing).
     static func parse(_ text: String) -> PairLink? {
         guard let parts = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
-              parts.scheme == "sheepdog", parts.host == "pair" else { return nil }
+              parts.scheme == "schnauzer", parts.host == "pair" else { return nil }
         let items = Dictionary((parts.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
         guard let serverText = items["server"], let server = URL(string: serverText),
               let host = server.host, !host.isEmpty, server.path.isEmpty || server.path == "/",
               let token = items["token"],
-              token.range(of: #"^sd1_[A-Za-z0-9]{40}$"#, options: .regularExpression) != nil else { return nil }
+              token.range(of: #"^sz1_[A-Za-z0-9]{40}$"#, options: .regularExpression) != nil else { return nil }
         let local = host == "localhost" || host == "127.0.0.1"
         guard server.scheme == "https" || (server.scheme == "http" && local) else { return nil }
         let name = items["name"] ?? ""
@@ -27,15 +27,15 @@ struct PairLink: Codable, Equatable {
 
 /// The link lives in the Keychain (this device only, readable after the first unlock), in a group
 /// that the app and its widget can both read. In a build signed without that group it is kept in
-/// the app's own place, and the widget says to open Sheepdog.
+/// the app's own place, and the widget says to open Schnauzer.
 enum Keychain {
-    private static let service = "com.adrianlam.sheepdog.link"
+    private static let service = "com.adrianlam.schnauzer.link"
 
-    /// "<team id>.com.adrianlam.sheepdog.shared", worked out from where this app's own items go.
+    /// "<team id>.com.adrianlam.schnauzer.shared", worked out from where this app's own items go.
     private static let group: String? = {
         let probe: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "com.adrianlam.sheepdog.probe",
+            kSecAttrService as String: "com.adrianlam.schnauzer.probe",
             kSecAttrAccount as String: "probe",
             kSecReturnAttributes as String: true,
         ]
@@ -49,7 +49,7 @@ enum Keychain {
         guard status == errSecSuccess, let attrs = out as? [String: Any],
               let own = attrs[kSecAttrAccessGroup as String] as? String,
               let dot = own.firstIndex(of: "."), own.distance(from: own.startIndex, to: dot) == 10 else { return nil }
-        return String(own[..<dot]) + ".com.adrianlam.sheepdog.shared"
+        return String(own[..<dot]) + ".com.adrianlam.schnauzer.shared"
     }()
 
     private static var base: [String: Any] {
@@ -82,7 +82,7 @@ enum Keychain {
     static func delete() { SecItemDelete(base as CFDictionary) }
 }
 
-enum SheepdogError: Error, Equatable {
+enum SchnauzerError: Error, Equatable {
     case notLinked
     case server(Int)
 }
@@ -112,9 +112,9 @@ struct APIClient {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await session.data(for: request)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-        // Only Sheepdog's own answer means "unlinked": Cloudflare's pages can be 401 or 403 too.
-        if code == 401, (try? JSONDecoder().decode(Refusal.self, from: data))?.code == "not_linked" { throw SheepdogError.notLinked }
-        guard (200..<300).contains(code) else { throw SheepdogError.server(code) }
+        // Only Schnauzer's own answer means "unlinked": Cloudflare's pages can be 401 or 403 too.
+        if code == 401, (try? JSONDecoder().decode(Refusal.self, from: data))?.code == "not_linked" { throw SchnauzerError.notLinked }
+        guard (200..<300).contains(code) else { throw SchnauzerError.server(code) }
         return data
     }
 

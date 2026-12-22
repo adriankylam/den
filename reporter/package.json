@@ -1,1 +1,1 @@
-{ "name": "sheepdog-reporter", "private": true, "type": "module", "version": "0.1.0", "scripts": { "test": "node --test tests/*.test.js", "start": "node src/main.js" } }
+{ "name": "schnauzer-reporter", "private": true, "type": "module", "version": "0.1.0", "scripts": { "test": "node --test tests/*.test.js", "start": "node src/main.js" } }

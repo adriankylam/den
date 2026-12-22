@@ -1,4 +1,4 @@
-// Reports to Sheepdog once a minute. It only makes outgoing requests and listens on nothing.
+// Reports to Schnauzer once a minute. It only makes outgoing requests and listens on nothing.
 import { writeFileSync } from 'node:fs';
 import { loadConfig } from './config.js';
 import { buildReport, sendReport } from './report.js';

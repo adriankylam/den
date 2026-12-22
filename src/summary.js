@@ -1,5 +1,5 @@
 // The short version for Kennel's "Home servers" card: is home all good, and if not, what's
-// wrong. Same rule as the page: Sheepdog's open problems, then the apps Uptime Kuma can't
+// wrong. Same rule as the page: Schnauzer's open problems, then the apps Uptime Kuma can't
 // reach (left out while home is offline, when those checks are old).
 export function summary({ at, offline, report, problems }) {
   const list = problems.map(({ title, text, since }) => ({ title, text, since }));

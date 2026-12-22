@@ -1,4 +1,4 @@
-/* Sheepdog. Colours, font, radius and shadow come from the shared stylesheet (var(--mini-*));
+/* Schnauzer. Colours, font, radius and shadow come from the shared stylesheet (var(--mini-*));
    only the status colours are its own (the same ones as Kennel). */
 *, *::before, *::after { box-sizing: border-box; }
 :root { --good: #1a7f37; --bad: #cf222e; --warn: #9a6700; --bad-soft: #fdecec; --good-soft: #e6f4ea; }

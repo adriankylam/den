@@ -1,5 +1,5 @@
 {
-  "name": "Sheepdog", "short_name": "Sheepdog", "description": "Status of the servers at home",
+  "name": "Schnauzer", "short_name": "Schnauzer", "description": "Status of the servers at home",
   "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff",
   "icons": [
     { "src": "/icons/icon.v1.svg", "sizes": "any", "type": "image/svg+xml" },

@@ -5,7 +5,7 @@ struct MainView: View {
 
     var body: some View {
         TabView(selection: $model.tab) {
-            Page("Sheepdog") { OverviewView(status: $0) }
+            Page("Schnauzer") { OverviewView(status: $0) }
                 .tabItem { Label("Overview", systemImage: "gauge.with.dots.needle.33percent") }.tag(Model.Tab.overview)
             Page("Stacks") { StacksView(status: $0) }
                 .tabItem { Label("Stacks", systemImage: "square.stack.3d.up") }.tag(Model.Tab.stacks)
@@ -37,7 +37,7 @@ struct Page<Content: View>: View {
     }
 
     var body: some View {
-        NavigationStack(path: title == "Sheepdog" ? $model.path : .constant([])) {
+        NavigationStack(path: title == "Schnauzer" ? $model.path : .constant([])) {
             Group {
                 if let status = model.status, status.report != nil {
                     List {
@@ -45,7 +45,7 @@ struct Page<Content: View>: View {
                         Section {} footer: { Freshness(status: status, failed: model.failed) }
                     }
                 } else if model.failed {
-                    ContentUnavailableView("Can’t reach Sheepdog", systemImage: "wifi.slash", description: Text("Check your connection. It tries again by itself."))
+                    ContentUnavailableView("Can’t reach Schnauzer", systemImage: "wifi.slash", description: Text("Check your connection. It tries again by itself."))
                 } else if model.status != nil {
                     ContentUnavailableView("Waiting for the first report", systemImage: "clock", description: Text("Start the reporter at home and this fills in within a minute."))
                 } else {
@@ -70,7 +70,7 @@ struct Freshness: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { time in
             VStack(alignment: .leading, spacing: 4) {
-                if failed { Label("Can’t reach Sheepdog right now.", systemImage: "wifi.slash").foregroundStyle(Color.warn) }
+                if failed { Label("Can’t reach Schnauzer right now.", systemImage: "wifi.slash").foregroundStyle(Color.warn) }
                 if let at = status.reported { Text("Last report \(Words.ago(at, now: time.date)).") }
             }
         }
@@ -95,7 +95,7 @@ struct SettingsView: View {
                 Section {
                     Button("Unlink this iPhone", role: .destructive) { sure = true }
                 } footer: {
-                    Text("Sheepdog is view only. Alerts come through Howl, in the Dogear app.")
+                    Text("Schnauzer is view only. Alerts come through Howl, in the Dogear app.")
                 }
             }
             .navigationTitle("Settings")

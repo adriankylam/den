@@ -37,11 +37,11 @@ export async function buildReport(config, { sources = live, now = Date.now(), lo
 export async function sendReport(config, report, fetchFn = fetch) {
   const res = await fetchFn(`${config.url}/api/home/report`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${config.key}`, 'content-type': 'application/json', 'user-agent': 'sheepdog-reporter' },
+    headers: { authorization: `Bearer ${config.key}`, 'content-type': 'application/json', 'user-agent': 'schnauzer-reporter' },
     body: JSON.stringify(report),
     redirect: 'manual', // Access answers with a redirect when its Bypass rule is missing
     signal: AbortSignal.timeout(15_000),
   });
   if (res.status >= 300 && res.status < 400) throw new Error('Cloudflare Access asked for a sign-in: add the Bypass rule for /api/home');
-  if (!res.ok) throw new Error(`Sheepdog said HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`Schnauzer said HTTP ${res.status}`);
 }

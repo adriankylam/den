@@ -1,4 +1,4 @@
-// Sheepdog's API. Only /api/* reaches this script; the pages are static and hold no data.
+// Schnauzer's API. Only /api/* reaches this script; the pages are static and hold no data.
 //
 //   POST /api/home/report        the reporter (its own key; Access Bypass on /api/home)
 //   GET  /api/v1/status          latest report, open problems, activity
@@ -12,7 +12,7 @@ import { deviceHash, newDevice, pairLink, sha256, MAX_DEVICES } from './devices.
 
 const flock = (env) => env.FLOCK.get(env.FLOCK.idFromName('home'));
 
-// Sheepdog holds only the SHA-256 of the reporter's key. Comparing hashes of a 256-bit random
+// Schnauzer holds only the SHA-256 of the reporter's key. Comparing hashes of a 256-bit random
 // key leaks nothing useful through timing, and every character is still looked at.
 export async function isReporter(request, env) {
   const want = String(env.REPORTER_KEY_HASH || '').trim().toLowerCase();
@@ -30,9 +30,9 @@ const owner = (handler) => async (request, env, ctx, params, url) => {
   return handler(request, env, ctx, params, url);
 };
 
-// Changes must come from Sheepdog's own page: another site can't send this header.
-const change = (handler) => owner(async (request, ...rest) => (request.headers.get('x-sheepdog') === '1'
-  ? handler(request, ...rest) : error(403, 'wrong_page', 'Use the Sheepdog page for this')));
+// Changes must come from Schnauzer's own page: another site can't send this header.
+const change = (handler) => owner(async (request, ...rest) => (request.headers.get('x-schnauzer') === '1'
+  ? handler(request, ...rest) : error(403, 'wrong_page', 'Use the Schnauzer page for this')));
 
 const asked = (url) => [String(url.searchParams.get('host') || '').slice(0, 80), Math.min(720, Math.max(1, Number(url.searchParams.get('hours')) || 24))];
 

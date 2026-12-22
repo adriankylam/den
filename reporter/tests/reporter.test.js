@@ -13,7 +13,7 @@ import { buildReport, sendReport } from '../src/report.js';
 
 const KEY = 'k'.repeat(64);
 const ENV = {
-  SHEEPDOG_URL: 'https://sheepdog.example/', SHEEPDOG_KEY: KEY,
+  SCHNAUZER_URL: 'https://schnauzer.example/', SCHNAUZER_KEY: KEY,
   HOSTS: 'NAS;local;http://10.0.0.1:61208, Node1;Node1;http://10.0.0.2:61208',
   PORTAINER_URL: 'https://10.0.0.1:9443', PORTAINER_KEY: 'ptr_secretsecret', PORTAINER_CERT_SHA256: 'AB:'.repeat(31) + 'AB',
   KUMA_URL: 'http://10.0.0.1:3001', SABNZBD_URL: 'http://10.0.0.1:8080', SABNZBD_KEY: 'sabsabsabsab',
@@ -52,11 +52,11 @@ const sources = {
 
 test('settings are read and checked', () => {
   const c = loadConfig(ENV);
-  assert.equal(c.url, 'https://sheepdog.example');
+  assert.equal(c.url, 'https://schnauzer.example');
   assert.deepEqual(c.hosts[0], { name: 'NAS', environment: 'local', glances: 'http://10.0.0.1:61208' });
   assert.equal(c.interval, 60_000);
-  assert.throws(() => loadConfig({ ...ENV, SHEEPDOG_URL: 'http://sheepdog.example' }), /https/);
-  assert.throws(() => loadConfig({ ...ENV, SHEEPDOG_KEY: 'short' }), /too short/);
+  assert.throws(() => loadConfig({ ...ENV, SCHNAUZER_URL: 'http://schnauzer.example' }), /https/);
+  assert.throws(() => loadConfig({ ...ENV, SCHNAUZER_KEY: 'short' }), /too short/);
   assert.throws(() => loadConfig({ ...ENV, PORTAINER_CERT_SHA256: '' }), /fingerprint/);
   assert.throws(() => parseHosts('JustAName'), /each entry/);
   assert.equal(fingerprint('sha256 Fingerprint=' + 'AB:'.repeat(31) + 'AB'), 'ab'.repeat(32));
@@ -99,7 +99,7 @@ test('sending explains a missing Bypass rule', async () => {
   const c = loadConfig(ENV);
   let seen;
   await sendReport(c, { v: 1 }, async (url, init) => { seen = { url, init }; return new Response('{}', { status: 200 }); });
-  assert.equal(seen.url, 'https://sheepdog.example/api/home/report');
+  assert.equal(seen.url, 'https://schnauzer.example/api/home/report');
   assert.equal(seen.init.headers.authorization, `Bearer ${KEY}`);
   await assert.rejects(sendReport(c, {}, async () => new Response(null, { status: 302 })), /Bypass/);
   await assert.rejects(sendReport(c, {}, async () => new Response(null, { status: 401 })), /401/);

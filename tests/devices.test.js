@@ -26,7 +26,7 @@ test('a linked iPhone reads status and history, and only until it is removed', a
   const e = env(store);
   assert.equal((await ask('/api/app/v1/status', key, 'GET', e)).status, 200);
   assert.equal((await ask('/api/app/v1/history?host=NAS&hours=24', key, 'GET', e)).status, 200);
-  for (const bad of [null, 'nope', `sd1_${'a'.repeat(40)}`]) assert.equal((await ask('/api/app/v1/status', bad, 'GET', e)).status, 401);
+  for (const bad of [null, 'nope', `sz1_${'a'.repeat(40)}`]) assert.equal((await ask('/api/app/v1/status', bad, 'GET', e)).status, 401);
   assert.equal((await ask('/api/app/v1/link', key, 'DELETE', e)).status, 200);
   assert.equal((await ask('/api/app/v1/status', key, 'GET', e)).status, 401);
 });
@@ -44,7 +44,7 @@ test('a device key opens nothing but the app routes', async () => {
 
 test('too many requests are turned away before the store is asked', async () => {
   const e = { APP_LIMIT: { limit: async () => ({ success: false }) }, FLOCK: null };
-  assert.equal((await ask('/api/app/v1/status', `sd1_${'a'.repeat(40)}`, 'GET', e)).status, 429);
+  assert.equal((await ask('/api/app/v1/status', `sz1_${'a'.repeat(40)}`, 'GET', e)).status, 429);
 });
 
 test('the device list is capped, and last used is written at most hourly', async () => {
@@ -70,8 +70,8 @@ test('a phone nobody used for 90 days has to be linked again', async () => {
 });
 
 test('the link code carries the server, key and name', async () => {
-  const u = new URL(pairLink('https://s.example', 'sd1_x', 'Mum & Dad'));
-  assert.equal(u.protocol, 'sheepdog:');
-  assert.deepEqual([...u.searchParams], [['server', 'https://s.example'], ['token', 'sd1_x'], ['name', 'Mum & Dad']]);
+  const u = new URL(pairLink('https://s.example', 'sz1_x', 'Mum & Dad'));
+  assert.equal(u.protocol, 'schnauzer:');
+  assert.deepEqual([...u.searchParams], [['server', 'https://s.example'], ['token', 'sz1_x'], ['name', 'Mum & Dad']]);
   assert.equal(await deviceHash(new Request('https://s.example')), null);
 });

@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct SheepdogApp: App {
+struct SchnauzerApp: App {
     @StateObject private var model = Model()
     @Environment(\.scenePhase) private var phase
 
@@ -74,7 +74,7 @@ final class Model: ObservableObject {
             guard self.link == link else { return }
             status = fresh; failed = false
             Self.save(fresh)
-        } catch SheepdogError.notLinked {
+        } catch SchnauzerError.notLinked {
             if self.link == link { forget(because: "This iPhone was removed on the web page. Link it again to continue.") }
         } catch {
             if self.link == link && !Task.isCancelled { failed = true }
@@ -85,7 +85,7 @@ final class Model: ObservableObject {
         #if DEBUG
         if demo { return Demo.points(hours: hours) }
         #endif
-        guard let link else { throw SheepdogError.notLinked }
+        guard let link else { throw SchnauzerError.notLinked }
         return try await APIClient(link: link).history(host: host, hours: hours)
     }
 
@@ -93,7 +93,7 @@ final class Model: ObservableObject {
     func unlink() async {
         guard let link else { return }
         let told = (try? await APIClient(link: link).unlink()) != nil
-        forget(because: told ? nil : "Unlinked on this iPhone. Sheepdog couldn’t be reached, so remove it on the web page too.")
+        forget(because: told ? nil : "Unlinked on this iPhone. Schnauzer couldn’t be reached, so remove it on the web page too.")
     }
 
     private func forget(because reason: String?) {

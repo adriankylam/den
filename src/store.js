@@ -35,7 +35,7 @@ export class Store {
   // again with the next report or alarm.
   async tell(title, text, level) {
     try {
-      await this.notify({ app: 'Sheepdog', title, message: text, priority: level === 'high' ? 1 : 0, url: 'https://sheepdog.adrianlam.com/', url_title: 'Open Sheepdog' });
+      await this.notify({ app: 'Schnauzer', title, message: text, priority: level === 'high' ? 1 : 0, url: 'https://schnauzer.adrianlam.com/', url_title: 'Open Schnauzer' });
       return true;
     } catch (err) { console.error('alert not sent:', err.message); return false; }
   }

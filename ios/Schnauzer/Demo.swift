@@ -15,7 +15,7 @@ struct Demo {
             return args[i + 1]
         }
         guard let kind = value("-demo") else { return nil }
-        return Demo(link: PairLink(server: URL(string: "https://sheepdog.example.com")!, token: "", name: "iPhone"),
+        return Demo(link: PairLink(server: URL(string: "https://schnauzer.example.com")!, token: "", name: "iPhone"),
                     status: sample(problems: kind == "problems"), tab: value("-tab").flatMap(Model.Tab.init) ?? .overview, server: value("-server"))
     }
 

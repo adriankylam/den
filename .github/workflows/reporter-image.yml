@@ -1,5 +1,5 @@
 # Builds the reporter that runs at home and publishes it to GHCR as
-# ghcr.io/<owner>/sheepdog-reporter:latest. The lamaservers stack pins its digest, so a new
+# ghcr.io/<owner>/schnauzer-reporter:latest. The lamaservers stack pins its digest, so a new
 # build reaches home only when that pin is changed.
 name: Reporter image
 
@@ -38,4 +38,4 @@ jobs:
           context: reporter
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/sheepdog-reporter:latest
+          tags: ghcr.io/${{ github.repository_owner }}/schnauzer-reporter:latest
