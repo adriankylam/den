@@ -1,0 +1,16 @@
+// Collar: people, groups and roles for Adrian's apps (see README). No public address at all:
+// other Workers call it through service bindings (entrypoints CollarApp and CollarAdmin).
+{
+  "name": "collar",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Secrets, set in the dashboard (never in this repo): OWNER_EMAIL, and for Access sync
+  // CF_API_TOKEN, CF_ACCOUNT_ID, ACCESS_GROUP_ID. Keep them on deploy.
+  "keep_vars": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "collar", "database_id": "39a9b984-c23c-4b80-8f16-2b1df00368aa" }
+  ],
+  "observability": { "enabled": true }
+}

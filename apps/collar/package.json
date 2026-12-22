@@ -1,0 +1,9 @@
+{
+  "name": "collar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --import ./tests/cf-shim.mjs --test --no-warnings tests/*.test.js",
+    "check": "npx --yes wrangler@4 deploy --dry-run --outdir /tmp/collar-dry"
+  }
+}
