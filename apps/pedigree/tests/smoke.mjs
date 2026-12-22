@@ -20,7 +20,8 @@ await t.step('a tree is made', async () => {
 await t.step('a GEDCOM file is imported', async () => {
   await page.locator('[data-import]').setInputFiles(SAMPLE);
   await page.locator('.pg-import [data-go]').click();
-  await page.locator('.pg-import', { hasText: /Imported \d+ people/ }).waitFor();
+  // Not the "Imported 9 people" line: the page is redrawn with the new tree right after it shows.
+  await page.locator('.pg-toast', { hasText: 'Import finished' }).waitFor({ state: 'attached', timeout: 15000 });
 });
 await t.step('a person and their family show', async () => {
   await page.goto(`${t.base}/${tree}/people`);
