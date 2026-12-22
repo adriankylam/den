@@ -11,6 +11,7 @@ every app here.
 | `packages/web/` | Browser files shared by the apps, copied into an app's `public/` when it deploys |
 | `packages/checks/` | The shared look and setup checks |
 | `packages/testing/` | Test helpers: a D1 stand-in, a `cloudflare:workers` shim, and the local server and browser steps the smoke tests share |
+| `ios/` | Swift shared by the iPhone apps: the link code and its Keychain, the pairing screen, and the web view's files. Kept out of `packages/` so a change here does not redeploy every site |
 
 Collar, Stash, Howl, Pedigree, Satchel, Schnauzer, Dogear, Tricks, Scout, Latchkey and Kibble are here. The other apps are still in their own repositories.
 

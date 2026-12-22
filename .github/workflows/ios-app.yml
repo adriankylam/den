@@ -191,7 +191,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           WORKFLOW: ${{ inputs.app }}-ios.yml
         run: |
-          WHERE=(.)
+          WHERE=(. ../../ios)
           if [ -f ios/scripts/bundle-web.sh ]; then WHERE+=(../../packages/web); fi
           PREV=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?branch=main&event=push&status=success&per_page=20" \
             --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)][0].head_sha // empty" || true)

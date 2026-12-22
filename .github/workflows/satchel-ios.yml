@@ -4,9 +4,9 @@ name: Satchel iOS app
 on:
   push:
     branches: [main]
-    paths: ['apps/satchel/ios/**', 'apps/satchel/public/**', 'packages/web/**', '.github/workflows/satchel-ios.yml', '.github/workflows/ios-app.yml']
+    paths: ['apps/satchel/ios/**', 'ios/**', 'apps/satchel/public/**', 'packages/web/**', '.github/workflows/satchel-ios.yml', '.github/workflows/ios-app.yml']
   pull_request:
-    paths: ['apps/satchel/ios/**', 'apps/satchel/public/**', 'packages/web/**', '.github/workflows/satchel-ios.yml', '.github/workflows/ios-app.yml']
+    paths: ['apps/satchel/ios/**', 'ios/**', 'apps/satchel/public/**', 'packages/web/**', '.github/workflows/satchel-ios.yml', '.github/workflows/ios-app.yml']
   workflow_dispatch:
 
 concurrency:

@@ -15,7 +15,7 @@ targets:
   Schnauzer:
     type: application
     platform: iOS
-    sources: [Schnauzer, Shared]
+    sources: [Schnauzer, Shared, ../../../ios/PairLink.swift, ../../../ios/ScannerView.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.schnauzer
@@ -45,7 +45,7 @@ targets:
   SchnauzerWidget:
     type: app-extension
     platform: iOS
-    sources: [SchnauzerWidget, Shared]
+    sources: [SchnauzerWidget, Shared, ../../../ios/PairLink.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.schnauzer.widget

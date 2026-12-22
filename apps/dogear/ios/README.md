@@ -14,7 +14,7 @@ A SwiftUI app around Dogear's own web editor (the "middle path"):
   `project.yml` (`UIApplicationShortcutItems`), handled by `SceneDelegate` in `Prefs.swift`.
 - **Web editor:** the page editor and databases are the web app from `public/`, bundled into the
   app and served from `dogear-app://localhost`. It keeps its offline copy and sync exactly as on
-  the web. Its `/api/v1/*` calls go through the app (`WebAssets` in `WebHost.swift`) to
+  the web. Its `/api/v1/*` calls go through the app (`ios/WebAssets.swift` at the top of the repo) to
   `/api/app/v1/*` on the server with the device key added, so the page never sees the key.
 - **Shared style:** `/shared/mini.css` is fetched live from adrianlam.com like on the web, with the
   last copy kept for offline use.

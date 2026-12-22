@@ -17,6 +17,10 @@ targets:
     platform: iOS
     sources:
       - path: Pedigree
+      - path: ../../../ios/PairLink.swift
+      - path: ../../../ios/PairView.swift
+      - path: ../../../ios/ScannerView.swift
+      - path: ../../../ios/WebAssets.swift
       - path: Web            # the web app, copied in by scripts/bundle-web.sh
         type: folder
         buildPhase: resources

@@ -4,9 +4,9 @@ name: Dogear iOS app
 on:
   push:
     branches: [main]
-    paths: ['apps/dogear/ios/**', 'apps/dogear/public/**', 'packages/web/**', '.github/workflows/dogear-ios.yml', '.github/workflows/ios-app.yml']
+    paths: ['apps/dogear/ios/**', 'ios/**', 'apps/dogear/public/**', 'packages/web/**', '.github/workflows/dogear-ios.yml', '.github/workflows/ios-app.yml']
   pull_request:
-    paths: ['apps/dogear/ios/**', 'apps/dogear/public/**', 'packages/web/**', '.github/workflows/dogear-ios.yml', '.github/workflows/ios-app.yml']
+    paths: ['apps/dogear/ios/**', 'ios/**', 'apps/dogear/public/**', 'packages/web/**', '.github/workflows/dogear-ios.yml', '.github/workflows/ios-app.yml']
   workflow_dispatch:
 
 concurrency:

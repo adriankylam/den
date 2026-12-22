@@ -4,9 +4,9 @@ name: Pedigree iOS app
 on:
   push:
     branches: [main]
-    paths: ['apps/pedigree/ios/**', 'apps/pedigree/public/**', 'packages/web/**', '.github/workflows/pedigree-ios.yml', '.github/workflows/ios-app.yml']
+    paths: ['apps/pedigree/ios/**', 'ios/**', 'apps/pedigree/public/**', 'packages/web/**', '.github/workflows/pedigree-ios.yml', '.github/workflows/ios-app.yml']
   pull_request:
-    paths: ['apps/pedigree/ios/**', 'apps/pedigree/public/**', 'packages/web/**', '.github/workflows/pedigree-ios.yml', '.github/workflows/ios-app.yml']
+    paths: ['apps/pedigree/ios/**', 'ios/**', 'apps/pedigree/public/**', 'packages/web/**', '.github/workflows/pedigree-ios.yml', '.github/workflows/ios-app.yml']
   workflow_dispatch:
 
 concurrency:
