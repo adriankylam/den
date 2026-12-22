@@ -2,6 +2,7 @@
 // an empty shell; every piece of data comes from /api/*.
 //   /api/v1/*    the page: Cloudflare Access, ALLOWED_EMAIL only
 //   /api/home/*  the reporter at home: Access Bypass, its own key
+//   /api/app/*   the iPhone app: Access Bypass, a key per device
 {
   "name": "sheepdog",
   "main": "src/index.js",
@@ -19,6 +20,7 @@
   // Alerts go to the phone through Howl (deploy howl first).
   "services": [{ "binding": "HOWL", "service": "howl", "entrypoint": "HowlSend" }],
   // Namespace ids are unique across Adrian's apps (54xx = Sheepdog).
-  "ratelimits": [{ "name": "HOME_LIMIT", "namespace_id": "5401", "simple": { "limit": 30, "period": 60 } }],
+  "ratelimits": [{ "name": "HOME_LIMIT", "namespace_id": "5401", "simple": { "limit": 30, "period": 60 } },
+    { "name": "APP_LIMIT", "namespace_id": "5402", "simple": { "limit": 60, "period": 60 } }],
   "observability": { "enabled": true }
 }

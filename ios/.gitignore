@@ -1,0 +1,5 @@
+Sheepdog.xcodeproj/
+*/Info.plist
+*.entitlements
+build/
+*.xcresult

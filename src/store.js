@@ -1,5 +1,6 @@
 // Storage and timing, kept apart from Flock so tests can run it on Node's SQLite.
 import { problems, compare, OFFLINE_AFTER, MINUTE } from './rules.js';
+import { MAX_DEVICES, SEEN_EVERY } from './devices.js';
 
 const POINT_EVERY = 5 * MINUTE;
 const KEEP_POINTS = 30 * 24 * 60 * MINUTE;
@@ -16,6 +17,7 @@ export class Store {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS points (host TEXT, at INTEGER, cpu REAL, mem REAL, disk REAL, PRIMARY KEY (host, at)) WITHOUT ROWID`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS open (key TEXT PRIMARY KEY, since INTEGER, notified INTEGER, level TEXT, title TEXT, text TEXT, wait INTEGER) WITHOUT ROWID`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, at INTEGER, kind TEXT, title TEXT, text TEXT)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, name TEXT, hash TEXT NOT NULL, created INTEGER, seen INTEGER) WITHOUT ROWID`);
   }
 
   get(k) { const r = this.sql.exec('SELECT v FROM state WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; }
@@ -106,6 +108,31 @@ export class Store {
       problems: this.open().map(({ key, since, level, title, text, notified }) => ({ key, since, level, title, text, notified: Boolean(notified) })).sort((a, b) => b.since - a.since),
       events: this.sql.exec('SELECT at, kind, title, text FROM events ORDER BY id DESC LIMIT 50').toArray(),
     };
+  }
+
+  // ---------- Linked iPhones ----------
+
+  devices() { return this.sql.exec('SELECT id, name, created, seen FROM devices ORDER BY created DESC').toArray(); }
+
+  addDevice({ id, name, hash }) {
+    if (this.devices().length >= MAX_DEVICES) return false;
+    this.sql.exec('INSERT INTO devices (id, name, hash, created) VALUES (?, ?, ?, ?)', id, name, hash, this.clock());
+    return true;
+  }
+
+  removeDevice(id) {
+    const known = this.sql.exec('SELECT id FROM devices WHERE id = ?', id).toArray().length > 0;
+    if (known) this.sql.exec('DELETE FROM devices WHERE id = ?', id);
+    return known;
+  }
+
+  // The device a key belongs to, or null. At most MAX_DEVICES rows are read.
+  device(hash) {
+    const row = this.sql.exec('SELECT id, name, seen FROM devices WHERE hash = ?', hash).toArray()[0];
+    if (!row) return null;
+    const now = this.clock();
+    if (!row.seen || now - row.seen > SEEN_EVERY) this.sql.exec('UPDATE devices SET seen = ? WHERE id = ?', now, row.id);
+    return { id: row.id, name: row.name };
   }
 
   // At most about 300 points, whatever the period.

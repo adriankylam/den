@@ -175,11 +175,55 @@ function lists(d) {
 // ---------- Loading ----------
 
 class SignIn extends Error {}
-async function call(path) {
-  const res = await fetch(`/api/v1/${path}`, { redirect: 'manual', headers: { accept: 'application/json' } });
+async function call(path, { method = 'GET', body } = {}) {
+  const res = await fetch(`/api/v1/${path}`, { method, body: body && JSON.stringify(body), redirect: 'manual', headers: { accept: 'application/json', ...(method === 'GET' ? {} : { 'x-sheepdog': '1', 'content-type': 'application/json' }) } });
   if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) throw new SignIn();
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || `HTTP ${res.status}`);
   return res.json();
+}
+
+// ---------- iPhones ----------
+
+async function phones(message = '') {
+  const box = $('phones');
+  let devices;
+  try { ({ devices } = await call('devices')); } catch { box.replaceChildren(el('p', { class: 'muted' }, 'Couldn’t load the linked iPhones.')); return; }
+  const now = Date.now();
+  box.replaceChildren(el('div', { class: 'card' },
+    el('ul', { class: 'rows' }, devices.map((d) => el('li', {},
+      el('div', {}, d.name, el('div', { class: 'muted' }, `Linked ${ago(d.created, now)} · ${d.seen ? `last used ${ago(d.seen, now)}` : 'not used yet'}`)),
+      el('button', { type: 'button', class: 'plain', 'aria-label': `Remove ${d.name}`, onclick: (e) => remove(e.currentTarget, d) }, 'Remove')))),
+    el('div', { class: 'pad' }, devices.length ? null : el('p', { class: 'muted' }, 'No iPhone linked yet.'), message ? el('p', { class: 'bad', role: 'alert' }, message) : null,
+      el('button', { type: 'button', class: 'main', onclick: link }, 'Link an iPhone'))));
+}
+
+// Two presses: the first asks, the second removes.
+async function remove(button, device) {
+  if (button.dataset.sure !== '1') { button.dataset.sure = '1'; button.textContent = 'Remove now?'; setTimeout(() => { button.dataset.sure = ''; button.textContent = 'Remove'; }, 5000); return; }
+  let message = '';
+  try { await call(`devices/${encodeURIComponent(device.id)}`, { method: 'DELETE' }); } catch (err) { message = err.message; }
+  phones(message);
+}
+
+async function link() {
+  let out;
+  try { out = await call('devices', { method: 'POST', body: { name: 'iPhone' } }); } catch (err) { phones(err.message); return; }
+  const { default: qrcode } = await import('/assets/vendor/qrcode-generator.2.0.4.js');
+  const qr = qrcode(0, 'M');
+  qr.addData(out.pair);
+  qr.make();
+  const n = qr.getModuleCount();
+  let path = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + 4} ${r + 4}h1v1h-1z`;
+  const box = el('dialog', { class: 'pair', 'aria-labelledby': 'pair-title' },
+    el('h2', { id: 'pair-title' }, 'Scan with the Sheepdog app'),
+    el('p', { class: 'muted' }, 'On your iPhone, open Sheepdog and tap Scan link code. The code is shown only now. Treat it like a password.'),
+    svg('svg', { class: 'qr', viewBox: `0 0 ${n + 8} ${n + 8}`, role: 'img', 'aria-label': 'Link code', 'shape-rendering': 'crispEdges' }, svg('path', { d: path })),
+    el('details', {}, el('summary', {}, 'Can’t scan? Copy the code'), el('input', { readonly: true, value: out.pair, 'aria-label': 'Link code as text', onfocus: (e) => e.currentTarget.select() })),
+    el('button', { type: 'button', class: 'main', onclick: () => box.close() }, 'Done'));
+  box.addEventListener('close', () => { box.remove(); phones(); });
+  document.body.append(box);
+  box.showModal();
 }
 
 let data = null;
@@ -206,3 +250,4 @@ addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'r' && !e.metaK
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(() => { if (!document.hidden) refresh(); }, REFRESH);
 refresh();
+phones();
