@@ -1,0 +1,2 @@
+# <rule> <reason>
+run-worker-first /1/* is the Pushover-compatible API, /gotify /ntfy /hook/* take alerts from third-party apps, and /i/* serves alert pictures to the iPhone; all are Worker routes
