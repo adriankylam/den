@@ -3,7 +3,7 @@
 // can only add, tick, rename and delete to-do items: other blocks are shown but never changed.
 // Each request reads one indexed row; edits are a compare-and-set on rev (retried once).
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { LIMITS } from './api.js';
 import { searchText } from './text.js';
 

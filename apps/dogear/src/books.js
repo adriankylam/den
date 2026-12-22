@@ -10,7 +10,7 @@
 //   DELETE /api/v1/books/:id
 //   POST   /api/v1/books/import        { books: [...] } up to 2000; skips ones already there (title + author)
 //   PUT    /api/v1/books/goal          { year, goal }  (0 removes)
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 
 export const BOOK_LIMITS = { books: 5000, import: 2000, title: 300, authors: 300, notes: 20000 };
 export const STATUSES = ['want', 'reading', 'read', 'dnf'];

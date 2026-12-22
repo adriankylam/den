@@ -8,7 +8,7 @@
 //
 // Roles: viewer < editor < owner. Viewers read; editors change pages and tasks; owners also
 // rename, delete and share the space.
-import { collarRole } from './lib/collar.js';
+import { collarRole } from '../../../packages/kit/collar.js';
 
 export const OWNER_USER = 'owner';
 export const PERSONAL = 'personal-owner';

@@ -1,5 +1,5 @@
 // Dogear's /api/v1 routes (private, behind Access) and /api/public (shared pages, no sign-in).
-import { router, json, error } from './lib/http.js';
+import { router, json, error } from '../../../packages/kit/http.js';
 import { searchText, pageLinks, fileKeys, ID_RE } from './text.js';
 import { deviceRoutes } from './devices.js';
 import { listRoutes } from './lists.js';
@@ -13,7 +13,7 @@ import { keyRoutes } from './keys.js';
 import { quickRoutes } from './taskapi.js';
 import { badgeRoutes } from './badge.js';
 import { vikunjaRoutes } from './vikunja.js';
-import { guardPaused, retryAfter } from './lib/guard.js';
+import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
 import { access, inSpaces } from './roles.js';
 import { spaceRoutes } from './spaces.js';
 

@@ -3,7 +3,7 @@
 // Changes are sent as whole records (last write wins per task), in batches from the outbox.
 // Completing a repeating task moves its date on (the page works out the next date).
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { access, inSpaces } from './roles.js';
 
 export const TASK_LIMITS = { filters: 150, query: 500, tasks: 20000, projects: 300, sections: 1500, comments: 50000, comment: 10000, reminders: 5, batch: 200, title: 1000, notes: 20000, labels: 20 };

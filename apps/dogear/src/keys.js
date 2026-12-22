@@ -4,7 +4,7 @@
 // Keys are made in Settings (behind Access), shown once, and only their SHA-256 hash is kept.
 // Checking a key reads one indexed row.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { hashToken } from './devices.js';
 
 export const MAX_KEYS = 20;

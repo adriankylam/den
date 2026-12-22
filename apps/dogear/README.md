@@ -67,7 +67,7 @@ minute signed in, 60 a minute per visitor on public links.
 Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
 
 1. **Worker**: Cloudflare dashboard › Workers & Pages › Create › Import a repository ›
-   `adriankylam/dogear`, production branch `main`. Workers Builds deploys every merge to main.
+   `adriankylam/den`, with the build settings in the repository's README. Workers Builds deploys every merge to main.
    The rate-limit namespaces (4601, 4602) need nothing else.
 2. **Domain**: the `dogear` Worker › Settings › Domains & Routes › Add › Custom domain ›
    `dogear.adrianlam.com`.
@@ -87,7 +87,7 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
    (`CHOW`, ChowShop: chow must have that entrypoint deployed first). Feeds talks only to Paws,
    through its Google Reader API (the one Reeder uses) over Paws' `PawsReader` entrypoint (`PAWS`,
    no password: service bindings are private to the account). Try them locally with
-   `HUB=1 node --import ./tests/cf-shim.mjs .github/serve.mjs` (stand-ins in `.github/hub-fakes.mjs`).
+   `HUB=1 npm run serve` (stand-ins in `tests/hub-fakes.mjs`).
 
 ## Tasks API for other apps
 
@@ -102,9 +102,9 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
 
 ```sh
 npm test                       # unit and API tests (Node's test runner, D1 faked over node:sqlite)
-node --import ./tests/cf-shim.mjs .github/serve.mjs # the app with an in-memory database at http://localhost:8787
-node --import ./tests/cf-shim.mjs .github/smoke.mjs # browser test (needs Playwright's Chromium)
-node .github/mini-style-check.mjs
+npm run serve                  # the app with an in-memory database at http://localhost:8787
+npm run smoke                  # browser test (needs Playwright's Chromium)
+npm run check                  # style check and a trial build
 ```
 
 CI runs all of these on every push, and builds the iPhone app on a macOS runner when `ios/` or

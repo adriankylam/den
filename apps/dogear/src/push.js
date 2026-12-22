@@ -2,7 +2,7 @@
 // and kept in D1 (meta), and messages are encrypted here (RFC 8291 aes128gcm, RFC 8292 VAPID).
 // Works for browsers on computers and for Dogear added to an iPhone's Home Screen.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 
 const enc = new TextEncoder();
 export const b64u = {

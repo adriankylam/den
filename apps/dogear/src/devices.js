@@ -3,7 +3,7 @@
 // hash is stored. The app sends it as "Authorization: Bearer dg1_..." to /api/app/v1/*, which
 // the Worker maps to the same /api/v1 routes. Checking a token reads one indexed row.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 
 export const MAX_DEVICES = 20;
 const TOKEN_RE = /^dg1_[A-Za-z0-9]{40}$/;

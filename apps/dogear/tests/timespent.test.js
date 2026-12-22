@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recordTime } from '../src/lib/timespent.js';
+import { recordTime } from '../../../packages/kit/timespent.js';
 
 const post = (body) => new Request('https://x/api/v1/time', { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } });
 

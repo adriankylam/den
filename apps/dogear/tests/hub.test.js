@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { freshEnv, client } from './helpers.js';
-import { clearCollarCache } from '../src/lib/collar.js';
+import { clearCollarCache } from '../../../packages/kit/collar.js';
 import { fakeCollar } from './fake-collar.js';
 import { shapeItem, streamId, shapeWeather } from '../src/hub.js';
 
@@ -189,7 +189,7 @@ test('helpers: stream ids, item shape, weather shape', () => {
 });
 
 test('Feeds: one article by id, and list pictures skip tracking pixels', async () => {
-  const { fakePaws: rich } = await import('../.github/hub-fakes.mjs');
+  const { fakePaws: rich } = await import('./hub-fakes.mjs');
   const api = client(freshEnv({ PAWS: rich() }));
   let r = await api('GET', '/api/v1/feeds/item/102');
   assert.equal(r.status, 200);

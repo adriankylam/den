@@ -106,7 +106,7 @@ test('a file becomes a Bone link', async () => {
 });
 
 test('Kennel\'s cost guard pauses new uploads only, and Dogear carries on if Kennel is away', async () => {
-  const { resetGuardCache } = await import('../src/lib/guard.js');
+  const { resetGuardCache } = await import('../../../packages/kit/guard.js');
   resetGuardCache();
   const until = new Date(Date.now() + 3600_000).toISOString();
   const api = client(freshEnv({ GUARD: { flags: async () => ({ 'dogear:uploads': { until, reason: 'R2 writes at 85%', by: 'auto' } }) } }));

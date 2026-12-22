@@ -6,7 +6,7 @@
 //   GET  /api/v1/park/leash               Leash boards that can be imported
 //   POST /api/v1/park/leash/:id/import    { parent_id? } -> { page }  a new database from a board
 //   POST /api/v1/files/:key/bone          { title?, days? } -> { url }  a Bone share link for a file
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { ID_RE } from './text.js';
 
 const BOARD_RE = /^[A-Za-z0-9_-]{22}$/;

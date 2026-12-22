@@ -11,7 +11,7 @@ export function howlHeaders(ctx) {
   else headers['x-howl-owner'] = '1';
   return headers;
 }
-import { error } from './lib/http.js';
+import { error } from '../../../packages/kit/http.js';
 
 async function proxy(req, env, ctx, params, url) {
   if (!env.HOWL) return error(503, 'not_set_up', 'Howl is not connected yet: deploy the howl Worker, then Dogear again');

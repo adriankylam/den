@@ -9,8 +9,8 @@
 //   Feeds     PAWS (paws PawsReader: its Google Reader API, the same one Reeder uses, over a
 //             private service binding, so no password).
 //   Shopping  CHOW (chow ChowShop).
-import { json, error } from './lib/http.js';
-import { safeFetch } from './lib/net.js';
+import { json, error } from '../../../packages/kit/http.js';
+import { safeFetch } from '../../../packages/kit/net.js';
 
 const TZ = 'Australia/Melbourne';
 const NEED_PARTS = ['sites', 'security', 'domains', 'repos', 'usage', 'backups', 'ci', 'tests'];

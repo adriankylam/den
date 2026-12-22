@@ -2,7 +2,7 @@
 // returns each count that was asked for and the total. The person picks the parts in the app's
 // Settings. tasks = open tasks due today or overdue (this person's); feeds = unread articles in
 // Paws; alerts = unread Howl alerts (each person's own). Feeds are the owner's only.
-import { json } from './lib/http.js';
+import { json } from '../../../packages/kit/http.js';
 import { listTasks, HOME_TZ } from './taskapi.js';
 import { paws } from './hub.js';
 import { howlHeaders } from './alerts.js';

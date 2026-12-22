@@ -7,7 +7,7 @@
 // Every read is bounded: lists use the tasks_open_due index (or project_id) with a LIMIT, and
 // a project lookup reads at most 300 rows (the project limit).
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { parseQuick, nextDue, addDays } from '../public/assets/quickadd.js';
 import { cleanTask, pathOf, TASK_LIMITS } from './tasks.js';
 import { access, inSpaces } from './roles.js';

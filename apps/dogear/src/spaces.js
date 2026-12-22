@@ -2,7 +2,7 @@
 // response lists the spaces a person can use; these routes make, rename and delete shared
 // spaces and move a page (with everything inside it) from one space to another.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { access, SPACE_ID, ROLES } from './roles.js';
 import { SUBTREE, IN_SUBTREE, deleteForever } from './api.js';
 

@@ -1,4 +1,4 @@
-import { FakeD1 } from './d1.js';
+import { FakeD1 } from '../../../packages/testing/d1.js';
 import { resetSchemaCache } from '../src/db.js';
 import { handle } from '../src/worker.js';
 

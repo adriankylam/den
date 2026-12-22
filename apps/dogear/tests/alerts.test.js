@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { freshEnv, client } from './helpers.js';
 import { handle } from '../src/worker.js';
-import { clearCollarCache } from '../src/lib/collar.js';
+import { clearCollarCache } from '../../../packages/kit/collar.js';
 import { fakeCollar } from './fake-collar.js';
 
 // Howl's HowlApp entrypoint as the HOWL service binding answers it.

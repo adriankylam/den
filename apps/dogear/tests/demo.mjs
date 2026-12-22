@@ -1,10 +1,10 @@
 // A local Dogear with sample content, as an invited person (not the owner) would see it. Used
-// for the App Store screenshots (.github/workflows/screenshots.yml) and to try the reviewer's
+// for the App Store screenshots (.github/workflows/dogear-screenshots.yml) and to try the reviewer's
 // view. Prints the iPhone link code on its last line.
-//   node --import ./tests/cf-shim.mjs .github/demo.mjs     -> http://localhost:8787
+//   npm run demo     -> http://localhost:8787
 // No outside network; nothing here is real data.
 import { makeEnv, serve } from './serve.mjs';
-import { fakeCollar } from '../tests/fake-collar.js';
+import { fakeCollar } from './fake-collar.js';
 
 const env = { ...makeEnv(), COLLAR: fakeCollar() };
 const server = await serve(env, Number(process.env.PORT || 8787));

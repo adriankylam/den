@@ -9,6 +9,8 @@
   "compatibility_date": "2026-12-09",
   // Pages and pictures are fetched from addresses people give: never from inside Cloudflare.
   "compatibility_flags": ["global_fetch_strictly_public"],
+  // Shared browser files (packages/web) go into public/ before every deploy.
+  "build": { "command": "npm run --silent web" },
   // Serve only on the custom domain (added in the dashboard, not here; see the routes
   // gotcha in the app kit README): no *.workers.dev or preview URLs.
   "workers_dev": false,
@@ -31,7 +33,7 @@
   // Per-person API limit (autosave sends a save every couple of seconds while typing) and a
   // per-visitor limit for shared pages. Namespace ids are unique across Adrian's apps
   // (46xx = Dogear; Paws is 44xx).
-  // Time spent per person (src/lib/timespent.js), read by Kennel. Created on first write.
+  // Time spent per person (packages/kit/timespent.js), read by Kennel. Created on first write.
   "analytics_engine_datasets": [{ "binding": "TIME", "dataset": "app_time" }],
   "ratelimits": [
     { "name": "API_LIMIT", "namespace_id": "4601", "simple": { "limit": 600, "period": 60 } },
@@ -45,7 +47,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }],
   // Park (Yap pads, Leash import, Bone links) over RPC: Park's ParkDogear entrypoint.
   // Park must have that entrypoint deployed first (park PR "Add a Dogear entrypoint").
-  // Kennel's cost guard (src/lib/guard.js): pauses new uploads near a free limit. Fails open.
+  // Kennel's cost guard (packages/kit/guard.js): pauses new uploads near a free limit. Fails open.
   // Collar, the shared sign-in (users and roles for all apps): who besides the owner may use
   // Dogear, and their role in each shared space (scope = space id).
   "services": [

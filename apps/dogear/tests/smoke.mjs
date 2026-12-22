@@ -1,7 +1,7 @@
 // Browser smoke test: serves public/ and the real Worker (src/worker.js) on an in-memory
-// database (.github/serve.mjs), then uses Dogear in headless Chrome on desktop and phone sizes:
+// database (tests/serve.mjs), then uses Dogear in headless Chrome on desktop and phone sizes:
 // example pages, writing, the slash menu, a database board, sharing a list, tasks, and offline.
-//   node .github/smoke.mjs            (SHOTS=dir also saves screenshots)
+//   npm run smoke            (SHOTS=dir also saves screenshots)
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { serve, makeEnv } from './serve.mjs';

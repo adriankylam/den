@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --import ./tests/cf-shim.mjs --test --no-warnings tests/*.test.js",
+    "web": "node ../../packages/web/copy.mjs shared assets/timespent.js assets/alerts.js assets/alerts.css",
+    "test": "node --import ../../packages/testing/cf-shim.mjs --test --no-warnings tests/*.test.js",
     "dev": "npx --yes wrangler@4 dev",
-    "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/dogear-dry"
+    "serve": "npm run --silent web && node --import ../../packages/testing/cf-shim.mjs tests/serve.mjs",
+    "demo": "npm run --silent web && node --import ../../packages/testing/cf-shim.mjs tests/demo.mjs",
+    "smoke": "npm run --silent web && node --no-warnings --import ../../packages/testing/cf-shim.mjs tests/smoke.mjs",
+    "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/dogear-dry"
   },
   "devDependencies": {
     "wrangler": "4.176.0"

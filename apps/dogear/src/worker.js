@@ -4,17 +4,17 @@
 //   /api/v1/*      everything else: Access check, rate limit, write guard, then src/api.js
 // No cron, no queues: trash older than 30 days is emptied on the first page load each day.
 
-import { error } from './lib/http.js';
-import { verifyAccess, signinReason, reasonCode } from './lib/access.js';
+import { error } from '../../../packages/kit/http.js';
+import { verifyAccess, signinReason, reasonCode } from '../../../packages/kit/access.js';
 import { verifyMember, CollarUnavailable } from './members.js';
-import { collarUser } from './lib/collar.js';
+import { collarUser } from '../../../packages/kit/collar.js';
 import { collarDeviceUser } from './devices.js';
 import { ensureSchema } from './db.js';
 import { makeApi, publicApi } from './api.js';
 import { deviceFromRequest } from './devices.js';
 import { keyFromRequest } from './keys.js';
-import { isLocal, ownPage, limited, limitedByAddress } from './lib/web.js';
-import { recordTime } from './lib/timespent.js';
+import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
+import { recordTime } from '../../../packages/kit/timespent.js';
 
 const api = makeApi();
 // What an Access service token (Kennel, the dashboard) may read.

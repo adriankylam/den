@@ -49,7 +49,7 @@ Later: iPad layout, more native screens where they pay off.
 ## Building
 
 GitHub Actions builds the app and runs its tests on an iPhone simulator for every change to
-`ios/` or `public/` (`.github/workflows/ios.yml`, free macOS minutes because the repo is public).
+`ios/` or `public/` (`.github/workflows/dogear-ios.yml`, at the top of the repository; free macOS minutes because the repo is public).
 On a Mac:
 
 ```sh
@@ -58,15 +58,16 @@ ios/scripts/bundle-web.sh       # copies public/ into ios/Web
 cd ios && xcodegen generate && open Dogear.xcodeproj
 ```
 
-To try it against your computer, run `node --import ./tests/cf-shim.mjs .github/serve.mjs` and link with a code made at
+To try it against your computer, run `npm run serve` and link with a code made at
 http://localhost:8787/#/settings (localhost codes are allowed over http for testing).
 
 ## TestFlight
 
-`.github/workflows/ios.yml` job `testflight` signs and uploads every merge to `main` that
+`.github/workflows/dogear-ios.yml` job `testflight` signs and uploads every merge to `main` that
 touches `ios/` or `public/` (or a manual run from the Actions tab), once these are set up.
 Signing is Xcode's cloud-managed automatic signing through the API key, so no certificate or
-profile is kept anywhere. The build number is the workflow run number.
+profile is kept anywhere. The build number is the workflow run number plus 300,
+to stay above the builds from Dogear's old repository.
 
 1. **Bundle ID**: developer.apple.com › Certificates, Identifiers & Profiles › Identifiers › +
    › App IDs › App: description `Dogear`, Explicit bundle ID `com.adrianlam.dogear`. No extra
@@ -78,19 +79,19 @@ profile is kept anywhere. The build number is the workflow run number.
    Team Keys › +: name `GitHub Dogear`, access **Admin** (cloud signing needs it). Download the
    `.p8` (only possible once) and note the **Key ID** and the **Issuer ID** above the list.
 4. **Team ID**: developer.apple.com › Account › Membership details.
-5. **Repo secrets** (github.com/adriankylam/dogear › Settings › Secrets and variables ›
+5. **Repo secrets** (github.com/adriankylam/den › Settings › Secrets and variables ›
    Actions): `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8` = the whole
    text of the .p8 file, BEGIN and END lines included. Secrets never reach pull request runs.
 6. **Testers**: App Store Connect › the app › TestFlight › Internal Testing › + group, add
    yourself; install the TestFlight app on the iPhone.
 
-**New-build alerts (Howl).** After each upload, the `howl` job in `ios.yml` asks App Store
+**New-build alerts (Howl).** After each upload, the `howl` job in `dogear-ios.yml` asks App Store
 Connect every 30 s until the build can be installed from TestFlight (usually 5-15 minutes),
 then sends one Howl alert with what changed since the last build and a link that opens
 TestFlight. A failed build, upload or Apple processing sends a high-priority alert instead.
 It needs one more repository secret, `HOWL_TOKEN` = a Howl app token (howl.adrianlam.com ›
 Apps › New app, e.g. "TestFlight"); without it the job only logs. Script:
-`.github/testflight-howl.mjs` (the same file in Dogear, Satchel and Pedigree).
+`tools/testflight-howl.mjs` (every iPhone app here uses it).
 
 ## Siri and Shortcuts
 

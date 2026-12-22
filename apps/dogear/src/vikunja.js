@@ -5,7 +5,7 @@
 // importing the same export again updates those tasks instead of making copies.
 // Attachments, assignees and kanban buckets are not brought over (they're counted and reported).
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { cleanTask, cleanProject, pathOf, TASK_LIMITS } from './tasks.js';
 import { HOME_TZ, validTz, localToMs } from './taskapi.js';
 

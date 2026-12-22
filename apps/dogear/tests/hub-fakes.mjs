@@ -1,5 +1,5 @@
 // Stand-ins for Paws (Google Reader API), Kennel (KennelHome) and Chow (ChowShop), so the
-// Home, Feeds and Shopping tabs can be tried locally: HUB=1 node .github/serve.mjs
+// Home, Feeds and Shopping tabs can be tried locally: HUB=1 npm run serve
 const LONG = 'tag:google.com,2005:reader/item/';
 const R = 'user/-/state/com.google/';
 const H = 3600e3;
