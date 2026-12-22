@@ -10,8 +10,7 @@
   "compatibility_date": "2026-12-09",
   "workers_dev": false,
   "preview_urls": false,
-  // The old address stays until the reporter at home uses the new one.
-  "routes": [{ "pattern": "schnauzer.adrianlam.com", "custom_domain": true }, { "pattern": "sheepdog.adrianlam.com", "custom_domain": true }],
+  "routes": [{ "pattern": "schnauzer.adrianlam.com", "custom_domain": true }],
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   // Secrets (dashboard, never here): ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL, REPORTER_KEY_HASH.
   "keep_vars": true,
