@@ -1,0 +1,13 @@
+{
+  "name": "kibble",
+  "private": true,
+  "description": "Kibble: a daily word game, 2048 and Sudoku. Static files in public/, served by a Cloudflare Worker (static assets). No build step.",
+  "scripts": {
+    "test": "node --test tests/*.test.js tests/*.test.mjs",
+    "dev": "npx --yes wrangler@4 dev",
+    "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/kibble-dry"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

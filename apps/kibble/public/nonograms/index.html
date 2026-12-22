@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Picture logic puzzles: fill the grid so each row and column matches its numbers. A hard daily puzzle, over 150 pictures in themed chapters and endless random grids.">
+  <title>Kibble: Nonograms</title>
+  <link rel="manifest" href="../manifest.v10.webmanifest">
+  <link rel="icon" href="../icons/favicon.v8.ico" sizes="32x32">
+  <link rel="icon" href="../icons/icon.v8.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.v8.png">
+  <script src="../common/kibble.1.3.0.js"></script>
+  <script src="../common/sync.1.0.0.js"></script>
+  <link rel="stylesheet" href="https://adrianlam.com/shared/1/mini.css">
+  <script src="../shared/mini.1.5.0.js"></script>
+  <script src="../shared/mini-stats.1.2.0.js" defer></script>
+  <link rel="stylesheet" href="assets/1.8.2/style.css">
+  <link rel="stylesheet" href="../common/kibble.1.2.0.css">
+  <link rel="stylesheet" href="../common/game-head.1.1.0.css">
+  <link rel="stylesheet" href="../common/options.1.0.0.css">
+  <link rel="stylesheet" href="../common/sync.1.0.0.css">
+  <script src="../common/options.1.1.0.js"></script>
+</head>
+<body>
+  <details class="mini-apps mini-apps--corner">
+    <summary aria-label="Apps" title="Apps"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="15" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="15" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/><circle cx="15" cy="15" r="1.8"/></svg></summary>
+    <div class="mini-apps-menu">
+      <iframe src="https://adrianlam.com/apps/" title="Apps" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-top-navigation-by-user-activation allow-popups allow-popups-to-escape-sandbox"></iframe>
+      <p class="mini-apps-offline">You're offline. The app list needs a connection.</p>
+      <div class="mini-apps-tools">
+        <button class="mini-theme" type="button" data-mini-theme data-mode="system" aria-label="Theme: System" title="Theme">
+          <svg data-icon="system" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="mini-fill" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+          <svg data-icon="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+          <svg data-icon="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <span class="mini-theme-label">System</span>
+        </button>
+        <button class="mini-keys" type="button" data-mini-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </div>
+  </details>
+
+  <header class="kb-head mini-head">
+    <a class="kb-brand mini-brand mini-brand--compact" href="/" title="Kibble home"><img class="mini-brand-icon" src="/icons/icon.v8.svg" alt="" width="28" height="28"><span class="mini-brand-name">Kibble</span></a>
+    <nav class="kb-switch" aria-label="Games"><a href="/">Fetch</a><a href="/letters/">Letters</a><a href="/sudoku/">Sudoku</a><a href="/nonograms/" aria-current="page">Nonograms</a><a href="/minesweeper/">Mines</a><a href="/solitaire/">Solitaire</a><a href="/mahjong/">Mahjong</a><a href="/2048/">2048</a></nav>
+  </header>
+
+  <main class="ng">
+    <!-- Puzzle list -->
+    <section id="list" class="ng-list" aria-labelledby="list-title">
+      <div class="kg-head">
+        <div class="kg-top">
+          <div class="kg-title">
+            <h1 id="list-title">Nonograms</h1>
+            <p class="kg-sub">Fill the grid so each row and column matches its numbers, and a picture appears.</p>
+          </div>
+          <div class="kg-icons">
+        <button class="kg-icon" type="button" data-open="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17.2" r=".6" class="fill"/></svg></button>
+        <button class="kg-icon" type="button" data-open="stats" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+        <button class="kg-icon" type="button" data-open="settings" data-kg-options="own" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="ng-featured">
+        <a class="feature daily" id="daily-card" href="#daily">
+          <span class="thumb" id="daily-thumb" aria-hidden="true"></span>
+          <span class="feature-text"><b>Daily puzzle</b><small id="daily-sub">A new grid every day</small></span>
+          <span class="badge" id="daily-badge"></span>
+        </a>
+        <div class="feature random">
+          <span class="feature-text"><b>Random</b><small>Endless grids with one answer. 15×15 and up are hard: you’ll need to think ahead.</small></span>
+          <span class="sizes" role="group" aria-label="Random puzzle size">
+            <a href="#random/5">5</a><a href="#random/10">10</a><a href="#random/15">15</a><a href="#random/20">20</a><a href="#random/25">25</a><button type="button" id="custom-size" title="Any size, 5 to 30 a side">Custom</button>
+          </span>
+        </div>
+      </div>
+      <a class="feature maker-card" href="#make">
+        <span class="thumb maker-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.3L15.8 5.1a2 2 0 0 1 2.8 0l.3.3a2 2 0 0 1 0 2.8L8.3 18.8z"/><path d="M13.8 7.1l3.1 3.1"/></svg></span>
+        <span class="feature-text"><b>Make your own</b><small>Draw a picture or turn a photo into a puzzle, then share it as a link.</small></span>
+      </a>
+      <div class="ng-h2row"><h2 class="ng-h2">Chapters</h2><a class="ng-link" href="#gallery" id="gallery-link"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/></svg>Gallery</a></div>
+      <div id="chapters" class="chapters"></div>
+      <p class="ng-foot" id="list-stats"></p>
+      <p class="ng-foot" id="learn-link" hidden>New to nonograms? <a href="#learn">Learn in a minute</a></p>
+    </section>
+
+    <!-- One chapter -->
+    <section id="chapter" class="ng-chapter" hidden aria-labelledby="chapter-title">
+      <div class="kg-head">
+        <div class="kg-top">
+          <div class="kg-title">
+            <h1 id="chapter-title">Chapter</h1>
+            <p class="kg-sub" id="chapter-blurb"></p>
+          </div>
+          <div class="kg-icons">
+        <button class="kg-icon" type="button" data-open="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17.2" r=".6" class="fill"/></svg></button>
+        <button class="kg-icon" type="button" data-open="stats" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+        <button class="kg-icon" type="button" data-open="settings" data-kg-options="own" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          </div>
+        </div>
+        <div class="kg-bar"><a class="kg-back" href="#" aria-label="All chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Chapters</span></a></div>
+      </div>
+      <div class="chapter-status">
+        <span class="chapter-count" id="chapter-count"></span>
+        <div class="progress" aria-hidden="true"><span id="chapter-bar"></span></div>
+      </div>
+      <p class="credit" id="chapter-credit" hidden></p>
+      <div id="chapter-tiles" class="tiles big"></div>
+    </section>
+
+    <!-- Gallery of solved pictures -->
+    <section id="gallery" class="ng-gallery" hidden aria-labelledby="gallery-title">
+      <div class="kg-head">
+        <div class="kg-top">
+          <div class="kg-title">
+            <h1 id="gallery-title">Gallery</h1>
+            <p class="kg-sub" id="gallery-sub"></p>
+          </div>
+          <div class="kg-icons">
+        <button class="kg-icon" type="button" data-open="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17.2" r=".6" class="fill"/></svg></button>
+        <button class="kg-icon" type="button" data-open="stats" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+        <button class="kg-icon" type="button" data-open="settings" data-kg-options="own" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          </div>
+        </div>
+        <div class="kg-bar"><a class="kg-back" href="#" aria-label="All chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Chapters</span></a></div>
+      </div>
+      <div id="gallery-body"></div>
+    </section>
+
+    <!-- Puzzle maker -->
+    <section id="make" class="ng-make" hidden aria-labelledby="make-title">
+      <div class="kg-head">
+        <div class="kg-top">
+          <div class="kg-title">
+            <h1 id="make-title">Make a puzzle</h1>
+            <p class="kg-sub">Draw a picture, make sure it has one answer, then play it or share the link.</p>
+          </div>
+          <div class="kg-icons">
+        <button class="kg-icon" type="button" data-open="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17.2" r=".6" class="fill"/></svg></button>
+        <button class="kg-icon" type="button" data-open="stats" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+        <button class="kg-icon" type="button" data-open="settings" data-kg-options="own" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          </div>
+        </div>
+        <div class="kg-bar"><a class="kg-back" href="#" aria-label="All puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Puzzles</span></a></div>
+      </div>
+
+      <div class="mk-controls">
+        <label class="mk-field mk-name">Name <input id="mk-name" type="text" maxlength="40" placeholder="Shown once it’s solved" autocomplete="off"></label>
+        <span class="mk-field">Size
+          <input id="mk-w" type="number" min="5" max="30" inputmode="numeric" aria-label="Width"> ×
+          <input id="mk-h" type="number" min="5" max="30" inputmode="numeric" aria-label="Height">
+          <button type="button" class="tool" id="mk-size">Set</button>
+        </span>
+      </div>
+      <div class="mk-controls">
+        <div class="seg" role="radiogroup" aria-label="Draw or erase" id="mk-tools">
+          <button type="button" role="radio" data-mk-tool="1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" class="solid"/></svg><span>Draw</span></button>
+          <button type="button" role="radio" data-mk-tool="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 19.5h11"/><path d="M4.6 14.1l8.5-8.5a2 2 0 0 1 2.8 0l2.5 2.5a2 2 0 0 1 0 2.8l-7.6 7.6a3 3 0 0 1-2.1.9H7.4a1.5 1.5 0 0 1-1-.4l-1.8-1.8a2 2 0 0 1 0-3.1z"/></svg><span>Erase</span></button>
+        </div>
+        <div class="swatches mk-colors" role="radiogroup" aria-label="Colour once solved" id="mk-colors">
+          <button type="button" role="radio" data-c="0" aria-label="Ink" style="--sw:#27303d"></button><button type="button" role="radio" data-c="1" aria-label="Red" style="--sw:#e04b3c"></button><button type="button" role="radio" data-c="2" aria-label="Orange" style="--sw:#f39a2b"></button><button type="button" role="radio" data-c="3" aria-label="Yellow" style="--sw:#d9a521"></button><button type="button" role="radio" data-c="4" aria-label="Green" style="--sw:#45a84f"></button><button type="button" role="radio" data-c="5" aria-label="Blue" style="--sw:#3b7dd8"></button><button type="button" role="radio" data-c="6" aria-label="Purple" style="--sw:#8d5bd1"></button><button type="button" role="radio" data-c="7" aria-label="Pink" style="--sw:#f28cb1"></button><button type="button" role="radio" data-c="8" aria-label="Brown" style="--sw:#9a6334"></button>
+        </div>
+      </div>
+      <div class="mk-controls">
+        <button type="button" class="tool" id="mk-undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="tool" id="mk-clear">Clear</button>
+        <button type="button" class="tool" id="mk-invert-all">Invert</button>
+        <label class="tool mk-photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.5-2h4.4l1.5 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg><span>From a photo</span><input type="file" id="mk-file" accept="image/*"></label>
+      </div>
+      <div class="mk-photo-row" id="mk-photo-row" hidden>
+        <label>Darkness <input type="range" id="mk-threshold" min="1" max="99" value="50"></label>
+        <label class="mk-check"><input type="checkbox" id="mk-invert"> Swap light and dark</label>
+        <button type="button" class="tool" id="mk-photo-done">Done</button>
+      </div>
+
+      <div class="board-wrap mk-wrap"><div id="mk-board" class="board mk-board"></div></div>
+      <p class="mk-status" id="mk-status" aria-live="polite"></p>
+      <div class="mk-actions">
+        <button type="button" class="btn" id="mk-share">Copy link</button>
+        <button type="button" class="btn primary" id="mk-play">Play it</button>
+      </div>
+      <h2 class="ng-h2 mk-h2">Your puzzles</h2>
+      <div class="tiles big" id="mk-made"></div>
+      <p class="muted mk-note">Puzzles live in the link itself: nothing is uploaded. Anyone with the link can play.</p>
+    </section>
+
+    <!-- Playing -->
+    <section id="play" class="ng-play" hidden aria-labelledby="play-title">
+      <div class="kg-head">
+        <div class="kg-top">
+          <div class="kg-title">
+            <h1 id="play-title">Puzzle</h1>
+            <p class="kg-sub" id="play-sub"></p>
+          </div>
+          <div class="kg-icons">
+        <button class="kg-icon" type="button" data-open="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17.2" r=".6" class="fill"/></svg></button>
+        <button class="kg-icon" type="button" data-open="stats" aria-label="Progress" title="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+        <button class="kg-icon" type="button" data-open="settings" data-kg-options="own" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          </div>
+        </div>
+        <div class="kg-bar"><a class="kg-back" id="play-back" href="#" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="play-back-label">Puzzles</span></a></div>
+      </div>
+      <div class="play-status"><span class="lives" id="lives" hidden></span><span class="timer" id="timer" aria-label="Time">0:00</span></div>
+      <div class="tut" id="tut" hidden aria-live="polite"><span class="tut-step" id="tut-step"></span><p id="tut-text"></p></div>
+
+      <div class="board-wrap" id="board-wrap">
+        <div id="board" class="board" role="grid" aria-labelledby="play-title" tabindex="0" data-mini-keys="help"></div>
+      </div>
+
+      <div class="solved-card" id="solved" hidden>
+        <div class="stars" id="solved-stars"></div>
+        <p class="solved-title" id="solved-title"></p>
+        <p class="solved-sub" id="solved-sub"></p>
+        <div class="solved-actions">
+          <a class="btn" href="#" id="solved-back">All puzzles</a>
+          <button class="btn primary" type="button" id="next">Next puzzle</button>
+        </div>
+      </div>
+
+      <div class="solved-card over-card" id="over" hidden>
+        <p class="solved-title">Out of lives</p>
+        <p class="solved-sub">That was the third mistake. Start again, or carry on without lives for this picture.</p>
+        <div class="solved-actions">
+          <button class="btn" type="button" id="over-continue">Keep going</button>
+          <button class="btn primary" type="button" id="over-restart">Start over</button>
+        </div>
+      </div>
+
+      <div class="tools" id="tools">
+        <div class="seg" role="radiogroup" aria-label="Tap to">
+          <button type="button" role="radio" aria-checked="true" data-tool="1" title="Fill (tap or left-click)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" class="solid"/></svg><span>Fill</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-tool="2" title="Cross out (or right-click)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg><span>Cross</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-tool="0" title="Erase">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 19.5h11"/><path d="M4.6 14.1l8.5-8.5a2 2 0 0 1 2.8 0l2.5 2.5a2 2 0 0 1 0 2.8l-7.6 7.6a3 3 0 0 1-2.1.9H7.4a1.5 1.5 0 0 1-1-.4l-1.8-1.8a2 2 0 0 1 0-3.1z"/><path d="M9.5 9.2l5.3 5.3"/></svg><span>Erase</span>
+          </button>
+        </div>
+        <button type="button" class="tool" id="undo" title="Undo (Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="tool" id="redo" title="Redo (Y)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button type="button" class="tool" id="hint-btn" title="Hint (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
+        <button type="button" class="tool" id="check" title="Check for mistakes (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Check</span></button>
+        <button type="button" class="tool" id="restart" title="Start over" aria-label="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+        <span class="zoom" role="group" aria-label="Zoom">
+          <button type="button" class="tool" id="zoom-out" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6"/></svg></button>
+          <button type="button" class="tool" id="zoom-in" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6M10.5 7.5v6"/></svg></button>
+        </span>
+      </div>
+      <p class="hint" id="hint">Drag to fill several cells at once. Right-click, or switch to Cross, to mark cells you know are empty. Mistake checking and more are in Settings.</p>
+      <p class="sr-only" id="announce" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <dialog tabindex="-1" id="dlg-help" aria-labelledby="help-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="help-title">How to play</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p>Each number is a run of filled cells in that row or column, in order, with at least one empty cell between runs. Fill the grid so every line matches its numbers and a picture appears.</p>
+      <div class="help-example" aria-hidden="true">
+        <span class="hx-clue">3 1</span><span class="hx on"></span><span class="hx on"></span><span class="hx on"></span><span class="hx x"></span><span class="hx on"></span>
+      </div>
+      <p class="muted">“3 1” in five cells: three filled, a gap, then one.</p>
+      <h3>Tips</h3>
+      <ul class="help-list">
+        <li>Start with big numbers: a 7 in a 10-cell row always covers its middle four cells.</li>
+        <li>Cross out cells you know are empty. Crosses are notes; they don’t count against you.</li>
+        <li>Numbers turn grey as you finish them, so you can see what’s left.</li>
+        <li>Grids of 15×15 and up need lookahead: try a cell in your head and follow what it forces.</li>
+      </ul>
+      <div class="dlg-actions"><a class="btn primary" href="#learn" id="help-learn">Play the 1-minute tutorial</a></div>
+    </form>
+  </dialog>
+
+  <dialog tabindex="-1" id="dlg-stats" aria-labelledby="stats-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="stats-title">Progress</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="stat-row" id="stat-row"></div>
+      <h3>Achievements <small id="awards-count"></small></h3>
+      <div class="awards" id="awards"></div>
+      <h3>Daily puzzles</h3>
+      <div class="cal">
+        <div class="cal-head">
+          <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <b id="cal-month"></b>
+          <button type="button" class="icon-btn" id="cal-next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <p class="muted cal-key"><span class="ck solved"></span>Solved <span class="ck started"></span>Started · Tap a day to play it</p>
+      </div>
+      <h3>Chapters</h3>
+      <div class="ch-stats" id="ch-stats"></div>
+    </form>
+  </dialog>
+
+  <dialog tabindex="-1" id="dlg-picture" class="dlg-picture" aria-labelledby="picture-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="picture-title">Picture</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="pic-frame"><div class="pic" id="picture" aria-hidden="true"></div></div>
+      <p class="pic-meta"><span class="stars small" id="picture-stars"></span><span id="picture-meta"></span></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="picture-replay">Replay</button>
+        <a class="btn primary" id="picture-play" href="#">Play again</a>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog tabindex="-1" id="dlg-size" aria-labelledby="size-title">
+    <form method="dialog" class="dlg" id="size-form">
+      <div class="dlg-head"><h2 id="size-title">Custom size</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="muted">A random grid of any shape, from 5 to 30 cells a side. Every one has a single answer you can reach line by line.</p>
+      <div class="size-row">
+        <label>Width <input type="number" id="size-w" min="5" max="30" value="15" inputmode="numeric"></label>
+        <span>×</span>
+        <label>Height <input type="number" id="size-h" min="5" max="30" value="10" inputmode="numeric"></label>
+      </div>
+      <div class="dlg-actions"><button type="submit" class="btn primary" id="size-go" value="go">Play</button></div>
+    </form>
+  </dialog>
+
+  <dialog tabindex="-1" id="dlg-settings" aria-labelledby="settings-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="settings-title">Settings</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <h3>Play</h3>
+      <div class="setting">
+        <span><b>Mistakes</b><small id="mistakes-help">Check your work yourself with the Check button.</small></span>
+        <div class="seg small" role="radiogroup" aria-label="Mistakes" id="set-mistakes">
+          <button type="button" role="radio" data-value="off">Off</button>
+          <button type="button" role="radio" data-value="show">Show</button>
+          <button type="button" role="radio" data-value="lives">3 lives</button>
+        </div>
+      </div>
+      <label class="setting">
+        <span><b>Auto-cross</b><small>Cross out the rest of a row or column once its numbers are filled.</small></span>
+        <input type="checkbox" role="switch" data-pref="autoX">
+      </label>
+      <label class="setting">
+        <span><b>Grey finished numbers</b><small>Each number greys out once its run is closed off.</small></span>
+        <input type="checkbox" role="switch" data-pref="greyParts">
+      </label>
+      <label class="setting">
+        <span><b>Highlight row and column</b><small>Shade the lines through the cell you’re on.</small></span>
+        <input type="checkbox" role="switch" data-pref="highlight">
+      </label>
+      <label class="setting">
+        <span><b>Straight-line drags</b><small>A drag sticks to the row or column it starts along.</small></span>
+        <input type="checkbox" role="switch" data-pref="lockLine">
+      </label>
+      <label class="setting">
+        <span><b>Show timer</b><small>Times are still recorded when it’s hidden.</small></span>
+        <input type="checkbox" role="switch" data-pref="timer">
+      </label>
+      <label class="setting">
+        <span><b>Hint button</b><small>Shows the Hint button under the board (H still works).</small></span>
+        <input type="checkbox" role="switch" data-pref="hintBtn">
+      </label>
+      <h3>Look and feel</h3>
+      <label class="setting">
+        <span><b>Large numbers</b><small>Bigger clue numbers, easier to read on big grids.</small></span>
+        <input type="checkbox" role="switch" data-pref="bigClues">
+      </label>
+      <label class="setting">
+        <span><b>Tips under the board</b><small>The line explaining drags, crosses and the Check button.</small></span>
+        <input type="checkbox" role="switch" data-pref="helpText">
+      </label>
+      <div class="setting">
+        <span><b>Fill colour</b></span>
+        <div class="swatches" role="radiogroup" aria-label="Fill colour" id="set-fill">
+          <button type="button" role="radio" data-value="ink" aria-label="Ink" title="Ink"></button>
+          <button type="button" role="radio" data-value="blue" aria-label="Blue" title="Blue"></button>
+          <button type="button" role="radio" data-value="green" aria-label="Green" title="Green"></button>
+          <button type="button" role="radio" data-value="plum" aria-label="Plum" title="Plum"></button>
+          <button type="button" role="radio" data-value="orange" aria-label="Orange" title="Orange"></button>
+        </div>
+      </div>
+      <label class="setting">
+        <span><b>Left-handed</b><small>Put the Fill, Cross and Erase buttons on the right.</small></span>
+        <input type="checkbox" role="switch" data-pref="lefty">
+      </label>
+      <label class="setting">
+        <span><b>Sounds</b><small>Soft clicks as you fill and cross.</small></span>
+        <input type="checkbox" role="switch" data-pref="sound">
+      </label>
+      <label class="setting" id="vibrate-row">
+        <span><b>Vibration</b><small>A buzz on mistakes and a solved picture.</small></span>
+        <input type="checkbox" role="switch" data-pref="haptics">
+      </label>
+      <h3>More</h3>
+      <div class="setting kg-solo-row">
+        <span><b>Stand-alone game</b><small>Just Nonograms, without the Kibble header.</small></span>
+        <a class="btn" data-kg-solo-link target="_blank" rel="noopener" href="?solo">Open</a>
+      </div>
+      <div class="setting kg-full-row">
+        <span><b>Open in Kibble</b><small>With the other games a tap away.</small></span>
+        <a class="btn" data-kg-full-link href="./">Open</a>
+      </div>
+      <div class="setting">
+        <span><b>Tutorial</b><small>Five steps on a small grid.</small></span>
+        <a class="btn" href="#learn" data-close>Play</a>
+      </div>
+    </form>
+  </dialog>
+
+
+  <script src="assets/1.8.2/nonogram.js"></script>
+  <script src="assets/1.8.2/puzzles.js"></script>
+  <script src="assets/1.8.2/big.js"></script>
+  <script src="assets/1.8.2/chapters.js"></script>
+  <script src="assets/1.8.2/maker.js"></script>
+  <script src="assets/1.8.2/app.js"></script>
+  <script type="application/json" id="mini-help">{
+    "groups": [
+      ["Board", [
+        ["← → ↑ ↓", "Move around the grid"],
+        ["Space Enter", "Fill or clear the cell"],
+        ["X", "Cross out or clear the cell"],
+        ["Backspace", "Clear the cell"]
+      ]],
+      ["Puzzle", [
+        ["Z", "Undo"],
+        ["Y", "Redo"],
+        ["C", "Check for mistakes"],
+        ["H", "Hint"],
+        ["+ −", "Zoom in or out"],
+        ["Esc", "Back to all puzzles"]
+      ]],
+      ["Mouse and touch", [
+        ["Drag", "Fill a line of cells"],
+        ["Right-click", "Cross out"],
+        ["Drag the numbers", "Scroll a zoomed-in board"]
+      ]]
+    ]
+  }</script>
+</body>
+</html>

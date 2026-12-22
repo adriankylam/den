@@ -1,0 +1,56 @@
+/* Kibble sync 1.0.0 (see sync.1.0.0.js): the Sync across devices panel
+   (built on the shared options panel, dialog.kgo) and the notice shown when
+   saves arrive from another device. Colours come from the shared mini.css. */
+
+dialog.kgo.kbs .kbs-note { margin: 10px 0 0; font: 400 14px/1.45 var(--mini-font); color: var(--mini-text); }
+dialog.kgo.kbs .kbs-note.kbs-small { font-size: 13px; color: var(--mini-muted); }
+dialog.kgo.kbs .kbs-note.kbs-good,
+dialog.kgo.kbs .kbs-note.kbs-bad {
+  margin-top: 14px; padding: 9px 12px; border-radius: 10px;
+  background: var(--mini-surface); border: 1px solid var(--mini-line);
+}
+dialog.kgo.kbs .kbs-note.kbs-good { border-color: var(--mini-accent); }
+dialog.kgo.kbs .kbs-note.kbs-bad { border-color: #c62828; }
+
+dialog.kgo.kbs .kbs-code {
+  margin: 10px 0 0; padding: 12px; border-radius: 10px; text-align: center;
+  background: var(--mini-surface); border: 1px solid var(--mini-line);
+  font: 700 clamp(17px, 5.2vw, 22px)/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .06em; color: var(--mini-text); user-select: all; overflow-wrap: anywhere;
+}
+dialog.kgo.kbs .kbs-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+dialog.kgo.kbs .kbs-choices .btn { flex: 1 1 140px; }
+dialog.kgo.kbs .btn.kbs-primary { background: var(--mini-accent); border-color: var(--mini-accent); color: #fff; }
+dialog.kgo.kbs .btn.kbs-primary:hover { filter: brightness(1.08); }
+dialog.kgo.kbs .btn[disabled] { opacity: .55; cursor: default; }
+
+dialog.kgo.kbs .kbs-join { display: flex; gap: 8px; margin-top: 10px; }
+dialog.kgo.kbs .kbs-input {
+  flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 12px; border-radius: 9px;
+  border: 1px solid var(--mini-line); background: var(--mini-bg); color: var(--mini-text);
+  font: 600 16px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em;
+}
+dialog.kgo.kbs .kbs-input::placeholder { color: var(--mini-muted); opacity: .6; }
+
+/* If the shared panel script is missing, still show a usable dialog. */
+dialog.kbs-plain { max-width: min(440px, calc(100vw - 24px)); border-radius: 14px; }
+
+.kbs-toast {
+  position: fixed; z-index: 50; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px);
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 12px;
+  background: var(--mini-text); color: var(--mini-bg);
+  font: 500 14px/1.35 var(--mini-font); box-shadow: 0 8px 24px rgb(15 23 42 / .25);
+  animation: kbs-in .18s ease-out;
+}
+.kbs-toast .btn {
+  flex: none; padding: 6px 12px; border-radius: 8px; border: 0; cursor: pointer;
+  background: var(--mini-accent); color: #fff; font: 600 13px/1.2 var(--mini-font);
+}
+.kbs-toast-x {
+  flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: inherit; opacity: .7; cursor: pointer;
+}
+.kbs-toast-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@keyframes kbs-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { .kbs-toast { animation: none; } }

@@ -1,0 +1,33 @@
+Nonograms: video game chapters
+==============================
+
+Five Nonogram chapters are inspired by open source games. Every picture is
+our own pixel art, drawn for Kibble. No sprites, textures or other files were
+copied from these games. The games and their artists are credited here with
+thanks.
+
+Transport tycoon - inspired by OpenTTD (https://www.openttd.org) and its
+  graphics set OpenGFX (https://github.com/OpenTTD/OpenGFX).
+  OpenTTD and OpenGFX are licensed under the GNU GPL v2.
+
+Build a civilisation - inspired by Freeciv (https://www.freeciv.org).
+  Freeciv is licensed under the GNU GPL v2 or later.
+
+Demon blaster - inspired by Freedoom (https://freedoom.github.io).
+  Copyright (c) 2001-2024 Contributors to the Freedoom project.
+  Freedoom is licensed under the BSD 3-clause licence.
+
+Block world - inspired by Luanti, formerly Minetest (https://www.luanti.org),
+  and the textures of Minetest Game (https://github.com/luanti-org/minetest_game).
+  Minetest Game textures are licensed under CC BY-SA 3.0
+  (https://creativecommons.org/licenses/by-sa/3.0/).
+  Because these pictures are adapted from those textures, the pictures in the
+  Block world chapter (ids starting g-lt-) are also shared under CC BY-SA 3.0.
+
+Robot wars - inspired by Warzone 2100 (https://wz2100.net).
+  Warzone 2100 is licensed under the GNU GPL v2 or later.
+
+Theme park - our own art, not based on any game.
+
+Names of these games belong to their projects. Kibble is not affiliated with
+or endorsed by any of them.

@@ -1,0 +1,60 @@
+/* Kibble 1.2.0: the header every game shares (icon + name and the game switch), so
+   moving between games doesn't shift anything. Loaded after each game's own
+   stylesheet. Colours come from the shared stylesheet (adrianlam.com/shared/1/mini.css). Selectors are prefixed with
+   .kb- so the games' own rules (button, h1, header) don't reach in.
+
+   ?solo on any game's URL (added to <html> as .kb-solo by kibble.*.js) hides
+   the site bar, the app switcher and this header, leaving just the game. */
+
+/* The header follows the standard every app shares (.mini-head in the shared
+   stylesheet): a full-width band with a line under it and a 56px first row
+   with the icon centred, so the app switcher lines up with the icon without
+   setting --app-icon-mid. The contents stay in the games' 720px column
+   (12px side padding), centred with padding so the line spans the window. */
+.kb-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; margin: 0;
+  padding: env(safe-area-inset-top, 0px) max(12px, calc((100% - 696px) / 2)) 0;
+  box-sizing: border-box; flex: none;
+}
+.kb-head .kb-brand { color: var(--mini-text); }
+
+.kb-switch {
+  display: flex; gap: 2px; padding: 3px; min-width: 0;
+  border: 1px solid var(--mini-line); border-radius: 10px; background: var(--mini-surface);
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.kb-switch::-webkit-scrollbar { display: none; }
+.kb-switch a {
+  flex: none; padding: 5px 11px; border-radius: 7px; font: 600 13px/1.4 var(--mini-font);
+  color: var(--mini-muted); text-decoration: none; white-space: nowrap;
+}
+.kb-switch a:hover { color: var(--mini-text); background: var(--mini-bg); }
+.kb-switch a[aria-current="page"] { color: var(--mini-text); background: var(--mini-bg); box-shadow: inset 0 0 0 1px var(--mini-line); }
+.kb-switch a:focus-visible, .kb-head .kb-brand:focus-visible { outline: 2px solid var(--mini-accent); outline-offset: -2px; }
+
+/* No site bar: the app switcher sits over the top-right corner, so keep the
+   header clear of it once the screen is too narrow for it to fit beside. */
+@media (max-width: 830px) {
+  .kb-head { padding-right: calc(52px + env(safe-area-inset-right, 0px)); }
+}
+
+/* Phones: the Kibble icon alone (.mini-brand--compact hides the name), then
+   the game switch takes the rest of the row, leaving room on the right for the
+   app switcher in the corner, and scrolls sideways (kibble.*.js scrolls the
+   current game into view). */
+@media (max-width: 640px) {
+  .kb-head { padding-left: calc(12px + env(safe-area-inset-left, 0px)); padding-right: calc(52px + env(safe-area-inset-right, 0px)); gap: 8px; }
+  .kb-switch {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  }
+}
+
+/* Solo: just the game. */
+.kb-solo .mini-bar, .kb-solo .mini-apps, .kb-solo .kb-head { display: none !important; }
+/* Fetch sizes its tiles from the space left over; give it the header's share. */
+.kb-solo .app { --tile: min(62px, calc((100vw - 48px) / 5), calc((100dvh - 326px) / 6)); }
+@media (max-width: 640px) {
+  .kb-solo .app { padding-top: max(8px, env(safe-area-inset-top)); }
+}

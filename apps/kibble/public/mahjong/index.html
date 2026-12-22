@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Mahjong solitaire: match pairs of free tiles to clear the board. Nearly 40 layouts and a random layout maker, a daily challenge, three tile sets, easy to expert modes, hints, undo and shuffles.">
+  <title>Kibble: Mahjong</title>
+  <link rel="manifest" href="../manifest.v10.webmanifest">
+  <link rel="icon" href="../icons/favicon.v8.ico" sizes="32x32">
+  <link rel="icon" href="../icons/icon.v8.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.v8.png">
+  <script src="../common/kibble.1.3.0.js"></script>
+  <script src="../common/sync.1.0.0.js"></script>
+  <link rel="stylesheet" href="https://adrianlam.com/shared/1/mini.css">
+  <script src="../shared/mini.1.5.0.js"></script>
+  <script src="../shared/mini-stats.1.2.0.js" defer></script>
+  <link rel="stylesheet" href="assets/1.3.2/style.css">
+  <link rel="stylesheet" href="../common/kibble.1.2.0.css">
+  <link rel="stylesheet" href="../common/game-head.1.1.0.css">
+  <link rel="stylesheet" href="../common/options.1.0.0.css">
+  <link rel="stylesheet" href="../common/sync.1.0.0.css">
+  <script src="../common/options.1.1.0.js"></script>
+</head>
+<body>
+  <details class="mini-apps mini-apps--corner">
+    <summary aria-label="Apps" title="Apps"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="15" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="15" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/><circle cx="15" cy="15" r="1.8"/></svg></summary>
+    <div class="mini-apps-menu">
+      <iframe src="https://adrianlam.com/apps/" title="Apps" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-top-navigation-by-user-activation allow-popups allow-popups-to-escape-sandbox"></iframe>
+      <p class="mini-apps-offline">You're offline. The app list needs a connection.</p>
+      <div class="mini-apps-tools">
+        <button class="mini-theme" type="button" data-mini-theme data-mode="system" aria-label="Theme: System" title="Theme">
+          <svg data-icon="system" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="mini-fill" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+          <svg data-icon="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+          <svg data-icon="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <span class="mini-theme-label">System</span>
+        </button>
+        <button class="mini-keys" type="button" data-mini-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </div>
+  </details>
+
+  <header class="kb-head mini-head">
+    <a class="kb-brand mini-brand mini-brand--compact" href="/" title="Kibble home"><img class="mini-brand-icon" src="/icons/icon.v8.svg" alt="" width="28" height="28"><span class="mini-brand-name">Kibble</span></a>
+    <nav class="kb-switch" aria-label="Games"><a href="/">Fetch</a><a href="/letters/">Letters</a><a href="/sudoku/">Sudoku</a><a href="/nonograms/">Nonograms</a><a href="/minesweeper/">Mines</a><a href="/solitaire/">Solitaire</a><a href="/mahjong/" aria-current="page">Mahjong</a><a href="/2048/">2048</a></nav>
+  </header>
+
+  <div class="kg-head">
+    <div class="kg-top">
+      <div class="kg-title">
+        <h1>Mahjong</h1>
+        <p class="kg-sub" id="record">Match pairs of free tiles</p>
+      </div>
+      <div class="kg-icons">
+        <button class="kg-icon" type="button" id="btn-help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17.2" r=".6" class="fill"/></svg></button>
+        <button class="kg-icon" type="button" id="btn-stats" aria-label="Statistics" title="Statistics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+        <button class="kg-icon" type="button" id="btn-settings" data-kg-options="own" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+    </div>
+    <div class="kg-bar">
+      <div class="kg-seg" role="radiogroup" aria-label="Game">
+        <button type="button" role="radio" data-kind="play" aria-checked="true">Play</button>
+        <button type="button" role="radio" data-kind="daily" aria-checked="false">Daily</button>
+      </div>
+      <button type="button" class="kg-new" id="new" title="New game (N)">New game</button>
+    </div>
+  </div>
+
+  <main class="mj">
+    <div class="picker-row" id="play-row">
+      <button class="btn layout-btn" type="button" id="layout-btn" title="Choose a layout (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="layout-name">Turtle</span></button>
+      <div class="seg mode-seg" role="radiogroup" aria-label="Mode" id="mode-seg">
+        <label title="Hints, undo, shuffles, and matching tiles shown"><input type="radio" name="mode" value="easy"><span>Easy</span></label>
+        <label title="Hints and undo"><input type="radio" name="mode" value="standard"><span>Standard</span></label>
+        <label title="No helpers"><input type="radio" name="mode" value="expert"><span>Expert</span></label>
+      </div>
+    </div>
+
+    <div class="daily-card" id="daily-card" hidden>
+      <div class="daily-text"><b id="daily-title">Daily</b> <span class="muted" id="daily-date"></span><p id="daily-goal"></p></div>
+      <div class="hud" id="hud"></div>
+    </div>
+
+    <div class="bar" id="bar">
+      <button class="btn" type="button" id="undo" title="Undo (Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo</span></button>
+      <button class="btn" type="button" id="hint" title="Hint (H)" aria-label="Hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
+      <button class="btn" type="button" id="shuffle" title="Shuffle the tiles left (S)" aria-label="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg><span>Shuffle</span></button>
+      <button class="btn" type="button" id="pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span></button>
+      <button class="btn" type="button" id="zoom" title="Zoom (+ and -, or pinch)" aria-label="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M11 8v6M8 11h6"/></svg><span id="zoom-label">Zoom</span></button>
+      <button class="btn" type="button" id="zen" title="Zen mode (Shift+Z)" aria-label="Zen mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Zen</span></button>
+      <span class="grow"></span>
+      <span class="stat"><span id="pairs-wrap"><b id="pairs">0</b> pairs open · </span><b id="left">0</b> left<span id="time-wrap"> · <b id="time">0:00</b></span></span>
+    </div>
+
+    <div class="felt" id="felt">
+      <div id="board" class="board" role="application" aria-roledescription="Mahjong board" aria-label="Mahjong tiles. Arrow keys move between tiles, Enter or Space picks one."></div>
+      <div class="paused" id="paused" hidden><b>Paused</b><button class="btn primary" type="button" id="resume">Carry on</button></div>
+    </div>
+    <div class="coach" id="coach" hidden></div>
+    <div class="zen-tools" id="zen-tools" hidden>
+      <span class="zen-stat" id="zen-stat"></span>
+      <button class="btn" type="button" data-zen="undo" aria-label="Undo" title="Undo (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="btn" type="button" data-zen="hint" aria-label="Hint" title="Hint (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+      <button class="btn" type="button" data-zen="shuffle" aria-label="Shuffle" title="Shuffle (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+      <button class="btn" type="button" data-zen="exit" aria-label="Leave zen mode" title="Leave zen mode (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+    </div>
+
+    <div class="won" id="stuck" hidden>
+      <h2 id="stuck-title">No pairs left to take</h2>
+      <p id="stuck-sub"></p>
+      <button class="btn primary" type="button" id="stuck-shuffle">Shuffle to carry on</button>
+      <button class="btn" type="button" id="stuck-undo">Undo</button>
+      <button class="btn" type="button" id="stuck-new">New game</button>
+    </div>
+
+    <div class="won" id="won" hidden>
+      <h2 id="won-title">Cleared!</h2>
+      <p id="won-sub"></p>
+      <button class="btn primary" type="button" id="again">Play again</button>
+    </div>
+
+    <div class="foot">
+      <span class="muted" id="foot-note"></span>
+      <span><button class="btn" type="button" id="restart" title="Start this board again">Restart board</button></span>
+    </div>
+  </main>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
+
+  <dialog tabindex="-1" id="dlg-layouts" class="wide" aria-labelledby="layouts-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="layouts-title">Layouts</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tabs" id="layout-tabs" role="tablist" aria-label="Layout groups"></div>
+      <div class="gen" id="gen" hidden>
+        <p class="muted">Make a new layout from a number. The same number always makes the same layout, so you can share it.</p>
+        <div class="gen-row">
+          <label class="gen-seed"><span>Number</span><input type="text" inputmode="numeric" id="gen-seed" maxlength="9" autocomplete="off"></label>
+          <button type="button" class="btn" id="gen-dice" title="Pick a random number">Random</button>
+          <div class="seg" role="radiogroup" aria-label="Size">
+            <label><input type="radio" name="gen-size" value="small"><span>Small</span></label>
+            <label><input type="radio" name="gen-size" value="medium"><span>Medium</span></label>
+            <label><input type="radio" name="gen-size" value="large"><span>Large</span></label>
+          </div>
+        </div>
+        <div class="gen-preview" id="gen-preview"></div>
+        <div class="gen-row"><button type="button" class="btn primary" id="gen-play">Play this layout</button><button type="button" class="btn" id="gen-copy">Copy link</button></div>
+      </div>
+      <div class="layout-grid" id="layout-grid"></div>
+    </form>
+  </dialog>
+
+  <dialog tabindex="-1" id="dlg-help" aria-labelledby="help-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="help-title">How to play</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p>Take matching pairs of tiles off the board until it's clear. A tile can only be taken when it's <b>free</b>: nothing sits on top of it, and its left or right side is open.</p>
+      <p>Tiles match when they're the same. Any two <b>flowers</b> match each other, and so do any two <b>seasons</b>.</p>
+      <h3>Modes</h3>
+      <ul class="plain">
+        <li><b>Easy</b>: hints, undo and shuffles, and the free tiles that match the one you picked light up. If you get stuck, shuffle to carry on.</li>
+        <li><b>Standard</b>: hints and undo. If you get stuck, undo or start again.</li>
+        <li><b>Expert</b>: no helpers at all.</li>
+      </ul>
+      <p class="muted">Boards are built so they can always be cleared. Turn on <i>Random boards</i> in settings for boards that may have no way through.</p>
+      <h3>Daily challenge</h3>
+      <p>One board and one challenge a day, the same for everyone, with a new one at midnight. Seven challenges take turns:</p>
+      <ul class="plain" id="help-challenges"></ul>
+      <h3>Keys</h3>
+      <p class="muted">Arrow keys move between tiles, Enter or Space picks one, Esc puts it back. Z undo, H hint, S shuffle, P pause, N new game, L layouts, D daily, + and - zoom, Shift+Z zen mode.</p>
+      <p><button type="button" class="btn" id="btn-tutorial">Play the tutorial</button></p>
+    </form>
+  </dialog>
+
+  <dialog tabindex="-1" id="dlg-stats" aria-labelledby="stats-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="stats-title">Statistics</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <h3>Daily challenge</h3>
+      <div class="stat-row" id="daily-stats"></div>
+      <div class="cal-head">
+        <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <h4 id="cal-title"></h4>
+        <button type="button" class="icon-btn" id="cal-next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <ul class="cal-legend"><li><span class="dot won"></span>Won</li><li><span class="dot lost"></span>Lost</li></ul>
+      <h3>Best daily scores</h3>
+      <div id="daily-best"></div>
+      <h3>Layouts</h3>
+      <div class="table-wrap"><table class="stats-table" id="stats-table"></table></div>
+      <p><button type="button" class="btn" id="clear-best">Clear best times</button></p>
+    </form>
+  </dialog>
+
+  <dialog tabindex="-1" id="dlg-settings" aria-labelledby="settings-title">
+    <form method="dialog" class="dlg">
+      <div class="dlg-head"><h2 id="settings-title">Settings</h2><button class="icon-btn" value="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <h3>Game</h3>
+      <label class="setting"><span><b>Random boards</b><small>Fill boards at random instead of building them to be cleared. Some can&#39;t be.</small></span><input type="checkbox" role="switch" id="set-random"></label>
+      <label class="setting"><span><b>Shade tiles that can&#39;t move</b><small>Blocked tiles are a little darker.</small></span><input type="checkbox" role="switch" id="set-dim"></label>
+      <label class="setting"><span><b>Show the timer</b><small>Hide it for a relaxed game. Best times still count.</small></span><input type="checkbox" role="switch" id="set-clock"></label>
+      <label class="setting"><span><b>Show pairs open</b><small>How many matching pairs you could take right now.</small></span><input type="checkbox" role="switch" id="set-pairs"></label>
+      <label class="setting"><span><b>Ask before a new game</b><small>Only when a board is under way.</small></span><input type="checkbox" role="switch" id="set-confirm"></label>
+      <h3>Look</h3>
+      <div class="setting"><span><b>Tile faces</b><small>Classic, Kibble (paws and bones) or simple numbers.</small></span><div class="seg" role="radiogroup" aria-label="Tile faces"><label><input type="radio" name="set" value="classic"><span>Classic</span></label><label><input type="radio" name="set" value="kibble"><span>Kibble</span></label><label><input type="radio" name="set" value="simple"><span>Simple</span></label></div></div>
+      <div class="setting"><span><b>Tile colour</b><small></small></span><div class="seg" role="radiogroup" aria-label="Tile colour"><label><input type="radio" name="tone" value="ivory"><span>Ivory</span></label><label><input type="radio" name="tone" value="jade"><span>Jade</span></label><label><input type="radio" name="tone" value="night"><span>Night</span></label></div></div>
+      <label class="setting"><span><b>Board colour</b><small>The cloth under the tiles.</small></span><select class="btn" id="set-felt"></select></label>
+      <label class="setting"><span><b>Board pattern</b><small></small></span><select class="btn" id="set-pattern"></select></label>
+      <label class="setting"><span><b>3D tiles</b><small>Show each tile&#39;s raised edge.</small></span><input type="checkbox" role="switch" id="set-3d"></label>
+      <label class="setting"><span><b>Shadows</b><small>Soft shadows under the tiles.</small></span><input type="checkbox" role="switch" id="set-shadows"></label>
+      <label class="setting"><span><b>High contrast</b><small>Stronger colours and outlines.</small></span><input type="checkbox" role="switch" id="set-contrast"></label>
+      <h3>Motion and sound</h3>
+      <label class="setting"><span><b>Tile animations</b><small>Tiles fade out when they&#39;re matched.</small></span><input type="checkbox" role="switch" id="set-anim"></label>
+      <label class="setting"><span><b>Hint animations</b><small>Hinted tiles pulse.</small></span><input type="checkbox" role="switch" id="set-hintanim"></label>
+      <label class="setting"><span><b>Confetti</b><small>A burst of confetti when you clear a board.</small></span><input type="checkbox" role="switch" id="set-confetti"></label>
+      <label class="setting"><span><b>Sounds</b><small>Clicks and chimes as you play.</small></span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label class="setting"><span><b>Music</b><small>A quiet tune while you play.</small></span><input type="checkbox" role="switch" id="set-music"></label>
+      <label class="setting"><span><b>Vibration</b><small>A buzz on a blocked tile and a cleared board, where the phone supports it.</small></span><input type="checkbox" role="switch" id="set-vibrate"></label>
+      <h3>Board</h3>
+      <label class="setting"><span><b>Turn wide boards on phones</b><small>On a narrow screen, turn a wide board sideways so the tiles are bigger.</small></span><input type="checkbox" role="switch" id="set-rotate"></label>
+      <div class="setting kg-solo-row">
+        <span><b>Stand-alone game</b><small>Just Mahjong, without the rest of Kibble.</small></span>
+        <a class="btn" data-kg-solo-link href="./?solo" target="_blank" rel="noopener">Open</a>
+      </div>
+      <div class="setting kg-full-row">
+        <span><b>Open in Kibble</b><small>With all the other games.</small></span>
+        <a class="btn" data-kg-full-link href="./">Open</a>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/1.3.2/tiles.js"></script>
+  <script src="assets/1.3.2/layouts.js"></script>
+  <script src="assets/1.3.2/mahjong.js"></script>
+  <script src="assets/1.3.2/daily.js"></script>
+  <script src="assets/1.3.2/sound.js"></script>
+  <script src="assets/1.3.2/app.js"></script>
+  <script type="application/json" id="mini-help">{
+    "groups": [
+      ["Play", [
+        ["Tap or click", "Pick a free tile, then its match"],
+        ["Arrows, Enter", "Move between tiles and pick one"],
+        ["Esc", "Put the picked tile back"],
+        ["S", "Shuffle the tiles left"],
+        ["P", "Pause"]
+      ]],
+      ["Game", [
+        ["Z", "Undo"],
+        ["H", "Hint"],
+        ["N", "New game"],
+        ["L", "Layouts"],
+        ["D", "Daily challenge"],
+        ["+ -", "Zoom in and out"],
+        ["Shift Z", "Zen mode"]
+      ]]
+    ],
+    "source": "https://github.com/adriankylam/kibble"
+  }</script>
+</body>
+</html>

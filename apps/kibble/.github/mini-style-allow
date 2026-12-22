@@ -1,0 +1,3 @@
+# Deliberate exceptions to the mini-apps style check (see .github/mini-style-check.mjs).
+# file (* matches anything)        property  reason
+public/sudoku/assets/*/style.css   --ink     dark-mode grid digits sit a little dimmer than body text

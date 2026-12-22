@@ -1,0 +1,122 @@
+/* Kibble game head 1.1.0: the title and options block every game shares, so
+   each game's name, options and New game button sit in the same place.
+
+   It lines up with the Kibble header above it (same width and side padding),
+   so the title always starts under the dog and the right-hand controls end
+   under the game switch, whatever the size of the board below.
+
+     .kg-head
+       .kg-top         row 1: title and subtitle on the left,
+         .kg-title       icon buttons on the right in this order:
+         .kg-icons       How to play, Statistics, Settings, then the
+                         Options gear (.kg-options) that kibble.*.js adds
+       .kg-bar         row 2: mode or difficulty switch (.kg-seg) on the
+                       left, the main action (.kg-new, "New game") on the right.
+                       Views inside a game put their back link (.kg-back)
+                       where the switch would go (Nonograms chapters, puzzles)
+
+   Loaded after each game's stylesheet. Everything is prefixed .kg- and the
+   buttons are reset, so the games' own button and h1 rules don't reach in.
+   Colours come from shared/mini.*.css. */
+
+.kg-head {
+  width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 12px 0;
+  box-sizing: border-box; flex: none;
+  font-family: var(--mini-font); color: var(--mini-text); text-align: left;
+}
+.kg-head *, .kg-head *::before, .kg-head *::after { box-sizing: border-box; }
+
+.kg-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.kg-title { min-width: 0; }
+.kg-title h1 {
+  margin: 0; padding: 0; font: 750 26px/1.15 var(--mini-font); letter-spacing: -0.01em;
+  color: var(--mini-text); text-align: left; text-transform: none;
+}
+.kg-sub {
+  margin: 3px 0 0; min-height: 18px; font: 400 14px/18px var(--mini-font);
+  color: var(--mini-muted); text-align: left;
+}
+
+.kg-icons { display: flex; align-items: center; gap: 4px; flex: none; margin-top: -2px; }
+
+.kg-head button {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kg-head button:focus-visible, .kg-back:focus-visible { outline: 2px solid var(--mini-accent); outline-offset: 2px; }
+
+.kg-head .kg-icon {
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 10px; color: var(--mini-text);
+}
+.kg-head .kg-icon:hover, .kg-head .kg-icon[aria-expanded="true"] { background: var(--mini-surface); box-shadow: inset 0 0 0 1px var(--mini-line); }
+.kg-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kg-icon svg .fill, .kg-icon svg .dot { fill: currentColor; }
+
+.kg-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-top: 12px; min-height: 40px;
+}
+.kg-bar:empty { display: none; }
+/* Keep "New game" on the right even when there is no switch on the left. */
+.kg-bar > .kg-new:only-child { margin-left: auto; }
+
+.kg-seg {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px;
+  background: var(--mini-surface); border: 1px solid var(--mini-line);
+}
+.kg-head .kg-seg button {
+  display: inline-block; padding: 6px 12px; border-radius: 7px; font: 600 14px/1.4 var(--mini-font);
+  color: var(--mini-muted); white-space: nowrap;
+}
+.kg-head .kg-seg button:hover { color: var(--mini-text); }
+.kg-head .kg-seg button[aria-checked="true"], .kg-head .kg-seg button[aria-pressed="true"] { background: var(--mini-accent); color: var(--mini-accent-text); }
+
+.kg-head .kg-new {
+  display: inline-flex; align-items: center; padding: 8px 16px; border-radius: var(--mini-radius);
+  background: var(--mini-accent); color: var(--mini-accent-text);
+  font: 600 14px/1.4 var(--mini-font); white-space: nowrap;
+}
+.kg-head .kg-new:hover { background: var(--mini-accent-hover); }
+
+.kg-back {
+  display: inline-flex; align-items: center; gap: 2px; padding: 6px 12px 6px 6px;
+  border: 1px solid var(--mini-line); border-radius: 10px; background: var(--mini-surface);
+  color: var(--mini-text); text-decoration: none; font: 600 14px/1.4 var(--mini-font);
+}
+.kg-back:hover { border-color: var(--mini-accent); }
+.kg-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Options menu (added by kibble.*.js): a small card under the gear with the
+   stand-alone link. */
+.kg-options { position: relative; display: inline-flex; }
+.kg-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 40;
+  min-width: 248px; max-width: calc(100vw - 24px); padding: 6px;
+  background: var(--mini-bg, var(--mini-surface)); color: var(--mini-text);
+  border: 1px solid var(--mini-line); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+.kg-menu[hidden] { display: none; }
+.kg-head .kg-menu-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px;
+  border-radius: 8px; color: var(--mini-text); text-decoration: none; text-align: left;
+  font: 400 14px/1.3 var(--mini-font);
+}
+.kg-head .kg-menu-item:hover, .kg-head .kg-menu-item:focus-visible { background: var(--mini-surface); outline: none; }
+.kg-menu-item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--mini-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kg-menu-item b { display: block; font-weight: 600; }
+.kg-menu-item small { display: block; color: var(--mini-muted); font-size: 12.5px; }
+
+/* Games with their own settings dialog show one of these two rows. */
+.kg-full-row, .kb-solo .kg-solo-row { display: none !important; }
+.kb-solo .kg-full-row { display: flex !important; }
+a.btn[data-kg-solo-link], a.btn[data-kg-full-link] { text-decoration: none; display: inline-block; }
+
+@media (max-width: 640px) {
+  .kg-head { padding-top: 12px; }
+  .kg-title h1 { font-size: 24px; }
+  .kg-sub { font-size: 13px; }
+  .kg-bar { margin-top: 10px; }
+  .kg-head .kg-seg button { padding: 6px 10px; }
+}
