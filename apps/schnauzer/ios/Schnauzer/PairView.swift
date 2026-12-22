@@ -42,6 +42,7 @@ struct PairView: View {
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
                     Button("Link") { link(code) }.buttonStyle(.bordered).disabled(code.isEmpty)
                 }
+                Button("Look around with sample data") { model.showSample() }
                 if let problem { Text(problem).foregroundStyle(Color.bad) }
             }
             .padding(24)

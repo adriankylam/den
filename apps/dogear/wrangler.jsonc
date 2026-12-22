@@ -1,0 +1,78 @@
+// Dogear: Adrian's private notes (pages, a block editor and databases). A Worker with static
+// assets, behind Cloudflare Access. public/ is an empty shell with nothing private in it; all
+// data goes through /api/v1, which the Worker refuses without a valid Access token, so the
+// data stays closed even if the Access policy is missing or wrong. Shared pages are read
+// through /api/public/<key> (one row per request), which Access lets through.
+{
+  "name": "dogear",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-09",
+  // Pages and pictures are fetched from addresses people give: never from inside Cloudflare.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Shared browser files (packages/web) go into public/ before every deploy.
+  "build": { "command": "npm run --silent web" },
+  // Serve only on the custom domain (added in the dashboard, not here; see the routes
+  // gotcha in the app kit README): no *.workers.dev or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Secrets (ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL, optional SERVICE_TOKEN_ID) are set in
+  // the Cloudflare dashboard, never in this repo. Keep them on deploy.
+  "keep_vars": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dogear", "database_id": "2acd0dd7-4de4-4294-81c4-ccdde2b89388" }
+  ],
+  // Pictures and files in pages. Without the bucket the app works, minus uploads.
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "dogear-files" }
+  ],
+  // Per-person API limit (autosave sends a save every couple of seconds while typing) and a
+  // per-visitor limit for shared pages. Namespace ids are unique across Adrian's apps
+  // (46xx = Dogear; Paws is 44xx).
+  // Time spent per person (packages/kit/timespent.js), read by Kennel. Created on first write.
+  "analytics_engine_datasets": [{ "binding": "TIME", "dataset": "app_time" }],
+  "ratelimits": [
+    { "name": "API_LIMIT", "namespace_id": "4601", "simple": { "limit": 600, "period": 60 } },
+    { "name": "PUBLIC_LIMIT", "namespace_id": "4602", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Task reminders: one Durable Object holds an alarm for the next reminder (no cron needed).
+  // SQLite-backed, so it runs on Workers Free.
+  "durable_objects": {
+    "bindings": [{ "name": "REMINDERS", "class_name": "Reminders" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }],
+  // Park (Yap pads, Leash import, Bone links) over RPC: Park's ParkDogear entrypoint.
+  // Park must have that entrypoint deployed first (park PR "Add a Dogear entrypoint").
+  // Kennel's cost guard (packages/kit/guard.js): pauses new uploads near a free limit. Fails open.
+  // Collar, the shared sign-in (users and roles for all apps): who besides the owner may use
+  // Dogear, and their role in each shared space (scope = space id).
+  "services": [
+    { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "dogear" } },
+    { "binding": "PARK", "service": "park", "entrypoint": "ParkDogear" },
+    { "binding": "GUARD", "service": "kennel", "entrypoint": "KennelGuard" },
+    // Home, Feeds and Shopping tabs (src/hub.js), owner only.
+    // Home: Kennel's dashboard summary and "needs you" checks.
+    { "binding": "KENNEL", "service": "kennel", "entrypoint": "KennelHome" },
+    // Feeds: Paws' Google Reader API over its PawsReader entrypoint (no password; paws must
+    // have that entrypoint deployed first).
+    { "binding": "PAWS", "service": "paws", "entrypoint": "PawsReader" },
+    // Shopping: Chow's lists (chow must have the ChowShop entrypoint deployed first).
+    { "binding": "CHOW", "service": "satchel", "entrypoint": "ChowShop" },
+    // Alerts: Howl's owner API (src/alerts.js; howl must be deployed first).
+    { "binding": "HOWL", "service": "howl", "entrypoint": "HowlApp" },
+    // Home: next trains, trams and buses near home and PTV disruptions, from adrianlam.com's
+    // HomeDepartures entrypoint (the PTV key and the stop list live there; adrianlam-com must
+    // have that entrypoint deployed first).
+    { "binding": "DEPARTURES", "service": "adrianlam-com", "entrypoint": "HomeDepartures" },
+    // Share button "Send to Scout": a page in Scout's Inbox book (src/hub.js POST /api/v1/hub/share).
+    { "binding": "SCOUT", "service": "scout", "entrypoint": "ScoutClip" }
+  ],
+  // Home tab: the homepage's daily briefing (key home:briefing), read only. Same namespace as
+  // adrianlam.com's HOME binding.
+  "kv_namespaces": [{ "binding": "HOME", "id": "88d659e71aea40538cfe15266b68762b" }],
+  "observability": { "enabled": true }
+}

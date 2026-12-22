@@ -43,6 +43,11 @@ jobs:
         run: npm run check
         env:
           npm_config_prefer_offline: 'true'
+      - name: Dogear in Chrome (editor, databases, tasks, shared list, offline)
+        working-directory: apps/dogear
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright-core@1
+          CHROME=$(which google-chrome) npm run --silent smoke
       - name: Satchel in Chrome (recipe, plan, trip, offline, phone)
         working-directory: apps/satchel
         run: |
