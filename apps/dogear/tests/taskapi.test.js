@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { freshEnv, client } from './helpers.js';
 import { handle } from '../src/worker.js';
 import { todayIn, localToMs, addTask, listTasks } from '../src/taskapi.js';
-import { DogearTasks } from '../src/entry.js';
 import { addDays } from '../public/assets/quickadd.js';
 
 const ext = (env, key) => async (method, path, body) => {
@@ -109,25 +108,6 @@ test('repeating tasks move on when completed', async () => {
   assert.equal(c.data.task.due, addDays(today, 7));
   const list = await listTasks(env, { view: 'today' });
   assert.equal(list.tasks.length, 0);
-});
-
-test('DogearTasks service entrypoint', async () => {
-  const env = freshEnv();
-  const svc = new DogearTasks({ waitUntil() {} }, env);
-  let r = await svc.addTask({ text: 'Read this article today #Reading' });
-  assert.equal(r.ok, true, JSON.stringify(r));
-  assert.equal(r.task.project.name, 'Reading');
-  assert.match(r.task.url, /^https:\/\/dogear\.adrianlam\.com\/#\/tasks\/p\//);
-  r = await svc.listTasks({ view: 'today' });
-  assert.equal(r.ok, true);
-  assert.equal(r.tasks.length, 1);
-  r = await svc.addTask({});
-  assert.equal(r.ok, false);
-  assert.equal(r.code, 'bad_request');
-  r = await svc.completeTask('nope');
-  assert.equal(r.ok, false);
-  r = await svc.listProjects();
-  assert.equal(r.projects[0].name, 'Reading');
 });
 
 test('Vikunja import (zip and data.json)', async () => {

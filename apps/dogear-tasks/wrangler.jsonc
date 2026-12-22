@@ -1,0 +1,29 @@
+// Dogear Tasks: Dogear's tasks for Adrian's other apps, and the clock that sends task reminders.
+// No public address at all: other Workers call it through service bindings (entrypoint DogearTasks),
+// and Dogear itself wakes the clock through a Durable Object binding (script_name).
+// It is a Worker of its own so that Kennel, Paws and Satchel don't depend on Dogear, which
+// depends on them. For the same reason it must never bind dogear, or any app that uses it:
+// only shared services (Howl, Collar).
+{
+  "name": "dogear-tasks",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": false,
+  "preview_urls": false,
+  "keep_vars": true,
+  // Dogear's own database: the tasks live there. The schema is Dogear's too (../dogear/src/db.js);
+  // whichever of the two Workers runs first after an update applies it.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dogear", "database_id": "2acd0dd7-4de4-4294-81c4-ccdde2b89388" }
+  ],
+  // The reminder clock: one Durable Object with an alarm for the next reminder (no cron needed).
+  "durable_objects": {
+    "bindings": [{ "name": "REMINDERS", "class_name": "Reminders" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }],
+  // Reminders go to browsers through Howl (packages/kit/push.js).
+  "services": [
+    { "binding": "PUSH", "service": "howl", "entrypoint": "HowlSend" }
+  ],
+  "observability": { "enabled": true }
+}

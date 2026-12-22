@@ -160,8 +160,9 @@ async function handleExt(request, env, ctx, url, apiImpl) {
   return res || error(404, 'not_found', 'Not found');
 }
 
-export { Reminders } from './reminders.js';
-export { DogearTasks } from './entry.js';
+// Moving to the dogear-tasks Worker. Here until the apps that use them have switched.
+export { Reminders } from '../../dogear-tasks/src/reminders.js';
+export { DogearTasks } from '../../dogear-tasks/src/entry.js';
 
 export default {
   fetch: (request, env, ctx) => handle(request, env, ctx),
