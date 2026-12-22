@@ -18,7 +18,7 @@ updates:
         update-types: [major]
   # npm packages, wrangler (the tool that deploys) included. Monthly, because every update deploys.
   - package-ecosystem: npm
-    directories: [/apps/collar, /apps/dogear, /apps/howl, /apps/pedigree, /apps/satchel, /apps/schnauzer, /apps/scout, /apps/stash, /apps/tricks]
+    directories: [/apps/collar, /apps/dogear, /apps/howl, /apps/latchkey, /apps/pedigree, /apps/satchel, /apps/schnauzer, /apps/scout, /apps/stash, /apps/tricks]
     schedule:
       interval: monthly
       time: "06:00"

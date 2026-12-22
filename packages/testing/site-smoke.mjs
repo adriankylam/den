@@ -1,6 +1,7 @@
 // Browser test for the public sites: what every page with the shared template must do.
 // Run from the app's folder by its "smoke" script.
-//   node ../../packages/testing/site-smoke.mjs <static-folder | http://address/> [extra-checks.mjs]
+//   node ../../packages/testing/site-smoke.mjs <static-folder | http://address/> [extra-checks.mjs] [page,page,...]
+// Pages default to the root; Latchkey passes "passwords/,2fa/,paste/".
 // Serves the folder (or uses a running server, such as wrangler dev), opens the page at desktop and phone sizes in light and
 // dark, and fails on any console error or uncaught exception. It also checks
 // the shared mini-apps parts: the site bar shows on desktop and hides on a
@@ -19,18 +20,35 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json',
   '.txt': 'text/plain', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 
+// Serve the CSPs from _headers too (all that apply to a path, as Cloudflare joins them),
+// so a CSP violation fails the test like any other console error.
+const cspRules = [];
+{
+  let pat = null;
+  const text = await readFile(join(root, '_headers'), 'utf8').catch(() => '');
+  for (const line of text.split('\n')) {
+    if (line.startsWith('/')) pat = new RegExp('^' + line.trim().replace(/[.]/g, '\\.').replace(/\*/g, '.*') + '$');
+    else if (pat && /^\s+Content-Security-Policy:/.test(line)) cspRules.push([pat, line.slice(line.indexOf(':') + 1).trim()]);
+  }
+}
+const cspFor = (path) => cspRules.filter(([re]) => re.test(path)).map(([, v]) => v).join(', ');
+
 const server = createServer(async (req, res) => {
   try {
     let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     let file = join(root, path);
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
+    const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' };
+    const csp = cspFor(new URL(req.url, 'http://x').pathname);
+    if (csp) headers['Content-Security-Policy'] = csp;
+    res.writeHead(200, headers);
     res.end(body);
   } catch { res.writeHead(404); res.end('not found'); }
 });
 if (!live) await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = live ? target.replace(/\/?$/, '/') : `http://127.0.0.1:${server.address().port}/`;
+const base = live ? target.replace(/\/?$/, '/') : `http://127.0.0.1:${server.address().port}/`;
+const pages = (process.argv[4] || '').split(',');
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 const failures = [];
@@ -38,7 +56,8 @@ const views = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 };
-for (const [name, opts] of Object.entries(views)) {
+for (const pagePath of pages) for (const [name, opts] of Object.entries(views)) {
+  const url = base + pagePath;
   for (const colorScheme of ['light', 'dark']) {
     const ctx = await browser.newContext({ ...opts, colorScheme });
     const page = await ctx.newPage();
@@ -48,7 +67,7 @@ for (const [name, opts] of Object.entries(views)) {
     page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()}`));
     page.on('response', (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url()}`); });
     await page.goto(url, { waitUntil: 'networkidle' });
-    const tag = `${name}/${colorScheme}`;
+    const tag = `${pagePath || '/'} ${name}/${colorScheme}`;
     // No site bar (Adrian asked for no header): the theme and shortcuts
     // buttons live in a row at the bottom of the app switcher instead.
     if (await page.locator('.mini-bar').count()) failures.push(`${tag}: the site bar is back on the page`);
@@ -62,7 +81,7 @@ for (const [name, opts] of Object.entries(views)) {
       if (!(await page.locator('dialog.mini-help[open]').count())) failures.push(`${tag}: ? did not open the shortcuts dialog`);
       await page.keyboard.press('Escape');
     }
-    if (extraChecks) await extraChecks(page, { tag, name, colorScheme, fail: (m) => failures.push(`${tag}: ${m}`) });
+    if (extraChecks) await extraChecks(page, { tag, name, colorScheme, pagePath, fail: (m) => failures.push(`${tag}: ${m}`) });
     for (const e of errors) failures.push(`${tag}: ${e}`);
     await ctx.close();
   }

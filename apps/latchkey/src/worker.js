@@ -44,8 +44,8 @@ export const LIMITS = {
   maxStored: 300_000_000,
 };
 
-import { guardPaused, retryAfter } from './lib/guard.js';
-import { json as kitJson } from './lib/http.js';
+import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
+import { json as kitJson } from '../../../packages/kit/http.js';
 
 const ID = /^[A-Za-z0-9_-]{22}$/; // 16 random bytes
 const B64URL = /^[A-Za-z0-9_-]+$/;
@@ -61,7 +61,7 @@ const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000',
 };
 
-// The kit's json() (src/lib/http.js, from mini-apps-shared) with this API's headers.
+// The kit's json() (packages/kit/http.js) with this API's headers.
 // Errors are { error, code } like every app; here both are the same short slug,
 // which the page maps to a sentence.
 const json = (status, body, extra = {}) => kitJson(body, { status, headers: { ...SECURITY_HEADERS, ...extra } });
@@ -173,7 +173,7 @@ async function create(request, env, url) {
   const bad = badWrite(request, url);
   if (bad) return bad;
   if (!(await allowed(env.CREATE_LIMIT, request))) return fail(429, 'slow-down', { 'Retry-After': '60' });
-  // Kennel's cost guard (src/lib/guard.js): D1 is nearly used up for the day and Paste is a big
+  // Kennel's cost guard (packages/kit/guard.js): D1 is nearly used up for the day and Paste is a big
   // part of it, so new pastes wait until the reset. Opening existing pastes still works.
   const paused = await guardPaused(env, 'latchkey:paste-new');
   if (paused) return fail(429, 'slow-down', { 'Retry-After': String(retryAfter(paused)) });

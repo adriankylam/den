@@ -22,7 +22,7 @@ Add `?solo` to show just the tool, with no bar, brand or switch. Add a tab to sh
 
 ## Run it locally
 
-Plain HTML, CSS and JavaScript, with no build step and no frameworks.
+Plain HTML, CSS and JavaScript, with no frameworks. The one build step, `npm run web`, copies the shared template in from `packages/web` and runs before every deploy.
 
 ```sh
 npm run dev        # wrangler dev (static files with their _headers, plus /api), then open /passwords/
@@ -38,7 +38,7 @@ The 2FA page also works straight from disk (`public/2fa/index.html`).
 | `public/paste/` | Paste page: encryption in `js/crypto.*.js`, the UI in `js/app.*.js` |
 | `src/worker.js` | The Worker behind `/api/paste` (D1 store, expiry, burn after reading, rate limits) and `/api/breaches` (HIBP's public breach list, trimmed and cached) |
 | `public/common/` | Header brand, tool switch, <kbd>S</kbd> shortcut and service worker registration |
-| `public/shared/` | The shared mini-apps template (see below). Don't edit here |
+| `public/shared/` | The shared mini-apps template (see below), put there by `npm run web` and never committed |
 | `public/_headers`, `_redirects`, `sw.js` | Per-page CSPs and cache rules, `/` → `/passwords/`, and the offline cache (the word lists are cached on first use, not on install) |
 
 **Changing a file.** Every CSS and JS file has a version in its path and is cached for a year, so a changed file needs a new path (for example `passwords/assets/2.4.0/`). Update the references in the page, `sw.js` and `tests/logic.test.mjs`, and bump `VERSION` in `sw.js`.
@@ -48,20 +48,20 @@ The 2FA page also works straight from disk (`public/2fa/index.html`).
 ```sh
 npm test
 npm install --no-save playwright-core
-node .github/smoke.mjs public .github/smoke-extra.mjs passwords/,2fa/,paste/
+npm run smoke      # the three pages in headless Chrome
 ```
 
-`tests/paste.test.mjs` runs the Worker against Node's built-in SQLite standing in for D1, with the real encryption code. The smoke test opens all three pages in headless Chrome (desktop and phone, light and dark) and fails on any console error; `smoke-extra.mjs` also runs the 2FA self-test, checks that the 2FA page requests nothing from another origin except the shared stylesheet and app list on adrianlam.com, checks the app switcher's position, and checks the <kbd>S</kbd> switch and `?solo` links, and on Paste creates and opens pastes (including a burn paste with a password) through the real Worker. Set `CHROME_PATH` if Chrome isn't in the usual place. GitHub Actions runs both on every push.
+`tests/paste.test.mjs` runs the Worker against Node's built-in SQLite standing in for D1, with the real encryption code. The smoke test opens all three pages in headless Chrome (desktop and phone, light and dark) and fails on any console error; `smoke-extra.mjs` also runs the 2FA self-test, checks that the 2FA page requests nothing from another origin except the shared stylesheet and app list on adrianlam.com, checks the app switcher's position, and checks the <kbd>S</kbd> switch and `?solo` links, and on Paste creates and opens pastes (including a burn paste with a password) through the real Worker. Set `CHROME` if Chrome isn't in the usual place. GitHub Actions runs both on every push.
 
 ## Deploy
 
-The Cloudflare Worker `latchkey` (`wrangler.jsonc`), deployed by Workers Builds on every push to `main`. The static files in `public/` are served without running any code. `src/worker.js` runs only for `/api/*` (the Paste store and the breach list). It has no cron: expired pastes are never served and are deleted when the next paste is made. There is no workers.dev address and no preview URLs. Workers Builds doesn't build other branches, so check a branch with `npx wrangler deploy --dry-run`. The repo and Worker were both called `2fa-toolkit` until December 2026; the Worker's name in the dashboard and in `wrangler.jsonc` must match.
+The Cloudflare Worker `latchkey` (`wrangler.jsonc`), deployed by Workers Builds from `apps/latchkey` on every push to `main`. The static files in `public/` are served without running any code. `src/worker.js` runs only for `/api/*` (the Paste store and the breach list). It has no cron: expired pastes are never served and are deleted when the next paste is made. There is no workers.dev address and no preview URLs. Workers Builds doesn't build other branches, so check a branch with `npx wrangler deploy --dry-run`. The repo and Worker were both called `2fa-toolkit` until December 2026; the Worker's name in the dashboard and in `wrangler.jsonc` must match.
 
 **Paste storage.** Paste keeps encrypted pastes in the D1 database `latchkey-paste`, bound as `DB` in `wrangler.jsonc`. The table is created on first use. Without the binding the API answers 503 and the Paste page says storage isn't set up. The two rate limits (`CREATE_LIMIT`, `READ_LIMIT`) need no setup.
 
 ## Shared look
 
-The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `public/shared/` is a copy made by its `sync.sh`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied; the CSPs then allow `https://adrianlam.com` in `style-src` and `frame-src` only. The icons in `public/icons/` are the adrianlam.com dog with Latchkey's key badge, made by the template's icon generator. Apps carry no GitHub links; credits go in the `?` dialog.
+The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `public/shared/` comes from `packages/web`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied; the CSPs then allow `https://adrianlam.com` in `style-src` and `frame-src` only. The icons in `public/icons/` are the adrianlam.com dog with Latchkey's key badge, made by the template's icon generator. Apps carry no GitHub links; credits go in the `?` dialog.
 
 ## Credits and licence
 

@@ -235,7 +235,7 @@ test('new pastes are refused with 507 full once live pastes reach the storage ca
 });
 
 test("Kennel's cost guard pauses new pastes (opening still works), and fails open", async () => {
-  const { resetGuardCache } = await import('../src/lib/guard.js');
+  const { resetGuardCache } = await import('../../../packages/kit/guard.js');
   resetGuardCache();
   const env = setup({ GUARD: { flags: async () => ({}) } });
   const made = await create(env);
