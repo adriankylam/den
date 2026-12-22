@@ -40,9 +40,9 @@
   // DOGEAR: "Add prep task" puts a task in Adrian's Dogear.
   "services": [
     { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "chow" } },
-    { "binding": "GUARD", "service": "kennel", "entrypoint": "KennelGuard" },
+    { "binding": "GUARD", "service": "collar", "entrypoint": "CollarGuard" },
     { "binding": "DOGEAR", "service": "dogear", "entrypoint": "DogearTasks" },
-    // Maps "Send to iPhone" (a Howl alert to Adrian's phone).
+    // Alerts to Adrian's phone: Maps "Send to iPhone", flight-day and leave-now alerts.
     { "binding": "HOWL", "service": "howl", "entrypoint": "HowlSend" }
   ],
   // Photo of a recipe -> text (Workers AI free daily allowance).

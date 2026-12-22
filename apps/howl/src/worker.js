@@ -8,7 +8,7 @@
 // Also:
 //   email()     Email Routing: mail to the Howl address becomes an alert (src/email.js)
 //   HowlApp     service binding entrypoint for Dogear: the owner's API without Access
-//   HowlSend    service binding entrypoint for Kennel and other Workers: send(alert)
+//   HowlSend    service binding entrypoint for Kennel and other Workers: send(alert), watching(kind)
 //   Pager       Durable Object: emergency repeats and the daily clean-up
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { error } from '../../../packages/kit/http.js';
@@ -18,6 +18,7 @@ import { ensureSchema } from './db.js';
 import { publicApi } from './papi.js';
 import { makeOwnerApi, attachmentResponse, appIconResponse, systemApp } from './owner.js';
 import { createMessage, readAttachment } from './send.js';
+import { watching } from './watch.js';
 import { handleEmail } from './email.js';
 import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
 
@@ -148,6 +149,13 @@ export class HowlSend extends WorkerEntrypoint {
     const out = { ...r };
     delete out.http;
     return out;
+  }
+
+  // For an app that watches something itself (Satchel's leave-now alerts): the switch and hours
+  // from Settings › Watches. -> { on, open, tz }
+  async watching(kind) {
+    await ensureSchema(this.env.DB);
+    return watching(this.env, String(kind));
   }
 
   async fetch() { return error(404, 'not_found', 'Use send() over RPC'); }

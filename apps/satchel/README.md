@@ -39,6 +39,8 @@ What it does:
   binding each flight is checked 4 h, 90 min and 30 min before it leaves, with a Howl alert for
   a cancellation, a delay of 15 minutes or more, or a gate (`src/flightwatch.js`; no cron, the
   ChowClock alarm wakes for it).
+  The same alarm sends "Leave by" alerts for timed bookings (`src/leavewatch.js`), when that is
+  on in Howl's Settings › Watches.
 - **Save for offline** on a trip keeps its attached files and the map around each booking on
   the device (`public/assets/tripoffline.js`); the plan and packing list are kept anyway.
 - **Maps** (`#/maps`, web and iPhone): place search, saved lists, Home and Work, directions with

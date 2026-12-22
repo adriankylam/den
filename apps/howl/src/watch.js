@@ -3,13 +3,12 @@
 //         Departures board), during the commute windows he picks. Read from adrianlam.com's
 //         HomeDepartures.headsUp() over the HOMEPAGE service binding, so the key stays there.
 //         Each disruption is sent once; "no service" and major delays come as high priority.
-//   trips Leave-now alerts for Satchel trip bookings (today/tomorrow stops with a time and a
-//         place): Satchel works out the leave-by time from Home (Google routes, cached) and
-//         Howl sends "Leave by …" 15 minutes before it. Read from Satchel's ChowHome.trips()
-//         over the SATCHEL service binding. Each stop is sent once.
+//   trips Leave-now alerts for Satchel trip bookings: only the switch and the hours are here.
+//         Satchel asks for them (HowlSend.watching('trips')) and sends the alerts itself
+//         (apps/satchel/src/leavewatch.js).
 //   rain  Rain starting within the hour at home (Open-Meteo 15-minute forecast, no key), at most
 //         once every 3 hours, while it's dry now, between the hours he picks.
-// Settings live in settings.watch (Settings › Watches). While a watch is on, the pager wakes every
+// Settings live in settings.watch (Settings › Watches). While line or rain is on, the pager wakes every
 // 10 minutes inside its hours and every 30 minutes outside them.
 import { settings, getMeta, setMeta } from './db.js';
 import { createMessage } from './send.js';
@@ -20,7 +19,6 @@ export const WATCH_DEFAULTS = {
   rain: { on: false, days: [0, 1, 2, 3, 4, 5, 6], from: '07:00', to: '21:00', chance: 60 },
   trips: { on: false, days: [0, 1, 2, 3, 4, 5, 6], from: '05:00', to: '23:00' },
 };
-const LEAD = 15 * 60e3;
 const IN_WINDOW_EVERY = 10 * 60e3, OUT_OF_WINDOW_EVERY = 30 * 60e3;
 const RAIN_GAP = 3 * 3600e3, SENT_KEEP = 3 * 86400e3;
 
@@ -111,31 +109,12 @@ async function rainWatch(env, w, s, now, fetchFn) {
   return 1;
 }
 
-// Leave-now for trip bookings. -> how many alerts went out.
-export async function tripsWatch(env, w, s, now) {
-  if (!env.SATCHEL || typeof env.SATCHEL.trips !== 'function') return 0;
-  const r = await env.SATCHEL.trips();
-  if (!r || !r.ok) return 0;
-  const sent = await getMeta(env.DB, 'watch:trips', {});
-  let n = 0;
-  for (const x of r.soon || []) {
-    const by = Date.parse(x.leaveBy || '');
-    if (!by || sent[x.id] || now < by - LEAD || now > Date.parse(x.at)) continue;
-    sent[x.id] = now;
-    const how = x.by === 'drive' ? 'driving' : 'by public transport';
-    await createMessage(env, null, {
-      fields: {
-        title: `Leave by ${clock(by, s.tz)}: ${x.title}`,
-        message: [`${x.minutes} min ${how} from home${x.place ? ` to ${x.place}` : ''}, for ${clock(Date.parse(x.at), s.tz)}.`, x.tripName ? `Trip: ${x.tripName}` : null].filter(Boolean).join('\n'),
-        priority: '1', url: x.url || '', url_title: x.url ? 'Open in Satchel' : '',
-      },
-      now,
-    });
-    n++;
-  }
-  for (const [k, t] of Object.entries(sent)) if (now - t > SENT_KEEP) delete sent[k];
-  await setMeta(env.DB, 'watch:trips', sent);
-  return n;
+// For an app that does its own watching (HowlSend.watching): is this watch on, are we inside its
+// hours now, and the time zone its times are written in.
+export async function watching(env, kind, now = Date.now()) {
+  const s = await settings(env.DB);
+  const w = cleanWatch(s.watch || {})[kind];
+  return { on: !!(w && w.on), open: !!(w && w.on && inWindow(w, now, s.tz)), tz: s.tz };
 }
 
 // Runs the watches that are due; returns when the pager should wake next (Infinity: no watch on).
@@ -143,7 +122,7 @@ export async function runWatches(env, { now = Date.now(), fetchFn = fetch } = {}
   const s = await settings(env.DB);
   const w = cleanWatch(s.watch || {});
   let next = Infinity;
-  for (const [kind, run] of [['line', lineWatch], ['rain', rainWatch], ['trips', tripsWatch]]) {
+  for (const [kind, run] of [['line', lineWatch], ['rain', rainWatch]]) {
     const cfg = w[kind];
     if (!cfg.on) continue;
     const open = inWindow(cfg, now, s.tz);

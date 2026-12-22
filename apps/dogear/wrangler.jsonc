@@ -53,7 +53,7 @@
   "services": [
     { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "dogear" } },
     { "binding": "PARK", "service": "park", "entrypoint": "ParkDogear" },
-    { "binding": "GUARD", "service": "kennel", "entrypoint": "KennelGuard" },
+    { "binding": "GUARD", "service": "collar", "entrypoint": "CollarGuard" },
     // Home, Feeds and Shopping tabs (src/hub.js), owner only.
     // Home: Kennel's dashboard summary and "needs you" checks.
     { "binding": "KENNEL", "service": "kennel", "entrypoint": "KennelHome" },

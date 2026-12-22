@@ -93,7 +93,8 @@ an event its own URL, for example a quieter one for "Added NZB".
   hours you pick (each one once; "no service" and major delays as high priority; from
   adrianlam.com's `HomeDepartures.headsUp()` over the `HOMEPAGE` service binding), and rain
   starting within the hour in Fairfield (Open-Meteo 15-minute forecast, at most every 3 hours).
-  While a watch is on, the pager wakes every 10 minutes in its hours and every 30 outside them.
+  While one is on, the pager wakes every 10 minutes in its hours and every 30 outside them.
+  The leave-now switch is here too, but Satchel sends those alerts: it asks `HowlSend.watching('trips')`.
 - `packages/web/public/assets/alerts.js` + `alerts.css`: the screens, also copied into Dogear.
 - `tools/sounds.py`: makes the sounds in `public/sounds/` (and Dogear's copies).
 

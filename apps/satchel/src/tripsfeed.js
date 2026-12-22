@@ -1,7 +1,7 @@
 // Trips for Adrian's other apps (ChowHome.trips over RPC): the next trip, what's on today and
 // tomorrow (with a leave-by time from Home when Google Maps is on), and the days away.
 // Used by Kennel's summary (adrianlam.com dashboard and Dogear Home), Paws (parcels while
-// away) and Howl (leave-now alerts).
+// away) and Satchel's own leave-now alerts (leavewatch.js).
 import { parseJSON } from './db.js';
 import { households, localDay } from './util.js';
 import { tz } from './households.js';
