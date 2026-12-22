@@ -20,5 +20,6 @@
   "packages/web/public/assets/alerts.js": "kit/client/alerts.js",
   "packages/web/public/assets/alerts.css": "kit/client/alerts.css",
   "packages/kit/guard.js": "kit/guard.js",
+  "packages/kit/symbols.js": "kit/symbols.js",
   "packages/kit/notify.js": "kit/notify.js"
 }

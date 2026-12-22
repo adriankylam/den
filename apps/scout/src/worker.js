@@ -4,8 +4,8 @@
 // owner signed in through Cloudflare Access (paths /edit and /api/edit are behind Access;
 // elsewhere the Access cookie is checked when present, so private books show when signed in).
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import { router, json, error } from './lib/http.js';
-import { verifyAccess, signinReason } from './lib/access.js';
+import { router, json, error } from '../../../packages/kit/http.js';
+import { verifyAccess, signinReason } from '../../../packages/kit/access.js';
 import { Library, warmAllAssets } from './library.js';
 import { ASSETS, SEED } from './manifest.js';
 import * as V from './render.js';

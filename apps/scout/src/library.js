@@ -9,7 +9,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { esc, cleanPage, slugify, plain, parse, sanitize, mapLinks } from './html.js';
 import { diffHtml } from './diff.js';
 import { archive, epub } from './exports.js';
-import { suggestCover, suggest, SYMBOLS, stem } from './lib/symbols.js';
+import { suggestCover, suggest, SYMBOLS, stem } from '../../../packages/kit/symbols.js';
 
 const BIN_DAYS = 30;
 const MAX_REVISIONS = 200; // per page; the oldest are dropped past this (the first is kept)

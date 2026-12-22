@@ -1,6 +1,7 @@
-// Headless browser smoke test, run by .github/workflows/test.yml.
-//   node tests/smoke.mjs <static-folder>
-// Serves the folder, opens the page at desktop and phone sizes in light and
+// Browser test for the public sites: what every page with the shared template must do.
+// Run from the app's folder by its "smoke" script.
+//   node ../../packages/testing/site-smoke.mjs <static-folder | http://address/> [extra-checks.mjs]
+// Serves the folder (or uses a running server, such as wrangler dev), opens the page at desktop and phone sizes in light and
 // dark, and fails on any console error or uncaught exception. It also checks
 // the shared mini-apps parts: the site bar shows on desktop and hides on a
 // phone, and ? opens the keyboard shortcuts dialog.
@@ -10,7 +11,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const root = resolve(process.argv[2] || '.');
+const target = process.argv[2] || '.';
+const live = /^https?:\/\//.test(target);
+const root = resolve(live ? '.' : target);
 const extraChecks = process.argv[3] ? (await import(resolve(process.argv[3]))).default : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json',
@@ -26,8 +29,8 @@ const server = createServer(async (req, res) => {
     res.end(body);
   } catch { res.writeHead(404); res.end('not found'); }
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/`;
+if (!live) await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const url = live ? target.replace(/\/?$/, '/') : `http://127.0.0.1:${server.address().port}/`;
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 const failures = [];
@@ -65,6 +68,6 @@ for (const [name, opts] of Object.entries(views)) {
   }
 }
 await browser.close();
-server.close();
+if (!live) server.close();
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
 console.log('Smoke test passed: desktop and phone, light and dark.');

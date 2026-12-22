@@ -2,13 +2,14 @@
 // renders every page from one SQLite Durable Object (Library: pages, revisions, tags,
 // FTS5 search) and keeps uploaded images and attachments in R2. Hashed browser files,
 // the shared template and the 18F seed are static assets, served without the Worker.
-// Workers Builds deploys main with no build command: run `node tools/build.js` and
+// The only build step on deploy copies the shared template in (packages/web): run `node tools/build.js` and
 // commit public/assets, public/seed and src/manifest.js.
 {
   "name": "scout",
   "main": "src/worker.js",
   "observability": { "enabled": true }, // Workers Logs (free tier): lets you investigate misuse
   "compatibility_date": "2026-12-09",
+  "build": { "command": "npm run --silent web" },
   // Serve only on the custom domain: no *.workers.dev address or preview URLs.
   "workers_dev": false,
   "preview_urls": false,

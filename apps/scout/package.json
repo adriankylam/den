@@ -2,10 +2,12 @@
   "name": "scout",
   "private": true,
   "scripts": {
+    "web": "node ../../packages/web/copy.mjs shared",
     "build": "node tools/build.js",
-    "test": "node --import ./tests/cf-shim.mjs --test --no-warnings tests/*.test.js",
-    "dev": "node tools/dev.js",
-    "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/scout-dry"
+    "test": "node tools/build.js --check && node --import ../../packages/testing/cf-shim.mjs --test --no-warnings tests/*.test.js",
+    "dev": "npm run --silent web && node tools/dev.js",
+    "smoke": "npm run --silent web && node tests/smoke.mjs",
+    "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/scout-dry"
   },
   "type": "module",
   "devDependencies": {

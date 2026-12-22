@@ -2,8 +2,8 @@
 // symbol, a marker swipe in the book's colour). The symbols, their groups and keywords and
 // the cover matcher are the shared set in src/lib/symbols.js (a copy from mini-apps-shared's
 // kit: don't edit it here). Parts: [kind, path, width?], every part drawn as a pencil line.
-import { SYMBOLS } from './lib/symbols.js';
-export { SYMBOLS, GROUPS, GROUP_COLOR, suggestCover, suggest, search } from './lib/symbols.js';
+import { SYMBOLS } from '../../../packages/kit/symbols.js';
+export { SYMBOLS, GROUPS, GROUP_COLOR, suggestCover, suggest, search } from '../../../packages/kit/symbols.js';
 
 export const COLORS = ['#475569', '#2563EB', '#0891B2', '#059669', '#65A30D', '#CA8A04', '#EA580C', '#DC2626', '#DB2777', '#9333EA', '#7C3AED', '#78716C'];
 

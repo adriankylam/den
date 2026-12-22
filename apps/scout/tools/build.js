@@ -25,7 +25,7 @@ const MODULES = [
   ['vendor/turndown.js', 'src/vendor/turndown.7.2.5.js'],
   ['vendor/turndown-plugin-gfm.js', 'src/vendor/turndown-plugin-gfm.1.0.2.js'],
   ['html.js', 'src/html.js'],
-  ['symbols.js', 'src/lib/symbols.js'],
+  ['symbols.js', '../../packages/kit/symbols.js'],
   ['covers.js', 'src/covers.js'],
   ['zip.js', 'src/zip.js'],
   ['mdconv.js', 'src/client/mdconv.js'],

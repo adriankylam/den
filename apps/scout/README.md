@@ -45,20 +45,19 @@ npm run dev                         # http://localhost:8787 (wrangler dev withou
 ```sh
 node tools/build.js --check         # built files match src/ and content/
 npm test                            # Library tests over node:sqlite
-npm run dev -- --port 8787 &        # then the browser smoke test:
 npm install --no-save playwright-core
-node .github/smoke.mjs http://127.0.0.1:8787/ .github/smoke-extra.mjs
+npm run smoke                       # the wiki in headless Chrome, on wrangler dev
 ```
 
 ## Deploy
 
-The Cloudflare Worker `scout`, deployed by Workers Builds on every push to `main` with no build command (the built files are committed). There is no workers.dev address and no preview URLs.
+The Cloudflare Worker `scout`, deployed by Workers Builds from `apps/scout` on every push to `main` (the built files are committed; the deploy only copies in the shared template). There is no workers.dev address and no preview URLs.
 
 One-time setup in Cloudflare: the R2 bucket `scout-files`; an Access application covering `scout.adrianlam.com/edit` and `scout.adrianlam.com/api/edit`; and the Worker secrets `ACCESS_TEAM`, `ACCESS_AUD` (that Access app's audience tag) and `ALLOWED_EMAIL`.
 
 ## Shared look
 
-The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `public/shared/` is a copy made by its `sync.sh`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied. The app icons are in `public/icons/`. Apps carry no GitHub links; credits go in the `?` dialog and the page footer.
+The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `public/shared/` is put there by `npm run web`, from `packages/web`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied. The app icons are in `public/icons/`. Apps carry no GitHub links; credits go in the `?` dialog and the page footer.
 
 ## Credits and licence
 
