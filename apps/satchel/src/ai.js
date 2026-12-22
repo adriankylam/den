@@ -2,8 +2,8 @@
 // read by Workers AI (binding AI, the account's free daily allowance). The browser shrinks the
 // picture first. Kennel's cost guard can pause this ("ai" feature).
 
-import { json, error } from './lib/http.js';
-import { guardPaused, retryAfter } from './lib/guard.js';
+import { json, error } from '../../../packages/kit/http.js';
+import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
 import { readYield, minutes } from '../public/assets/ingredients.js';
 
 export const VISION_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';

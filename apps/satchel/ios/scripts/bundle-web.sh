@@ -4,6 +4,7 @@
 # (a copy is bundled here for the very first start without a connection).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+npm run --silent web # the shared files, from packages/web
 rm -rf ios/Web
 mkdir -p ios/Web
 cp -R public/. ios/Web/

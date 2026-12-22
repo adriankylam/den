@@ -4,12 +4,12 @@
 // household (recipes) or in any household (the rest).
 
 import { bookName } from '../public/assets/sources.js';
-import { json, error } from './lib/http.js';
-import { safeFetch } from './lib/net.js';
+import { json, error } from '../../../packages/kit/http.js';
+import { safeFetch } from '../../../packages/kit/net.js';
 import { nextRev, newId, slugify, parseJSON } from './db.js';
 import { body, clean, text, num, int, token, householdIds, need, needAny, pickHousehold } from './util.js';
 import { can, roleIn } from './roles.js';
-import { guardPaused, retryAfter } from './lib/guard.js';
+import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
 import { minutes } from '../public/assets/ingredients.js';
 
 export const ORG_KINDS = ['category', 'tag', 'tool'];

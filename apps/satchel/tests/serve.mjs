@@ -1,6 +1,6 @@
 // Local server for trying Satchel and for the smoke test: public/ as static files and the real
 // Worker (src/worker.js) on an in-memory database and file store. No outside network.
-//   node --import ./tests/cf-shim.mjs .github/serve.mjs   -> http://localhost:8787
+//   npm run serve   -> http://localhost:8787
 //   (signed in as owner@example.com; send an x-dev-email header to be someone else)
 //   SEED=1 adds a few sample recipes, a plan and a list.
 import { createServer } from 'node:http';
@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from '../src/worker.js';
-import { freshEnv } from '../tests/helpers.js';
+import { freshEnv } from './helpers.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.txt': 'text/plain' };

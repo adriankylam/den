@@ -4,7 +4,7 @@
 // /api/households/..., /api/recipes/...). Sign-in is "Authorization: Bearer chk_..." (an API
 // token made in Satchel's Settings), so these paths need an Access Bypass.
 
-import { router, json, error } from './lib/http.js';
+import { router, json, error } from '../../../packages/kit/http.js';
 import { parseJSON } from './db.js';
 import { sha256, households, localDay, DAY_RE, clean, num } from './util.js';
 import { loadUser, can } from './roles.js';
@@ -14,7 +14,7 @@ import { itemsOf, addItems, editItem, bump, createList, addRecipeToList, removeR
 import { scrape } from './scrape.js';
 import { parseIngredient, showIngredient, fmtMinutes } from '../public/assets/ingredients.js';
 import { tz } from './households.js';
-import { CollarUnavailable } from './lib/collar.js';
+import { CollarUnavailable } from '../../../packages/kit/collar.js';
 
 export const MEALIE_VERSION = 'v3.33.0';
 const GROUP_ID = '00000000-0000-4000-8000-00000000c40e';

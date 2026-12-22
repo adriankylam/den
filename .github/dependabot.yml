@@ -17,7 +17,7 @@ updates:
       major:
         update-types: [major]
   - package-ecosystem: npm
-    directory: /apps/howl
+    directories: [/apps/howl, /apps/satchel]
     schedule:
       interval: weekly
       day: monday

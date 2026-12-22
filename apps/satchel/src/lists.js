@@ -3,7 +3,7 @@
 // food and unit. lists.rev goes up on every change, so an open list polls one row.
 
 import { awayDays } from './away.js';
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { newId, parseJSON } from './db.js';
 import { body, clean, num, need, pickHousehold } from './util.js';
 import { scaled, showIngredient, mergeItems } from '../public/assets/ingredients.js';

@@ -1,10 +1,10 @@
 // Me, households, members (roles kept in Collar), API tokens, phones and webhooks.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { newId, parseJSON } from './db.js';
 import { body, clean, token, sha256, households, resetHouseholdCache, need, localDay } from './util.js';
 import { ROLES, ROLE_LABELS, roleIn, cleanEmail, validEmail, ownerEmail } from './roles.js';
-import { CollarUnavailable } from './lib/collar.js';
+import { CollarUnavailable } from '../../../packages/kit/collar.js';
 
 const MAX_TOKENS = 20;
 const MAX_DEVICES = 10;

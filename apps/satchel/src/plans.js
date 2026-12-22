@@ -1,7 +1,7 @@
 // Meal planner: entries per household and day, rules for "pick something for me", and a
 // recipe picker the Mealie-compatible API also uses.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { newId, parseJSON } from './db.js';
 import { body, clean, text, int, need, pickHousehold, DAY_RE } from './util.js';
 import { cleanQuery } from './library.js';

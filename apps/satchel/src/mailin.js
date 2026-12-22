@@ -11,8 +11,8 @@
 import PostalMime from 'postal-mime';
 import { loadUser, roleIn } from './roles.js';
 import { householdIds, body, pickHousehold } from './util.js';
-import { json, error } from './lib/http.js';
-import { topAuthResults, senderVerified } from './lib/mailauth.js';
+import { json, error } from '../../../packages/kit/http.js';
+import { topAuthResults, senderVerified } from '../../../packages/kit/mailauth.js';
 import { insertStop } from './trips.js';
 import { tripTasks } from './triptasks.js';
 import { newId, parseJSON } from './db.js';

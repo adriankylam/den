@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshEnv, client } from './helpers.js';
 import { takeEmail, reservations, stopFrom } from '../src/mailin.js';
-import { senderVerified, topAuthResults } from '../src/lib/mailauth.js';
+import { senderVerified, topAuthResults } from '../../../packages/kit/mailauth.js';
 
 const flight = { '@context': 'http://schema.org', '@type': 'FlightReservation', reservationNumber: 'ABC123', underName: { '@type': 'Person', name: 'Adrian' },
   reservationFor: { '@type': 'Flight', flightNumber: '423', airline: { '@type': 'Airline', name: 'Qantas', iataCode: 'QF' },

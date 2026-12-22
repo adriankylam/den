@@ -3,7 +3,7 @@
 // batches. Ids from the source are kept (Mealie ids are UUIDs), so running an import again
 // updates what came across before instead of doubling it.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { nextRev, newId, slugify } from './db.js';
 import { body, clean, text, num, int, need, DAY_RE } from './util.js';
 import { saveRecipe, cleanQuery, ORG_KINDS } from './library.js';

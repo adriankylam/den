@@ -2,9 +2,9 @@
 // on other recipe sites and in openly licensed photos, and offer a few. Nothing is saved here:
 // the person picks one, and the browser then saves it with POST /recipes/:id/image-url.
 
-import { json, error } from './lib/http.js';
-import { safeFetch } from './lib/net.js';
-import { guardPaused, retryAfter } from './lib/guard.js';
+import { json, error } from '../../../packages/kit/http.js';
+import { safeFetch } from '../../../packages/kit/net.js';
+import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
 import { UA, recipeFor, IMAGE_TYPES, MAX_IMAGE } from './library.js';
 import { okUrl, LOGO } from './scrape.js';
 import { needAny } from './util.js';

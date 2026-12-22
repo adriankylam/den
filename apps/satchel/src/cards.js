@@ -3,8 +3,8 @@
 // The server only helps: it signs a card sent to it as an Apple Wallet pass (without saving
 // it) and finds a shop's logo.
 
-import { json, error } from './lib/http.js';
-import { safeFetch } from './lib/net.js';
+import { json, error } from '../../../packages/kit/http.js';
+import { safeFetch } from '../../../packages/kit/net.js';
 import { body, clean, text, num, DAY_RE } from './util.js';
 import { UA, IMAGE_TYPES, MAX_IMAGE } from './library.js';
 import { okUrl } from './scrape.js';

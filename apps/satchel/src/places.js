@@ -1,6 +1,6 @@
 // Maps: saved places in named lists (Favourites, Coffee, Hikes...) plus Home and Work.
 // Only Google's place id is kept from Google; name, address and point are what was saved.
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { newId } from './db.js';
 import { body, clean, text, num, need, pickHousehold } from './util.js';
 

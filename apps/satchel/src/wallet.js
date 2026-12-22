@@ -11,7 +11,7 @@
 // not saved here). Changing a card and adding it again
 // replaces the copy in Wallet (same serial number).
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { parseJSON } from './db.js';
 import { body } from './util.js';
 import { parseCert, signedBy, signDetached, makeCsr, newKeyPair, importKey, derFrom, pem, toB64, fromB64 } from './asn1.js';

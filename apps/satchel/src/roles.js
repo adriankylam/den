@@ -6,8 +6,8 @@
 //   owner    also the household's members, settings, API tokens, webhooks and imports
 // Collar admins and the owner (ALLOWED_EMAIL) are owners everywhere.
 
-import { verifyAccess, verifyAccessUser, signinReason, reasonCode } from './lib/access.js';
-import { collarUser, collarRole, CollarUnavailable } from './lib/collar.js';
+import { verifyAccess, verifyAccessUser, signinReason, reasonCode } from '../../../packages/kit/access.js';
+import { collarUser, collarRole, CollarUnavailable } from '../../../packages/kit/collar.js';
 
 export { CollarUnavailable };
 

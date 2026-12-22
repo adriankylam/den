@@ -1,12 +1,12 @@
 // Browser smoke test: serves public/ and the real Worker (src/worker.js) on an in-memory
-// database (.github/serve.mjs), then uses Satchel in headless Chrome on desktop and phone
+// database (tests/serve.mjs), then uses Satchel in headless Chrome on desktop and phone
 // sizes: typing in a recipe, finding and scaling it, planning a dinner, making a trip, and
 // opening it all again offline.
-//   node --import ./tests/cf-shim.mjs .github/smoke.mjs     (SHOTS=dir also saves screenshots)
+//   npm run smoke     (SHOTS=dir also saves screenshots)
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { serve, makeEnv } from './serve.mjs';
-import { PANCAKES } from '../tests/helpers.js';
+import { PANCAKES } from './helpers.js';
 
 let chromium;
 try { ({ chromium } = await import('playwright-core')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }

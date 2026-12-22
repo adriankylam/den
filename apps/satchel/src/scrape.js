@@ -1,13 +1,13 @@
 // Import from a web page: fetch it, read its schema.org Recipe (JSON-LD or microdata), and
 // hand the browser a draft to check before saving. Nothing is saved here.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { body } from './util.js';
 import { recipeFromHtml, pageBasics } from '../public/assets/schemaorg.js';
-import { guardPaused, retryAfter } from './lib/guard.js';
+import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
 import { UA, recipeFor, fetchImage, setImage } from './library.js';
 import { can } from './roles.js';
-import { safeFetch, checkUrl } from './lib/net.js';
+import { safeFetch, checkUrl } from '../../../packages/kit/net.js';
 
 const MAX_HTML = 3 * 1024 * 1024;
 // Pictures that are a site's logo or a stand-in, not the dish.

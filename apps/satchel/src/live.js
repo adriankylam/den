@@ -2,7 +2,7 @@
 // for a set time. The phone (or page) sends its position every 30 seconds or so; anyone with
 // the link sees it on /share/live/#token without signing in. Positions are kept only on the
 // link's row (the latest one, no history) and the row is removed a day after it ends.
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { body, clean, num, token } from './util.js';
 
 const coord = (v, max) => { const n = num(v); return n != null && Math.abs(n) <= max ? n : null; };

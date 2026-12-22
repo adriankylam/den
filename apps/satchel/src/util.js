@@ -1,5 +1,5 @@
 // Small helpers shared by the API modules.
-import { error } from './lib/http.js';
+import { error } from '../../../packages/kit/http.js';
 import { roleIn, rank } from './roles.js';
 
 export async function body(req) { try { return await req.json(); } catch { return {}; } }

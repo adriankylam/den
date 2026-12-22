@@ -1,1 +1,2 @@
 run-worker-first Chow was renamed Satchel (18 Dec 2026): the page paths go through the Worker so visits on chow.adrianlam.com move to satchel.adrianlam.com (src/origin.js)
+ci-dry-run the workflow at the top of this repository runs it for every app

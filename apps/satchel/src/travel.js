@@ -7,9 +7,9 @@
 //                     values as on adrianlam-com)
 //   Nager.Date        public holidays; Frankfurter exchange rates (free, no key)
 
-import { json, error, cached } from './lib/http.js';
+import { json, error, cached } from '../../../packages/kit/http.js';
 import { clean, num } from './util.js';
-import { guardPaused } from './lib/guard.js';
+import { guardPaused } from '../../../packages/kit/guard.js';
 
 const UA = 'Satchel trip planner (+https://satchel.adrianlam.com)';
 

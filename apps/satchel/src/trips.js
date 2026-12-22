@@ -2,7 +2,7 @@
 // plan (bookings, stops, notes, files), packing templates, read-only share links and a
 // calendar feed. trips.rev goes up on every change, so an open trip polls one row.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { newId, parseJSON } from './db.js';
 import { body, clean, text, num, int, need, pickHousehold, token, DAY_RE } from './util.js';
 import { ORIGIN, siteOrigin } from './origin.js';

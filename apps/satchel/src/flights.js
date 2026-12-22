@@ -8,7 +8,7 @@
 // lookup), AeroDataBox (optional, AERODATABOX_KEY, better lookups by date), Planespotters
 // (aircraft photos, never stored), aviationweather.gov (airport METAR weather).
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { newId, parseJSON } from './db.js';
 import { body, clean, text, num, int, need, pickHousehold, DAY_RE, sha256, token } from './util.js';
 import { siteOrigin } from './origin.js';

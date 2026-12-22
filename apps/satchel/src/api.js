@@ -1,5 +1,5 @@
 // The /api/v1 routes (signed-in people and phones) and /api/public (share links).
-import { router, json, error } from './lib/http.js';
+import { router, json, error } from '../../../packages/kit/http.js';
 import { parseJSON } from './db.js';
 import { libraryRoutes, outRecipe, seedUnits } from './library.js';
 import { planRoutes } from './plans.js';

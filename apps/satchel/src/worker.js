@@ -7,14 +7,14 @@
 //                    in Collar, rate limit, write guard, then src/api.js
 // No cron and no queues: webhooks use a Durable Object alarm (ChowClock).
 
-import { error } from './lib/http.js';
+import { error } from '../../../packages/kit/http.js';
 import { ensureSchema } from './db.js';
 import { makeApi, publicApi } from './api.js';
 import { handleEmail } from './mailin.js';
 import { signedIn, loadUser, cleanEmail, CollarUnavailable } from './roles.js';
 import { isCompatPath, handleCompat } from './compat.js';
-import { isLocal, ownPage, limited, limitedByAddress } from './lib/web.js';
-import { recordTime } from './lib/timespent.js';
+import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
+import { recordTime } from '../../../packages/kit/timespent.js';
 import { seedUnits } from './library.js';
 import { BASE_UNITS } from '../public/assets/ingredients.js';
 import { moved } from './origin.js';

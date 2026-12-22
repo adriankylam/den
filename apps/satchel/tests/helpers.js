@@ -1,7 +1,7 @@
-import { FakeD1 } from './d1.js';
+import { FakeD1 } from '../../../packages/testing/d1.js';
 import { resetSchemaCache } from '../src/db.js';
 import { handle, resetSeeded } from '../src/worker.js';
-import { clearCollarCache } from '../src/lib/collar.js';
+import { clearCollarCache } from '../../../packages/kit/collar.js';
 import { resetHouseholdCache } from '../src/util.js';
 import { fakeCollar } from './fake-collar.js';
 
