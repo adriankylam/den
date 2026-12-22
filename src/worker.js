@@ -10,26 +10,14 @@ import { ensureSchema } from './db.js';
 import { makeApi } from './api.js';
 import { signedIn, loadUser, cleanEmail, CollarUnavailable } from './roles.js';
 import { deviceFromRequest } from './devices.js';
+import { isLocal, ownPage, limited, limitedByAddress } from './lib/web.js';
 import { recordTime } from './lib/timespent.js';
 
 const api = makeApi();
 const SERVICE_READS = /^\/api\/v1\/health\/?$/;
 
-function isLocal(url) { return url.hostname === 'localhost' || url.hostname === '127.0.0.1'; }
-
-// Writes must come from this site's own page: same origin, a custom header, and JSON
-// (uploads send the file's own type instead).
-function writeGuard(request, url) {
-  const origin = request.headers.get('origin');
-  const site = request.headers.get('sec-fetch-site');
-  if (origin && origin !== url.origin) return false;
-  if (!origin && site && site !== 'same-origin') return false;
-  if (request.headers.get('x-pedigree') !== '1') return false;
-  if (url.pathname.endsWith('/media') && request.method === 'PUT') return true;
-  const type = request.headers.get('content-type');
-  if (type && !/^application\/json\b/i.test(type)) return false;
-  return true;
-}
+// Writes must come from the app's own page. Uploads send the file's own type instead of JSON.
+const writeGuard = (request, url) => ownPage(request, url, 'x-pedigree', { anyType: url.pathname.endsWith('/media') && request.method === 'PUT' });
 
 async function schemaOr500(env) {
   try { await ensureSchema(env.DB); return null; } catch (err) {
@@ -42,12 +30,6 @@ function collarDown(err) {
   if (!(err instanceof CollarUnavailable)) throw err;
   console.error('collar', err.message);
   return error(503, 'collar_down', 'Sign-in checks are not answering. Try again in a minute.', { headers: { 'retry-after': '30' } });
-}
-
-async function limited(env, key) {
-  if (!env.API_LIMIT) return null;
-  const { success } = await env.API_LIMIT.limit({ key });
-  return success ? null : error(429, 'rate_limited', 'Too many requests. Slow down a little.', { headers: { 'retry-after': '60' } });
 }
 
 export async function handle(request, env, ctx, { apiImpl = api } = {}) {
@@ -69,7 +51,7 @@ export async function handle(request, env, ctx, { apiImpl = api } = {}) {
     return (await apiImpl(request, env, { ...ctx, user: { email: 'service', admin: false, prefs: {} } })) || error(404, 'not_found', 'Not found');
   }
   if (write && !writeGuard(request, url)) return error(403, 'cross_site', 'Changes must come from the Pedigree page');
-  const slow = await limited(env, `api:${who.email}`);
+  const slow = await limited(env.API_LIMIT, `api:${who.email}`);
   if (slow) return slow;
   const fail = await schemaOr500(env);
   if (fail) return fail;
@@ -87,6 +69,8 @@ const APP_PATH = /^\/api\/app(\/v1\/.*)$/;
 async function handleApp(request, env, ctx, url, apiImpl) {
   const m = APP_PATH.exec(url.pathname);
   if (!m || m[1].startsWith('/v1/devices') || m[1].includes('/members')) return error(404, 'not_found', 'Not found');
+  const busy = await limitedByAddress(env.API_LIMIT, request); // before the token lookup
+  if (busy) return busy;
   const fail = await schemaOr500(env);
   if (fail) return fail;
   if (!env.COLLAR) return error(503, 'not_set_up', 'The pedigree Worker has no COLLAR binding');
@@ -95,7 +79,7 @@ async function handleApp(request, env, ctx, url, apiImpl) {
   try {
     device = await deviceFromRequest(request, env);
     if (!device) return error(401, 'device_signin', 'This device is not linked (or was removed). Link it again from Settings on the web.');
-    const slow = await limited(env, `app:${device.id}`);
+    const slow = await limited(env.API_LIMIT, `app:${device.id}`);
     if (slow) return slow;
     user = await loadUser(env, device.email, ctx);
   } catch (err) { return collarDown(err); }
