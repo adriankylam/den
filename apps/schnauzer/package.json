@@ -1,0 +1,13 @@
+{
+  "name": "schnauzer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js reporter/tests/*.test.js",
+    "dev": "npx --yes wrangler@4 dev",
+    "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/schnauzer-dry"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

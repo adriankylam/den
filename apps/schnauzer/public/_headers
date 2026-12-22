@@ -1,0 +1,35 @@
+# Pages keep Cache-Control no-transform (11 Dec 2026): without it Cloudflare's Bot
+# Fight Mode injects an inline JavaScript-detections script that the CSP blocks
+# (console error). Web Analytics is off, but Bot Fight Mode can't drop that script.
+# The page is a shell with no data in it; the data comes from /api/* behind
+# Cloudflare Access. No analytics, no outside scripts.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://adrianlam.com; img-src 'self' https://adrianlam.com data:; connect-src 'self'; frame-src https://adrianlam.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; manifest-src 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cache-Control: no-cache, no-transform
+
+# Scripts, styles and data files aren't pages, so Bot Fight Mode never adds its script to them:
+# they drop no-transform, which lets Cloudflare compress them (Brotli, about 3-4x smaller).
+# Review 18 Dec 2026.
+/assets/*
+  ! Cache-Control
+  Cache-Control: no-cache
+/shared/*
+  ! Cache-Control
+  Cache-Control: no-cache
+
+# Icons carry a version in their names, so they can be cached for a year.
+/icons/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# The offline service worker runs under its own policy: script-src 'self' to
+# load the shared engine (shared/mini-sw.X.Y.Z.js) and connect-src
+# https://adrianlam.com to keep the live shared stylesheet for offline. The
+# page's policy above stays as strict as it was ("!" removes it here first).
+/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://adrianlam.com

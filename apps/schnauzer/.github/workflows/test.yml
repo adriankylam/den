@@ -1,0 +1,49 @@
+# Runs on every push and PR: unit tests, the shared style and kit checks, the Chrome
+# smoke test, and a wrangler dry run (Workers Builds only builds main, so this is the
+# only check that wrangler.jsonc and the Worker still deploy).
+name: Test
+
+on:
+  # Pushes to main, plus every PR (a plain "push:" ran every branch push, and
+  # PR pushes twice). Changes that only touch docs (Markdown, docs/, the
+  # licence, Dependabot's config) skip the run: nothing in them is tested.
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
+  workflow_dispatch:
+
+# A newer push to the same PR (or to main) cancels the run still going for
+# the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # npm's download cache (playwright-core, wrangler), kept a week, so most runs
+      # don't download them again. --prefer-offline below uses it.
+      - id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Cache npm downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-
+      - run: npm test
+      - run: node .github/mini-style-check.mjs
+      - run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          npx wrangler deploy --dry-run

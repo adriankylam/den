@@ -1,0 +1,27 @@
+// Schnauzer: status of the servers at home. A Worker with static assets. The page (public/) is
+// an empty shell; every piece of data comes from /api/*.
+//   /api/v1/*    the page: Cloudflare Access, ALLOWED_EMAIL only
+//   /api/home/*  the reporter at home: Access Bypass, its own key
+//   /api/app/*   the iPhone app: Access Bypass, a key per device
+{
+  // The Worker keeps its first name: a new one would start without the secrets and history.
+  "name": "sheepdog",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "schnauzer.adrianlam.com", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // Secrets (dashboard, never here): ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL, REPORTER_KEY_HASH.
+  "keep_vars": true,
+  // Latest report, history, activity and the "home is offline" timer. No cron: the account has
+  // only 5 cron slots, and the object's own alarm does the job.
+  "durable_objects": { "bindings": [{ "name": "FLOCK", "class_name": "Flock" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Flock"] }],
+  // Alerts go to the phone through Howl (deploy howl first).
+  "services": [{ "binding": "HOWL", "service": "howl", "entrypoint": "HowlSend" }],
+  // Namespace ids are unique across Adrian's apps (54xx = Schnauzer).
+  "ratelimits": [{ "name": "HOME_LIMIT", "namespace_id": "5401", "simple": { "limit": 30, "period": 60 } },
+    { "name": "APP_LIMIT", "namespace_id": "5402", "simple": { "limit": 60, "period": 60 } }],
+  "observability": { "enabled": true }
+}
