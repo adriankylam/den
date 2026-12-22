@@ -12,7 +12,8 @@ every app here.
 | `packages/checks/` | The shared look and setup checks |
 | `packages/testing/` | Test helpers: a D1 stand-in, a `cloudflare:workers` shim, and the local server and browser steps the smoke tests share |
 
-Collar, Stash, Howl, Pedigree, Satchel, Schnauzer, Dogear, Tricks, Scout, Latchkey and Kibble are here. The other apps are still in their own repositories.
+Collar, Stash, Howl, Pedigree, Satchel, Schnauzer, Dogear, Tricks, Scout, Latchkey and Kibble are here. `dogear-tasks` is the part of Dogear that other apps
+call (tasks and reminders), a Worker without a web address. The other apps are still in their own repositories.
 
 ## Work on it
 
@@ -39,7 +40,7 @@ Workers Builds deploys each app from `main`. Per app (Settings > Builds):
 | --- | --- |
 | Root directory | `apps/<name>` |
 | Deploy command | `npx wrangler deploy` |
-| Build watch paths, include | `apps/<name>/*`, `packages/*` |
+| Build watch paths, include | `apps/<name>/*`, `packages/*` (`dogear-tasks` also watches Dogear: see its README) |
 | Previews Base tab: Builds for Preview branches | Off (GitHub runs the tests and trial builds) |
 
 `main` only takes a pull request whose `test` check passed (Settings > Rules).

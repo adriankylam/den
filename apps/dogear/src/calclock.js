@@ -2,7 +2,7 @@
 // next event reminder (events.next_remind_at). Saving an event "kicks" it to look again. When
 // the alarm rings it sends what is due to Adrian's phone through Howl (HOWL_SEND) and to his
 // browsers (src/push.js), then moves each event on to its next reminder. No cron, no polling.
-// Kept apart from the task reminder clock (src/reminders.js), which is moving to its own Worker.
+// Kept apart from the task reminder clock, which lives in the dogear-tasks Worker.
 import { sendToAll } from './push.js';
 import { occurrences, nextReminder, zoned, localDay } from './calrules.js';
 import { addDays } from './holidays.js';

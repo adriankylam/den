@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { freshEnv, client } from './helpers.js';
-import { Reminders } from '../src/reminders.js';
+import { Reminders } from '../../dogear-tasks/src/reminders.js';
 
 test('subscriptions and the reminder clock', async () => {
   const calls = [];

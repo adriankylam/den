@@ -1,11 +1,11 @@
 // DogearTasks: the tasks API for Adrian's other Workers over a service binding (RPC), so
-// Paws ("Make a task") and Kennel (Today tab) need no key and nothing goes over the internet.
-//   services: [{ binding: "DOGEAR", service: "dogear", entrypoint: "DogearTasks" }]
+// Paws ("Make a task"), Satchel and Kennel need no key and nothing goes over the internet.
+//   services: [{ binding: "DOGEAR", service: "dogear-tasks", entrypoint: "DogearTasks" }]
 // Every method returns { ok: true, ... } or { ok: false, code, error, status }.
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import { ensureSchema } from './db.js';
-import { listTasks, addTask, completeTask, listProjects, HOME_TZ } from './taskapi.js';
+import { ensureSchema } from '../../dogear/src/db.js';
+import { listTasks, addTask, completeTask, listProjects, kick, HOME_TZ } from '../../dogear/src/taskapi.js';
 
 const ORIGIN = 'https://dogear.adrianlam.com';
 
@@ -21,9 +21,23 @@ async function run(env, fn) {
   }
 }
 
+// The clock keeps itself going, but something has to start it. The dashboards ask for tasks all
+// day, so that does (once per isolate).
+let started = false;
+function startClock(env, ctx) {
+  if (started || !env.REMINDERS) return;
+  started = true;
+  kick(env, ctx);
+}
+
 export class DogearTasks extends WorkerEntrypoint {
   // { view: 'today'|'overdue'|'upcoming'|'inbox'|'open', tz, project }
-  listTasks(opts = {}) { return run(this.env, () => listTasks(this.env, { ...opts, origin: ORIGIN })); }
+  listTasks(opts = {}) {
+    return run(this.env, () => {
+      startClock(this.env, this.ctx);
+      return listTasks(this.env, { ...opts, origin: ORIGIN });
+    });
+  }
   // { text } or { title, notes, due, time, project, labels, priority }
   addTask(input = {}) { return run(this.env, () => addTask(this.env, input, { tz: input.tz || HOME_TZ, origin: ORIGIN, ctx: this.ctx })); }
   completeTask(id, opts = {}) { return run(this.env, () => completeTask(this.env, id, { tz: opts.tz || HOME_TZ, origin: ORIGIN, ctx: this.ctx })); }
