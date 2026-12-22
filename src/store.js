@@ -1,6 +1,6 @@
 // Storage and timing, kept apart from Flock so tests can run it on Node's SQLite.
 import { problems, compare, OFFLINE_AFTER, MINUTE } from './rules.js';
-import { MAX_DEVICES, SEEN_EVERY } from './devices.js';
+import { IDLE_MS, MAX_DEVICES, SEEN_EVERY } from './devices.js';
 
 const POINT_EVERY = 5 * MINUTE;
 const KEEP_POINTS = 30 * 24 * 60 * MINUTE;
@@ -128,9 +128,10 @@ export class Store {
 
   // The device a key belongs to, or null. At most MAX_DEVICES rows are read.
   device(hash) {
-    const row = this.sql.exec('SELECT id, name, seen FROM devices WHERE hash = ?', hash).toArray()[0];
+    const row = this.sql.exec('SELECT id, name, created, seen FROM devices WHERE hash = ?', hash).toArray()[0];
     if (!row) return null;
     const now = this.clock();
+    if (now - (row.seen || row.created) > IDLE_MS) { this.removeDevice(row.id); return null; }
     if (!row.seen || now - row.seen > SEEN_EVERY) this.sql.exec('UPDATE devices SET seen = ? WHERE id = ?', now, row.id);
     return { id: row.id, name: row.name };
   }

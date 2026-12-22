@@ -58,6 +58,17 @@ test('the device list is capped, and last used is written at most hourly', async
   assert.equal(store.removeDevice('nope'), false);
 });
 
+test('a phone nobody used for 90 days has to be linked again', async () => {
+  const { store, t } = fakeStore();
+  const { row } = await newDevice('Old iPhone');
+  store.addDevice(row);
+  t.now += 80 * 86400_000;
+  assert.ok(store.device(row.hash));
+  t.now += 91 * 86400_000;
+  assert.equal(store.device(row.hash), null);
+  assert.equal(store.devices().length, 0);
+});
+
 test('the link code carries the server, key and name', async () => {
   const u = new URL(pairLink('https://s.example', 'sd1_x', 'Mum & Dad'));
   assert.equal(u.protocol, 'sheepdog:');

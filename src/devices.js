@@ -3,6 +3,8 @@
 // to /api/app/v1/*, which can read status and history and unlink itself, nothing else.
 
 export const MAX_DEVICES = 10;
+// An iPhone that hasn't asked for this long has to be linked again (as in Collar and Dogear).
+export const IDLE_MS = 90 * 86400_000;
 export const SEEN_EVERY = 3600_000; // "last used" is written at most once an hour per device
 const KEY = /^Bearer (sd1_[A-Za-z0-9]{40})$/;
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
