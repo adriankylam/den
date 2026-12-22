@@ -36,6 +36,7 @@ Workers Builds deploys each app from `main`. Per app (Settings > Builds):
 | Root directory | `apps/<name>` |
 | Deploy command | `npx wrangler deploy` |
 | Build watch paths, include | `apps/<name>/*`, `packages/*` |
+| Builds for non-production branches | Off (GitHub runs the tests and trial builds) |
 
 ## Shared code during the move
 
