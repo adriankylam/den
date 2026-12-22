@@ -27,7 +27,8 @@ export async function whoIs(request, env) {
   // Local testing only: `wrangler dev` with DEV_OWNER=1 in .dev.vars (gitignored, never set
   // on Cloudflare) treats every visit as the owner, so the editor can be tried without Access.
   // (wrangler dev rewrites request URLs to the route's host, so the host can't be checked.)
-  if (env.DEV_OWNER === '1') return { owner: true, email: 'dev@localhost' };
+  // Where Access is set up, as on Cloudflare, it is ignored.
+  if (env.DEV_OWNER === '1' && !env.ACCESS_AUD) return { owner: true, email: 'dev@localhost' };
   let req = request;
   if (!request.headers.get('cf-access-jwt-assertion')) {
     const m = /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(request.headers.get('cookie') || '');

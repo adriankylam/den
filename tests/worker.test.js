@@ -69,3 +69,10 @@ test('signed-out page views come from the edge cache; misses are rate limited', 
     assert.equal(store.size, n);
   } finally { delete globalThis.caches; }
 });
+
+test('DEV_OWNER only counts where Access is not set up', async () => {
+  const { whoIs } = await import('../src/worker.js');
+  const visit = new Request('https://scout.example/');
+  assert.equal((await whoIs(visit, { DEV_OWNER: '1' })).owner, true);
+  assert.equal(await whoIs(visit, { DEV_OWNER: '1', ACCESS_AUD: 'aud', ACCESS_TEAM: 'team', ALLOWED_EMAIL: 'a@example.com' }), null);
+});
