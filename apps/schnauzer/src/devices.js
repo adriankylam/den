@@ -1,35 +1,25 @@
 // Linked iPhones. A link is made on the web page (behind Access), shown once as a QR code, and
-// only the SHA-256 of its key is stored. The app sends the key as "Authorization: Bearer sz1_..."
+// Collar keeps only the hash of its key. The app sends the key as "Authorization: Bearer sz1_..."
 // to /api/app/v1/*, which can read status and history and unlink itself, nothing else.
 
-export const MAX_DEVICES = 10;
-// An iPhone that hasn't asked for this long has to be linked again (as in Collar and Dogear).
-export const IDLE_MS = 90 * 86400_000;
-export const SEEN_EVERY = 3600_000; // "last used" is written at most once an hour per device
+import { ownerDevice } from '../../../packages/kit/owner-devices.js';
+
 const KEY = /^Bearer (sz1_[A-Za-z0-9]{40})$/;
-const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-// n random base-62 characters. Bytes from 248 up are skipped so each one is equally likely.
-export function random62(n) {
-  let out = '';
-  while (out.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) if (b < 248 && out.length < n) out += ABC[b % 62];
-  return out;
-}
+export const cleanName = (name) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'iPhone';
 
-export async function sha256(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+// iPhones linked before Collar kept them are still in the Durable Object. Each moves to Collar
+// when it is next seen, or when the list is opened.
+export const old = (flock) => ({
+  find: (hash) => flock.oldDevice(hash),
+  all: () => flock.oldDevices(),
+  remove: (id) => flock.removeOldDevice(id),
+});
 
-// The hash of the request's device key, or null when it doesn't look like one.
-export async function deviceHash(request) {
+// { id, name } for a request from a linked iPhone, or null.
+export async function deviceFrom(request, env, flock) {
   const key = KEY.exec(request.headers.get('authorization') || '')?.[1];
-  return key ? sha256(key) : null;
-}
-
-export async function newDevice(name) {
-  const key = `sz1_${random62(40)}`;
-  return { key, row: { id: random62(16), name: String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'iPhone', hash: await sha256(key) } };
+  return key ? ownerDevice(env, key, old(flock)) : null;
 }
 
 export const pairLink = (origin, key, name) => `schnauzer://pair?server=${encodeURIComponent(origin)}&token=${key}&name=${encodeURIComponent(name)}`;

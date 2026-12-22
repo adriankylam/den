@@ -118,16 +118,15 @@ async function handleApp(request, env, ctx, url, apiImpl) {
   if (busy) return busy;
   const fail = await schemaOr500(env);
   if (fail) return fail;
-  let device = await deviceFromRequest(request, env, ctx);
+  let device = null;
   let member = null;
-  if (!device && env.COLLAR) {
-    // An invited person's phone: a Collar device token.
-    let c = null;
-    try { c = await collarDeviceUser(request, env, collarUser); } catch (err) {
-      if (err instanceof CollarUnavailable) return error(503, 'collar_unavailable', 'Sign-in is having a moment. Try again in a minute.');
-      throw err;
-    }
+  try {
+    device = await deviceFromRequest(request, env); // the owner's phone
+    const c = device ? null : await collarDeviceUser(request, env, collarUser); // an invited person's
     if (c) { member = c.user; device = { id: `collar:${c.deviceId}` }; }
+  } catch (err) {
+    if (err instanceof CollarUnavailable) return error(503, 'collar_unavailable', 'Sign-in is having a moment. Try again in a minute.');
+    throw err;
   }
   if (!device) return error(401, 'device_signin', 'This device is not linked (or was removed). Link it again from Settings on the web.');
   if (member && !MEMBER_PATHS.test(`/api${m[1]}`)) return error(403, 'owner_only', 'Only the owner of this Dogear can use that');

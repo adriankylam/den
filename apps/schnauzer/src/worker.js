@@ -7,8 +7,10 @@
 //   /api/app/v1/*                the iPhone app (its own key; Access Bypass on /api/app)
 import { router, json, error } from '../../../packages/kit/http.js';
 import { verifyAccess, signinReason } from '../../../packages/kit/access.js';
+import { CollarUnavailable } from '../../../packages/kit/collar.js';
 import { shapeReport, MAX_BODY } from './shape.js';
-import { deviceHash, newDevice, pairLink, sha256, MAX_DEVICES } from './devices.js';
+import { deviceFrom, cleanName, pairLink, old } from './devices.js';
+import { ownerDevices, linkOwnerDevice, unlinkOwnerDevice, sha256hex } from '../../../packages/kit/owner-devices.js';
 
 const flock = (env) => env.FLOCK.get(env.FLOCK.idFromName('home'));
 
@@ -18,7 +20,7 @@ export async function isReporter(request, env) {
   const want = String(env.REPORTER_KEY_HASH || '').trim().toLowerCase();
   const key = /^Bearer (\S{32,200})$/.exec(request.headers.get('authorization') || '')?.[1];
   if (!/^[0-9a-f]{64}$/.test(want) || !key) return false;
-  const got = await sha256(key);
+  const got = await sha256hex(key);
   let diff = 0;
   for (let i = 0; i < 64; i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i);
   return diff === 0;
@@ -36,12 +38,16 @@ const change = (handler) => owner(async (request, ...rest) => (request.headers.g
 
 const asked = (url) => [String(url.searchParams.get('host') || '').slice(0, 80), Math.min(720, Math.max(1, Number(url.searchParams.get('hours')) || 24))];
 
-const app = (ask, args = () => []) => async (request, env, _ctx, _params, url) => {
-  const hash = await deviceHash(request);
-  if (!hash) return error(401, 'not_linked', 'This iPhone is not linked');
+const collarFail = (r) => error(r.status >= 400 && r.status < 600 ? r.status : 503, r.code || 'collar_unavailable', r.status ? r.error : 'The shared sign-in did not answer. Try again in a minute.');
+
+const app = (answer) => async (request, env, _ctx, _params, url) => {
   if (env.APP_LIMIT && !(await env.APP_LIMIT.limit({ key: request.headers.get('cf-connecting-ip') || 'app' })).success) return error(429, 'slow_down', 'Too many requests');
-  const answer = await flock(env).forDevice(hash, ask, ...args(url));
-  return answer ? json(answer) : error(401, 'not_linked', 'This iPhone is no longer linked');
+  let device;
+  try { device = await deviceFrom(request, env, flock(env)); } catch (err) {
+    if (err instanceof CollarUnavailable) return collarFail({});
+    throw err;
+  }
+  return device ? answer(env, device, url) : error(401, 'not_linked', 'This iPhone is not linked');
 };
 
 const api = router({
@@ -62,18 +68,27 @@ const api = router({
 
   'GET /api/v1/history': owner(async (_req, env, _ctx, _params, url) => json(await flock(env).history(...asked(url)))),
 
-  'GET /api/v1/devices': owner(async (_req, env) => json({ devices: await flock(env).devices() })),
+  'GET /api/v1/devices': owner(async (_req, env) => {
+    const r = await ownerDevices(env, old(flock(env)));
+    return r.ok ? json({ devices: r.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, seen: d.used })) }) : collarFail(r);
+  }),
   'POST /api/v1/devices': change(async (request, env, _ctx, _params, url) => {
     const { name } = await request.json().catch(() => ({})) || {};
-    const { key, row } = await newDevice(name);
-    if (!(await flock(env).addDevice(row))) return error(409, 'too_many', `You can link up to ${MAX_DEVICES} devices. Remove one first.`);
-    return json({ name: row.name, pair: pairLink(url.origin, key, row.name) }, { status: 201 });
+    const label = cleanName(name);
+    const r = await linkOwnerDevice(env, label);
+    return r.ok ? json({ name: label, pair: pairLink(url.origin, r.device.token, label) }, { status: 201 }) : collarFail(r);
   }),
-  'DELETE /api/v1/devices/:id': change(async (_req, env, _ctx, { id }) => ((await flock(env).removeDevice(id)) ? json({ ok: true }) : error(404, 'not_found', 'No such device'))),
+  'DELETE /api/v1/devices/:id': change(async (_req, env, _ctx, { id }) => {
+    const r = await unlinkOwnerDevice(env, id);
+    return r.ok ? json({ ok: true }) : collarFail(r);
+  }),
 
-  'GET /api/app/v1/status': app('status'),
-  'GET /api/app/v1/history': app('history', asked),
-  'DELETE /api/app/v1/link': app('unlink'),
+  'GET /api/app/v1/status': app(async (env) => json(await flock(env).status())),
+  'GET /api/app/v1/history': app(async (env, _device, url) => json(await flock(env).history(...asked(url)))),
+  'DELETE /api/app/v1/link': app(async (env, device) => {
+    const r = await unlinkOwnerDevice(env, device.id);
+    return r.ok ? json({ ok: true }) : collarFail(r);
+  }),
 });
 
 export default {
