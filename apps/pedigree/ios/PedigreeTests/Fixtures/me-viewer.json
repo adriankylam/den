@@ -1,0 +1,39 @@
+{
+    "email": "vic@example.com",
+    "name": "vic",
+    "admin": false,
+    "owner": false,
+    "prefs": {},
+    "trees": [
+        {
+            "id": "g3t2jw7y",
+            "name": "Hartley family",
+            "settings": {
+                "privateAs": "private",
+                "viewersSeeDead": true,
+                "viewersSeeSources": true,
+                "livingNames": false
+            },
+            "rev": 4,
+            "epoch": 1,
+            "home": null,
+            "people": 9,
+            "families": 3,
+            "records": 16,
+            "mediaBytes": 0,
+            "updated": 1797055658625,
+            "role": "viewer",
+            "person": null,
+            "steps": 0,
+            "trusted": false
+        }
+    ],
+    "unread": 0,
+    "roles": [
+        "viewer",
+        "member",
+        "editor",
+        "reviewer",
+        "manager"
+    ]
+}

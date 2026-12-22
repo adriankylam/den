@@ -1,0 +1,34 @@
+# Pages keep Cache-Control no-cache, no-transform: without no-transform, Cloudflare's Bot Fight
+# Mode injects an inline script that the CSP blocks. The pages are a shell with no data in them;
+# the family tree comes from /api/v1 behind Cloudflare Access. Scripts only from this site.
+# Inline style attributes are allowed (chart sizes, bar widths, map tiles), style elements are
+# not. Map tiles come from OpenStreetMap.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://adrianlam.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org; frame-src https://adrianlam.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cache-Control: no-cache, no-transform
+
+# Scripts, styles and data files aren't pages, so Bot Fight Mode never adds its script to them:
+# they drop no-transform, which lets Cloudflare compress them (Brotli, about 3-4x smaller).
+# Review 18 Dec 2026.
+/assets/*
+  ! Cache-Control
+  Cache-Control: no-cache
+/shared/*
+  ! Cache-Control
+  Cache-Control: no-cache
+
+# Icons carry a version in their names, so they can be cached for a year.
+/icons/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# The offline service worker runs under its own policy: script-src 'self' to load the shared
+# engine and connect-src https://adrianlam.com to keep the live shared stylesheet for offline.
+/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://adrianlam.com
