@@ -618,7 +618,7 @@ test('readableJson and tidyJsonFields', async () => {
   assert.equal(tidyJsonFields({ message: '42' }).message, '42');
 });
 
-test('watches: line disruptions once each, in the commute window; rain soon once', async () => {
+test('watches: rain soon, once; the commute windows are kept for adrianlam.com', async () => {
   const { runWatches, rainSoon, inWindow, cleanWatch } = await import('../src/watch.js');
   await setup();
   // Thursday 18 Dec 2026, 8:00 am in Melbourne.
@@ -627,34 +627,28 @@ test('watches: line disruptions once each, in the commute window; rain soon once
   assert.equal(r.body.settings.watch.line.on, true);
   assert.deepEqual(r.body.settings.watch.line.days, [1, 2, 3, 4, 5]);
   assert.ok(env.wokeAt, 'turning a watch on wakes the pager');
-  let heads = { items: [
-    { id: 'train:a1', kind: 'line', major: true, effect: 'No service', title: 'Buses replace trains Clifton Hill to Eltham', lines: ['Hurstbridge'], url: 'https://www.ptv.vic.gov.au/d/1', when: null },
-    { id: 'train:a2', kind: 'line', major: false, title: 'Works tonight', lines: ['Hurstbridge'], when: '2026-12-18T21:00:00+11:00' },
-    { id: 'fire:x', kind: 'fire', major: true, title: 'Total Fire Ban' },
-  ] };
-  env.HOMEPAGE = { headsUp: async () => heads };
   const dry = { time: ['2026-12-18T08:00', '2026-12-18T08:15', '2026-12-18T08:30', '2026-12-18T08:45', '2026-12-18T09:00'], precipitation: [0, 0, 0.6, 1, 0], precipitation_probability: [10, 20, 70, 80, 30] };
   const fetchFn = async () => new Response(JSON.stringify({ utc_offset_seconds: 39600, minutely_15: dry }));
   const next = await runWatches(env, { now: NOW, fetchFn });
   assert.equal(next, NOW + 10 * 60e3);
   let msgs = (await owner('/api/v1/messages')).body.messages;
-  assert.deepEqual(msgs.map((m) => [m.title, m.priority]).sort(), [['Hurstbridge: No service', 1], ['Rain in about 30 min', 0]]);
+  assert.deepEqual(msgs.map((m) => [m.title, m.priority]).sort(), [['Rain in about 30 min', 0]]);
   await runWatches(env, { now: NOW + 10 * 60e3, fetchFn });
   msgs = (await owner('/api/v1/messages')).body.messages;
-  assert.equal(msgs.length, 2, 'nothing sent twice');
-  // Outside the window (Saturday): nothing, and the pager wakes in 30 minutes.
-  heads = { items: [{ id: 'train:a3', kind: 'line', title: 'New', lines: ['Hurstbridge'] }] };
-  const sat = Date.parse('2026-12-19T21:00:00Z');
+  assert.equal(msgs.length, 1, 'nothing sent twice');
+  // Outside its hours (1 am): nothing, and the pager wakes in 30 minutes. Off: it doesn't.
+  const night = Date.parse('2026-12-18T14:00:00Z');
+  assert.equal(await runWatches(env, { now: night, fetchFn }), night + 30 * 60e3);
   await owner('/api/v1/settings', { method: 'PUT', body: { watch: { rain: { on: false } } } });
-  assert.equal(await runWatches(env, { now: sat, fetchFn }), sat + 30 * 60e3);
-  assert.equal((await owner('/api/v1/messages')).body.messages.length, 2);
+  assert.equal(await runWatches(env, { now: NOW, fetchFn }), Infinity);
+  assert.equal((await owner('/api/v1/messages')).body.messages.length, 1);
   // Helpers.
   assert.equal(rainSoon({ utc_offset_seconds: 39600, minutely_15: { ...dry, precipitation: [0.5, 0, 0, 0, 0] } }, 50, NOW), null, 'already raining');
   assert.equal(inWindow(cleanWatch({}).line, Date.parse('2026-12-18T06:00:00Z'), 'Australia/Melbourne'), true, '5 pm Friday');
   assert.equal(inWindow(cleanWatch({ line: { from2: '' } }).line, Date.parse('2026-12-18T06:00:00Z'), 'Australia/Melbourne'), false);
 });
 
-test('watching: Satchel asks for the leave-now switch and hours', async () => {
+test('watching: other apps ask for their switch and hours', async () => {
   const { watching } = await import('../src/watch.js');
   await setup();
   const evening = Date.parse('2026-12-18T06:50:00Z'), night = Date.parse('2026-12-18T15:00:00Z'); // 5:50 pm, 2 am
@@ -663,6 +657,10 @@ test('watching: Satchel asks for the leave-now switch and hours', async () => {
   assert.deepEqual(await watching(env, 'trips', evening), { on: true, open: true, tz: 'Australia/Melbourne' });
   assert.deepEqual(await watching(env, 'trips', night), { on: true, open: false, tz: 'Australia/Melbourne' });
   assert.equal((await watching(env, 'nope', evening)).on, false);
+  await owner('/api/v1/settings', { method: 'PUT', body: { watch: { line: { on: true, planned: true } } } });
+  assert.deepEqual(await watching(env, 'line', evening), { on: true, open: true, tz: 'Australia/Melbourne', planned: true });
+  const saturday = Date.parse('2026-12-19T06:50:00Z');
+  assert.equal((await watching(env, 'line', saturday)).open, false);
 });
 
 test('a second address only takes alerts', async () => {

@@ -88,13 +88,12 @@ an event its own URL, for example a quieter one for "Added NZB".
 - `src/apns.js`: Apple push with a .p8 key (plain `fetch`). `src/webpush.js`: browsers.
 - `src/pager.js`: one Durable Object whose alarm repeats emergencies and cleans up daily
   (no cron), and runs the watches.
-- `src/watch.js`: **Watches** (Settings › Watches), alerts Howl sends by itself: Transport
-  Victoria line disruptions on the lines on adrianlam.com's Departures board, during the commute
-  hours you pick (each one once; "no service" and major delays as high priority; from
-  adrianlam.com's `HomeDepartures.headsUp()` over the `HOMEPAGE` service binding), and rain
-  starting within the hour in Fairfield (Open-Meteo 15-minute forecast, at most every 3 hours).
-  While one is on, the pager wakes every 10 minutes in its hours and every 30 outside them.
-  The leave-now switch is here too, but Satchel sends those alerts: it asks `HowlSend.watching('trips')`.
+- `src/watch.js`: **Watches** (Settings › Watches). Howl itself warns of rain starting within the
+  hour in Fairfield (Open-Meteo 15-minute forecast, at most every 3 hours): while that is on, the
+  pager wakes every 10 minutes in its hours and every 30 outside them. The switches and hours for
+  line disruptions and "leave now" are here too, but adrianlam.com and Satchel do the looking and
+  send those alerts: they ask `HowlSend.watching('line')` and `HowlSend.watching('trips')`. So
+  every app can depend on Howl, and Howl depends on none of them.
 - `packages/web/public/assets/alerts.js` + `alerts.css`: the screens, also copied into Dogear.
 - `tools/sounds.py`: makes the sounds in `public/sounds/` (and Dogear's copies).
 

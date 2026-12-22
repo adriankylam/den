@@ -1,14 +1,14 @@
-// Watches: alerts Howl sends by itself, checked by the pager's alarm (no cron).
-//   line  Transport Victoria disruptions on Adrian's lines (the lines on adrianlam.com's
-//         Departures board), during the commute windows he picks. Read from adrianlam.com's
-//         HomeDepartures.headsUp() over the HOMEPAGE service binding, so the key stays there.
-//         Each disruption is sent once; "no service" and major delays come as high priority.
+// Watches: the switches and hours for alerts about the world outside. Howl checks the rain itself,
+// on the pager's alarm (no cron); the other two are checked by the app that has the data.
+//   line  Transport Victoria disruptions on Adrian's lines, during the commute windows he picks:
+//         only the switch and the windows are here. adrianlam.com asks for them
+//         (HowlSend.watching('line')) and sends the alerts itself (its linewatch.js).
 //   trips Leave-now alerts for Satchel trip bookings: only the switch and the hours are here.
 //         Satchel asks for them (HowlSend.watching('trips')) and sends the alerts itself
 //         (apps/satchel/src/leavewatch.js).
 //   rain  Rain starting within the hour at home (Open-Meteo 15-minute forecast, no key), at most
 //         once every 3 hours, while it's dry now, between the hours he picks.
-// Settings live in settings.watch (Settings › Watches). While line or rain is on, the pager wakes every
+// Settings live in settings.watch (Settings › Watches). While rain is on, the pager wakes every
 // 10 minutes inside its hours and every 30 minutes outside them.
 import { settings, getMeta, setMeta } from './db.js';
 import { createMessage } from './send.js';
@@ -20,7 +20,7 @@ export const WATCH_DEFAULTS = {
   trips: { on: false, days: [0, 1, 2, 3, 4, 5, 6], from: '05:00', to: '23:00' },
 };
 const IN_WINDOW_EVERY = 10 * 60e3, OUT_OF_WINDOW_EVERY = 30 * 60e3;
-const RAIN_GAP = 3 * 3600e3, SENT_KEEP = 3 * 86400e3;
+const RAIN_GAP = 3 * 3600e3;
 
 const hm = (v, d) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)) ? String(v) : d);
 const days = (v, d) => (Array.isArray(v) ? [...new Set(v.map(Number).filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))] : d);
@@ -67,31 +67,6 @@ export function rainSoon(j, chance, now = Date.now()) {
   return wet ? { at: wet.at, mm: Math.round(wet.mm * 10) / 10, p: wet.p || null } : null;
 }
 
-async function lineWatch(env, w, s, now) {
-  if (!env.HOMEPAGE || typeof env.HOMEPAGE.headsUp !== 'function') return 0;
-  const heads = await env.HOMEPAGE.headsUp();
-  const items = ((heads && heads.items) || []).filter((i) => i.kind === 'line' && (w.planned || !i.when));
-  const sent = await getMeta(env.DB, 'watch:sent', {});
-  let n = 0;
-  for (const i of items) {
-    if (sent[i.id]) continue;
-    sent[i.id] = now;
-    const lines = (i.lines || []).join(', ') || 'Transport';
-    await createMessage(env, null, {
-      fields: {
-        title: `${lines}: ${i.effect || 'disruption'}`,
-        message: [i.title, i.when ? `From ${clock(Date.parse(i.when), s.tz)}` : null, i.text].filter(Boolean).join('\n'),
-        priority: i.major ? '1' : '0', url: i.url || '', url_title: i.url ? 'Details' : '',
-      },
-      now,
-    });
-    n++;
-  }
-  for (const [k, t] of Object.entries(sent)) if (now - t > SENT_KEEP) delete sent[k];
-  await setMeta(env.DB, 'watch:sent', sent);
-  return n;
-}
-
 async function rainWatch(env, w, s, now, fetchFn) {
   const last = Number(await getMeta(env.DB, 'watch:rain', 0)) || 0;
   if (now - last < RAIN_GAP) return 0;
@@ -110,25 +85,19 @@ async function rainWatch(env, w, s, now, fetchFn) {
 }
 
 // For an app that does its own watching (HowlSend.watching): is this watch on, are we inside its
-// hours now, and the time zone its times are written in.
+// hours now, the time zone its times are written in, and (line) whether to include planned works.
 export async function watching(env, kind, now = Date.now()) {
   const s = await settings(env.DB);
   const w = cleanWatch(s.watch || {})[kind];
-  return { on: !!(w && w.on), open: !!(w && w.on && inWindow(w, now, s.tz)), tz: s.tz };
+  return { on: !!(w && w.on), open: !!(w && w.on && inWindow(w, now, s.tz)), tz: s.tz, ...(kind === 'line' ? { planned: w.planned } : {}) };
 }
 
 // Runs the watches that are due; returns when the pager should wake next (Infinity: no watch on).
 export async function runWatches(env, { now = Date.now(), fetchFn = fetch } = {}) {
   const s = await settings(env.DB);
-  const w = cleanWatch(s.watch || {});
-  let next = Infinity;
-  for (const [kind, run] of [['line', lineWatch], ['rain', rainWatch]]) {
-    const cfg = w[kind];
-    if (!cfg.on) continue;
-    const open = inWindow(cfg, now, s.tz);
-    next = Math.min(next, now + (open ? IN_WINDOW_EVERY : OUT_OF_WINDOW_EVERY));
-    if (!open) continue;
-    try { await run(env, cfg, s, now, fetchFn); } catch (err) { console.error(`watch ${kind}`, err && err.message); }
-  }
-  return next;
+  const w = cleanWatch(s.watch || {}).rain;
+  if (!w.on) return Infinity;
+  if (!inWindow(w, now, s.tz)) return now + OUT_OF_WINDOW_EVERY;
+  try { await rainWatch(env, w, s, now, fetchFn); } catch (err) { console.error('watch rain', err && err.message); }
+  return now + IN_WINDOW_EVERY;
 }
