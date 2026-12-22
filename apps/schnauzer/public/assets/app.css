@@ -1,0 +1,82 @@
+/* Schnauzer. Colours, font, radius and shadow come from the shared stylesheet (var(--mini-*));
+   only the status colours are its own (the same ones as Kennel). */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --good: #1a7f37; --bad: #cf222e; --warn: #9a6700; --bad-soft: #fdecec; --good-soft: #e6f4ea; }
+:root[data-theme="dark"] { --good: #3fb950; --bad: #f85149; --warn: #d29922; --bad-soft: #2d1517; --good-soft: #12261a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --good: #3fb950; --bad: #f85149; --warn: #d29922; --bad-soft: #2d1517; --good-soft: #12261a; }
+}
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; font: 15px/1.5 var(--mini-font); color: var(--mini-text); background: var(--mini-bg); }
+:focus-visible { outline: 2px solid var(--mini-accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+.app-header { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px); background: var(--mini-bg); border-bottom: 1px solid var(--mini-line); }
+.header-inner { max-width: 1080px; margin: 0 auto; min-height: 56px; padding: 0 68px 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sd-brand { font-size: 18px; }
+.updated { color: var(--mini-muted); font-size: 13px; text-align: right; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 20px calc(40px + env(safe-area-inset-bottom, 0px)); }
+section { margin-bottom: 28px; }
+h2 { font-size: 16px; margin-bottom: 10px; }
+h3 { font-size: 15px; }
+.muted { color: var(--mini-muted); }
+.card, .notice { background: var(--mini-surface); border: 1px solid var(--mini-line); border-radius: var(--mini-radius); }
+.notice { padding: 24px; text-align: center; }
+.notice h2 { font-size: 18px; margin-bottom: 4px; }
+.notice button { margin-top: 14px; font: inherit; color: var(--mini-accent-text); background: var(--mini-accent); border: 0; border-radius: var(--mini-radius); padding: 9px 16px; min-height: 44px; cursor: pointer; }
+
+.headline { padding: 16px 18px; border-radius: var(--mini-radius); border: 1px solid var(--mini-line); background: var(--mini-surface); }
+.headline.ok { background: var(--good-soft); }
+.headline.bad { background: var(--bad-soft); }
+.headline > h2 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 10px; }
+.headline ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.headline li { padding: 9px 0; border-top: 1px solid var(--mini-line); }
+.headline li strong { display: block; }
+
+.icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+.good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.server { padding: 14px 16px; }
+.server-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.state { font-size: 13px; white-space: nowrap; }
+.meter { margin-top: 8px; font-size: 13px; }
+.meter-row { display: flex; justify-content: space-between; gap: 8px; }
+.meter-row span:last-child { font-variant-numeric: tabular-nums; }
+.track { height: 6px; margin-top: 3px; border-radius: 3px; background: color-mix(in srgb, var(--mini-accent) 18%, transparent); overflow: hidden; }
+.fill { height: 100%; border-radius: 3px; background: var(--mini-accent); }
+.fill.warn { background: var(--warn); } .fill.bad { background: var(--bad); }
+.server button { margin-top: 12px; font: inherit; font-size: 13px; color: var(--mini-accent); background: none; border: 0; padding: 6px 0; min-height: 32px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+.history { grid-column: 1 / -1; padding: 14px 16px; }
+.charts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 8px; }
+.chart { position: relative; margin: 0; }
+.chart figcaption { font-size: 13px; display: flex; justify-content: space-between; }
+.chart svg { display: block; width: 100%; height: 110px; touch-action: pan-y; }
+.chart .gridline { stroke: var(--mini-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart .line { fill: none; stroke: var(--mini-accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.chart .cross { stroke: var(--mini-muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--mini-muted); }
+
+.host { margin-bottom: 10px; }
+.host > summary { padding: 12px 16px; cursor: pointer; font-weight: 600; min-height: 44px; }
+.host > summary .muted { font-weight: 400; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows > li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; border-top: 1px solid var(--mini-line); }
+.rows > li:first-child { border-top: 0; }
+.host .rows > li:first-child { border-top: 1px solid var(--mini-line); }
+.rows .muted { font-size: 13px; }
+.rows > li > :last-child { text-align: right; flex: none; }
+.rows > li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.pad { padding: 14px 16px; }
+.plain { font: inherit; font-size: 13px; color: var(--bad); background: none; border: 0; min-height: 44px; padding: 0 4px; cursor: pointer; }
+.main { font: inherit; color: var(--mini-accent-text); background: var(--mini-accent); border: 0; border-radius: var(--mini-radius); padding: 9px 16px; min-height: 44px; cursor: pointer; }
+.pad .muted { margin-bottom: 10px; }
+.pair { width: min(420px, calc(100vw - 24px)); padding: 20px; color: var(--mini-text); background: var(--mini-surface); border: 1px solid var(--mini-line); border-radius: var(--mini-radius); }
+.pair::backdrop { background: rgb(0 0 0 / .5); }
+.pair h2 { font-size: 18px; }
+.pair .qr { display: block; width: min(280px, 100%); margin: 14px auto; background: #fff; fill: #000; border-radius: 8px; }
+.pair details { margin-bottom: 14px; }
+.pair summary { min-height: 32px; cursor: pointer; }
+.pair input { width: 100%; font: 13px ui-monospace, monospace; padding: 8px; color: inherit; background: var(--mini-bg); border: 1px solid var(--mini-line); border-radius: 6px; }
+@media (max-width: 640px) { .header-inner { padding-left: 12px; } main { padding: 14px 12px 32px; } }

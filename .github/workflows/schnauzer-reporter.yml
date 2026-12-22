@@ -1,0 +1,42 @@
+# Builds the reporter that runs at home and publishes it to GHCR as
+# ghcr.io/<owner>/schnauzer-reporter:latest. The lamaservers stack pins its digest, so a new
+# build reaches home only when that pin is changed. Publishing needs this repository to have
+# Write under the package's "Manage Actions access".
+name: Schnauzer reporter image
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/schnauzer/reporter/**', '.github/workflows/schnauzer-reporter.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: schnauzer-reporter
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+        working-directory: apps/schnauzer/reporter
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: apps/schnauzer/reporter
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/schnauzer-reporter:latest

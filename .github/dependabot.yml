@@ -18,7 +18,7 @@ updates:
         update-types: [major]
   # npm packages, wrangler (the tool that deploys) included. Monthly, because every update deploys.
   - package-ecosystem: npm
-    directories: [/apps/collar, /apps/howl, /apps/pedigree, /apps/satchel, /apps/stash]
+    directories: [/apps/collar, /apps/howl, /apps/pedigree, /apps/satchel, /apps/schnauzer, /apps/stash]
     schedule:
       interval: monthly
       time: "06:00"
@@ -28,3 +28,11 @@ updates:
         update-types: [minor, patch]
       major:
         update-types: [major]
+  # The image that runs at home (Schnauzer's reporter).
+  - package-ecosystem: docker
+    directory: /apps/schnauzer/reporter
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Australia/Melbourne

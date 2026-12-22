@@ -1,0 +1,5 @@
+Schnauzer.xcodeproj/
+*/Info.plist
+*.entitlements
+build/
+*.xcresult
