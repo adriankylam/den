@@ -1,0 +1,81 @@
+/* Printable cheat sheets (/sheets/). On screen the sheet sits on a page-shaped
+   card; in print only the sheet shows, in black on white, on one page. */
+
+.sheets-page main { max-width: 960px; }
+
+.sheet-tools { margin-bottom: 18px; }
+.sheet-tools-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sheet-print svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; margin-right: 6px; vertical-align: -3px; }
+.sheet-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
+.sheet-pick a { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 0.88rem; }
+.sheet-pick a:hover { color: var(--ink); border-color: var(--muted); }
+.sheet-pick a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sheet-tip { margin: 0; font-size: 0.88rem; }
+
+.sheet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.sheet-card { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; color: var(--ink); text-decoration: none; }
+.sheet-card:hover { border-color: var(--accent); }
+.sheet-card span { font-size: 0.88rem; }
+
+/* The sheet. Its own colour names, so print can swap them for black on white. */
+.sheet {
+  --sh-ink: var(--ink);
+  --sh-muted: var(--muted);
+  --sh-line: var(--line);
+  --sh-code-bg: var(--surface-2);
+  --sh-accent: var(--accent);
+  color: var(--sh-ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.sheet-paper { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px 36px; }
+.sheet-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid var(--sh-accent); padding-bottom: 10px; margin-bottom: 12px; }
+.sheet-head h1 { margin: 0 0 3px; font-size: 1.7em; line-height: 1.15; }
+.sheet-head p { margin: 0; color: var(--sh-muted); max-width: 62ch; }
+.sheet-brand { display: flex; gap: 8px; align-items: center; font-size: 0.85em; text-align: right; flex: none; }
+.sheet-brand img { order: 2; }
+.sheet-brand strong { color: var(--sh-ink); }
+.sheet-cols { column-count: 2; column-gap: 26px; }
+.sheet-group { break-inside: avoid; margin: 0 0 10px; }
+.sheet-group h2 { margin: 0 0 3px; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.07em; color: var(--sh-accent); }
+.sheet-group table { width: 100%; border-collapse: collapse; }
+.sheet-group td { vertical-align: top; padding: 2px 0; border-bottom: 1px solid var(--sh-line); }
+.sheet-group tr:last-child td { border-bottom: 0; }
+.sheet-group td:first-child { width: 46%; padding-right: 10px; }
+.sheet[data-wide] .sheet-group td:first-child { width: 58%; }
+.sheet-group code { display: inline-block; font: 0.92em/1.35 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sh-code-bg); border-radius: 4px; padding: 0 4px; margin: 1px 0; font-variant-ligatures: none; }
+.sheet-foot { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--sh-line); color: var(--sh-muted); font-size: 0.82em; }
+.sheet-foot p { margin: 0; }
+.sheet-foot a { color: inherit; }
+
+@media (max-width: 640px) {
+  .sheet-paper { padding: 18px 16px; }
+  .sheet-cols { column-count: 1; }
+  .sheet-brand { display: none; }
+}
+
+/* Print: the sheet alone, black on white, on one page (A4 or Letter). */
+@page { size: auto; margin: 11mm 12mm; }
+@media print {
+  .sheets-page .mini-apps, .sheets-page .site-header, .sheets-page .sheet-tools, .sheets-page .sr-only, .sheets-page .page-head { display: none !important; }
+  html { color-scheme: light !important; }
+  html, .sheets-page { background: #fff !important; }
+  .sheets-page main { max-width: none; padding: 0; margin: 0; }
+  .sheets-page .sheet-paper { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+  .sheet {
+    --sh-ink: #111;
+    --sh-muted: #555;
+    --sh-line: #d6d6d6;
+    --sh-code-bg: #f1f1f1;
+    --sh-accent: #1f5fbf;
+    font-size: 9pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet[data-size="xs"] { font-size: 8.5pt; }
+  .sheet[data-size="m"] { font-size: 10.5pt; }
+  .sheet[data-size="l"] { font-size: 12pt; }
+  .sheet a { text-decoration: none; }
+  .sheet-cols { column-count: 2; }
+  .sheet-brand { display: flex; }
+}

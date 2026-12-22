@@ -1,0 +1,52 @@
+// Tests for the pretend Command Prompt: node tools/dos-tests.js
+const path = require('path'), fs = require('fs');
+const dir = path.join(__dirname, '..', 'public', 'assets');
+require(path.join(dir, fs.readdirSync(dir).find((f) => /^dos\.([0-9a-f]{8}\.)?js$/.test(f))));
+const { Cmd } = globalThis.OpenVim;
+const files = { 'todo.txt': 'buy milk\ncall mum\n', '!secret.txt': 's\n', Docs: { 'a.txt': 'alpha\n', Sub: { 'b.txt': 'beta\n' } }, Pics: { 'cat.jpg': '', 'cat.png': '', 'dog.jpg': '' } };
+let pass = 0, fail = 0;
+const t = (name, setup, line, test) => {
+  const c = new Cmd({ files }); setup.forEach((l) => c.run(l)); const r = c.run(line);
+  let ok = false; try { ok = test(r, c); } catch (e) { ok = false; }
+  if (ok) pass++; else { fail++; console.log('FAIL', name, JSON.stringify(r), c.cwd); }
+};
+t('cd prints', [], 'cd', (r) => r.out === 'C:\\Users\\ada\n');
+t('cd is case-insensitive', [], 'cd docs', (r, c) => c.cwd === 'C:\\Users\\ada\\Docs');
+t('cd.. without a space', ['cd Docs'], 'cd..', (r, c) => c.cwd === 'C:\\Users\\ada');
+t('cd \\', [], 'cd \\', (r, c) => c.cwd === 'C:\\');
+t('cd forward slashes', [], 'cd Docs/Sub', (r, c) => c.cwd === 'C:\\Users\\ada\\Docs\\Sub');
+t('cd missing', [], 'cd nope', (r) => r.err === 'The system cannot find the path specified.\n');
+t('dir /b hides hidden', [], 'dir /b', (r) => r.out === 'Docs\nPics\ntodo.txt\n');
+t('dir /a /b', [], 'dir /a /b', (r) => r.out.includes('secret.txt'));
+t('dir/b glued switch', [], 'dir/b', (r) => r.out === 'Docs\nPics\ntodo.txt\n');
+t('dir wildcard', [], 'dir /b Pics\\*.jpg', (r) => r.out === 'cat.jpg\ndog.jpg\n');
+t('dir missing file', [], 'dir /b *.zip', (r) => r.err === 'File Not Found\n');
+t('dir /s /b', [], 'dir /s /b', (r) => r.out.includes('C:\\Users\\ada\\Docs\\Sub\\b.txt'));
+t('unknown command', [], 'ls', (r) => r.err.startsWith("'ls' is not recognized"));
+t('echo redirect and append', ['echo one > f.txt', 'echo two >> f.txt'], 'type f.txt', (r) => r.out === 'one\ntwo\n');
+t('type nul makes empty', ['type nul > e.txt'], 'dir /b e.txt', (r, c) => c.read('e.txt') === '');
+t('md nested', ['md a\\b\\c'], 'cd a\\b\\c', (r, c) => c.cwd.endsWith('a\\b\\c'));
+t('rd refuses non-empty', [], 'rd Docs', (r) => r.err === 'The directory is not empty.\n');
+t('rd /s /q', [], 'rd /s /q Docs', (r, c) => !c.node('Docs'));
+t('copy into folder', [], 'copy todo.txt Docs', (r, c) => c.isFile('Docs\\todo.txt') && r.out.includes('1 file(s) copied'));
+t('copy wildcard', [], 'copy Pics\\cat.* Docs', (r, c) => c.isFile('Docs\\cat.png') && c.isFile('Docs\\cat.jpg'));
+t('copy join', [], 'copy todo.txt+Docs\\a.txt j.txt', (r, c) => c.read('j.txt') === 'buy milk\ncall mum\nalpha\n');
+t('move', [], 'move todo.txt Docs', (r, c) => c.isFile('Docs\\todo.txt') && !c.node('todo.txt'));
+t('ren wildcard', ['cd Pics'], 'ren *.jpg *.jpeg', (r, c) => c.isFile('cat.jpeg') && c.isFile('dog.jpeg'));
+t('ren clash', [], 'ren todo.txt Docs', (r) => r.err.startsWith('A duplicate file name'));
+t('del wildcard', [], 'del Pics\\*.jpg', (r, c) => c.list('Pics').join() === 'cat.png');
+t('del missing', [], 'del x.txt', (r) => r.err === 'Could Not Find C:\\Users\\ada\\x.txt\n');
+t('del 2>nul', [], 'del x.txt 2>nul', (r) => !r.err);
+t('find', [], 'find "milk" todo.txt', (r) => r.out === '\n---------- TODO.TXT\nbuy milk\n');
+t('find /c /i piped', [], 'type todo.txt | find /c /i "M"', (r) => r.out === '2\n');
+t('findstr /s', [], 'findstr /s beta *.txt', (r) => r.out === 'Docs\\Sub\\b.txt:beta\n');
+t('sort /r', [], 'sort /r < todo.txt', (r) => r.out === 'call mum\nbuy milk\n');
+t('&& stops on failure', [], 'cd nope && echo yes', (r) => !r.out.includes('yes'));
+t('|| runs on failure', [], 'cd nope || echo no', (r) => r.out === 'no\n');
+t('& runs both', [], 'echo a & echo b', (r) => r.out === 'a\nb\n');
+t('set and expand', ['set X=hi'], 'echo %X% %USERNAME%', (r) => r.out === 'hi ada\n');
+t('attrib +h hides', ['attrib +h todo.txt'], 'dir /b', (r) => !r.out.includes('todo.txt'));
+t('tree /f', [], 'tree Docs /f', (r) => r.out.includes('└───Sub') && r.out.includes('b.txt'));
+t('help switch', [], 'copy /?', (r) => r.out.startsWith('Copies'));
+console.log(`${pass}/${pass + fail} Command Prompt tests passed`);
+process.exit(fail ? 1 : 0);

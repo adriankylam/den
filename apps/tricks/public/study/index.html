@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Study: flashcards and quizzes · Tricks</title>
+  <meta name="description" content="Study anything with flashcards that come back just before you forget them, plus quick quizzes. Built-in decks, your own decks, CSV and Anki text import. Free, no sign-up, works offline.">
+  <meta property="og:title" content="Study · Tricks">
+  <meta property="og:url" content="https://tricks.adrianlam.com/study/">
+  <meta property="og:image" content="https://tricks.adrianlam.com/og-image.v4.png">
+  <link rel="canonical" href="https://tricks.adrianlam.com/study/">
+  <meta property="og:description" content="Flashcards with spaced repetition, plus quick quizzes. Free and offline.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/icons/favicon.v7.ico" sizes="32x32">
+  <link rel="icon" href="/icons/icon.v7.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.v7.png">
+  <link rel="manifest" href="/study/manifest.webmanifest">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="https://adrianlam.com/shared/1/mini.css">
+  <script src="/shared/mini.1.5.0.js"></script>
+  <script src="/shared/mini-stats.1.2.0.js" defer></script>
+  <link rel="stylesheet" href="/study/assets/app.1f535d41.css">
+  <link rel="stylesheet" href="/assets/sections.771e92a6.css">
+</head>
+<body>
+  <details class="mini-apps mini-apps--corner">
+    <summary aria-label="Apps" title="Apps"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="15" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="15" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/><circle cx="15" cy="15" r="1.8"/></svg></summary>
+    <div class="mini-apps-menu">
+      <iframe src="https://adrianlam.com/apps/" title="Apps" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-top-navigation-by-user-activation allow-popups allow-popups-to-escape-sandbox"></iframe>
+      <p class="mini-apps-offline">You're offline. The app list needs a connection.</p>
+      <div class="mini-apps-tools">
+        <button class="mini-theme" type="button" data-mini-theme data-mode="system" aria-label="Theme: System" title="Theme">
+          <svg data-icon="system" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="mini-fill" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+          <svg data-icon="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+          <svg data-icon="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <span class="mini-theme-label">System</span>
+        </button>
+        <button class="mini-keys" type="button" data-mini-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </div>
+  </details>
+
+  <header class="app-header mini-head">
+    <div class="header-inner">
+      <a class="brand mini-brand mini-brand--compact" href="/#/home" aria-label="Tricks home" title="Tricks home">
+        <img class="mini-brand-icon" src="/icons/icon.v7.svg" alt="" width="28" height="28">
+        <span class="mini-brand-name">Tricks</span>
+      </a>
+      <div class="section-menu-wrap" data-section="study"></div>
+      <nav class="nav" aria-label="Main">
+        <a href="#/" data-view="home"><span class="nav-text">Study</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></a>
+        <a href="#/quiz" data-view="quiz"><span class="nav-text">Quiz</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></a>
+        <a href="#/decks" data-view="decks"><span class="nav-text">Decks</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></a>
+        <a href="#/stats" data-view="stats"><span class="nav-text">Stats</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></a>
+        <a href="#/options" data-view="options" aria-label="Options"><span class="nav-text">Options</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+      </nav>
+      <button type="button" class="icon-btn" id="help-btn" data-mini-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript><p class="noscript">Study needs JavaScript to run.</p></noscript>
+
+    <!-- Study home -->
+    <section id="view-home" class="view" hidden aria-label="Study">
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow" id="h-date"></p>
+          <h1 id="h-title">Ready when you are</h1>
+          <p class="lede" id="h-lede"></p>
+        </div>
+        <div class="hero-side">
+          <div class="streak" id="h-streak" title="Days in a row with at least one review or quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-7 1-9.5z"/></svg><b id="h-streak-n">0</b><span>day streak</span></div>
+          <button type="button" class="primary big-btn" id="h-go">Study now</button>
+        </div>
+      </div>
+      <div class="ring-row" id="h-today" aria-label="Today"></div>
+      <h2 class="section-h">Your decks <a class="linkish" href="#/decks">Manage</a></h2>
+      <div class="deck-grid" id="h-decks"></div>
+      <div id="h-cert-wrap">
+        <h2 class="section-h">Certification practice <span class="muted small-note">Unofficial questions written from the public exam guides</span></h2>
+        <div class="deck-grid cert-grid" id="h-certs"></div>
+      </div>
+    </section>
+
+    <!-- Flashcard session -->
+    <section id="view-session" class="view" hidden aria-label="Flashcards">
+      <div class="s-top">
+        <a class="ghost small" href="#/" id="s-quit" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Done</a>
+        <div class="s-progress" aria-hidden="true"><div class="s-bar" id="s-bar"></div></div>
+        <span class="s-count" id="s-count">0</span>
+        <button type="button" class="ghost small" id="s-undo" title="Undo the last answer (U)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="hide-sm">Undo</span></button>
+      </div>
+      <div class="s-stage" id="s-stage">
+        <div class="flash" id="flash" tabindex="0" role="button" aria-label="Card. Press Space to flip.">
+          <div class="flash-inner" id="flash-inner">
+            <div class="face front">
+              <span class="f-deck" id="f-deck"></span>
+              <span class="f-ask" id="f-ask"></span>
+              <div class="f-text" id="f-q"></div>
+              <span class="f-tap">Tap or press <kbd>Space</kbd> to flip</span>
+              <span class="f-tag" id="f-tag"></span>
+            </div>
+            <div class="face back">
+              <span class="f-deck" id="f-deck-b"></span>
+              <div class="f-q-small" id="f-q-b"></div>
+              <div class="f-text" id="f-a"></div>
+              <div class="f-hint" id="f-hint"></div>
+              <div class="f-explain" id="f-explain"></div>
+            </div>
+          </div>
+        </div>
+        <div class="swipe-hint" id="swipe-hint" aria-hidden="true"></div>
+      </div>
+      <div class="grades" id="grades">
+        <button type="button" class="g g-again" data-grade="0"><b>Again</b><span id="gi-0"></span><kbd>1</kbd></button>
+        <button type="button" class="g g-hard" data-grade="1"><b>Hard</b><span id="gi-1"></span><kbd>2</kbd></button>
+        <button type="button" class="g g-good" data-grade="2"><b>Good</b><span id="gi-2"></span><kbd>3</kbd></button>
+        <button type="button" class="g g-easy" data-grade="3"><b>Easy</b><span id="gi-3"></span><kbd>4</kbd></button>
+      </div>
+      <div class="reveal-row" id="reveal-row"><button type="button" class="primary wide" id="s-flip">Show answer <kbd>Space</kbd></button></div>
+      <div class="s-done" id="s-done" hidden>
+        <div class="burst" aria-hidden="true"></div>
+        <h1 id="d-title">Session complete</h1>
+        <p class="lede" id="d-text"></p>
+        <div class="tiles" id="d-tiles"></div>
+        <div class="res-actions">
+          <a class="primary" href="#/">Back to decks <kbd>Enter</kbd></a>
+          <button type="button" class="ghost" id="d-more" hidden>Learn 10 more new cards</button>
+          <button type="button" class="ghost" id="d-practice" hidden>Practise anyway</button>
+          <a class="ghost" id="d-quiz" href="#/quiz">Quiz yourself</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="view-quiz" class="view" hidden aria-label="Quiz">
+      <div id="q-setup" class="q-setup">
+        <h1>Quiz</h1>
+        <p class="lede">A quick round on any deck. Quizzes don't change when cards come back for review.</p>
+        <div class="o-card">
+          <div class="o-row"><div><span class="o-label" id="ql-deck">Deck</span></div><select id="q-deck" class="select" aria-labelledby="ql-deck"></select></div>
+          <div class="o-row" id="q-focus-row" hidden><div><span class="o-label" id="ql-focus">Topic</span><p class="o-hint">Weakest picks the topic areas you score lowest on.</p></div><select id="q-focus" class="select" aria-labelledby="ql-focus"></select></div>
+          <div class="o-row"><div><span class="o-label" id="ql-mode">Questions</span><p class="o-hint" id="q-mode-hint"></p><p class="o-hint" id="q-mode-note" hidden>Exam-style questions always use their own answer choices.</p></div><div class="seg" role="radiogroup" aria-labelledby="ql-mode" data-q="quizMode"><button type="button" role="radio" data-val="mc">Choices</button><button type="button" role="radio" data-val="type">Type it</button><button type="button" role="radio" data-val="tf">True or false</button><button type="button" role="radio" data-val="mix">Mixed</button></div></div>
+          <div class="o-row"><div><span class="o-label" id="ql-len">Length</span></div><div class="seg" role="radiogroup" aria-labelledby="ql-len" data-q="quizLen"><button type="button" role="radio" data-val="10">10</button><button type="button" role="radio" data-val="20">20</button><button type="button" role="radio" data-val="40">40</button><button type="button" role="radio" data-val="0">All</button></div></div>
+          <div class="o-row"><div><span class="o-label" id="ql-dir">Ask with</span></div><div class="seg" role="radiogroup" aria-labelledby="ql-dir" data-q="quizDir"><button type="button" role="radio" data-val="f">Front</button><button type="button" role="radio" data-val="r">Back</button><button type="button" role="radio" data-val="b">Both</button></div></div>
+        </div>
+        <div class="res-actions"><button type="button" class="primary" id="q-start">Start quiz <kbd>Enter</kbd></button><a class="ghost" id="q-exam-link" href="#/exam" hidden>Take a timed exam</a><span class="muted" id="q-best"></span></div>
+        <div id="q-domains"></div>
+      </div>
+
+      <div id="q-play" class="q-play" hidden>
+        <div class="s-top">
+          <button type="button" class="ghost small" id="q-quit" title="Stop (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Stop</button>
+          <div class="s-progress" aria-hidden="true"><div class="s-bar" id="q-bar"></div></div>
+          <span class="s-count" id="q-count">1/10</span>
+          <span class="combo" id="q-combo" hidden></span>
+        </div>
+        <div class="q-card" id="q-card">
+          <span class="f-deck" id="q-deckname"></span>
+          <span class="f-ask" id="q-ask"></span>
+          <div class="q-text" id="q-text"></div>
+          <div class="q-claim" id="q-claim" hidden></div>
+        </div>
+        <div class="q-options" id="q-options" role="group" aria-label="Answers"></div>
+        <form class="q-type" id="q-type" hidden autocomplete="off">
+          <input id="q-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer" placeholder="Type your answer">
+          <button type="submit" class="primary">Check</button>
+        </form>
+        <div class="q-feedback" id="q-feedback" role="status" aria-live="polite"></div>
+        <div class="q-next-row"><button type="button" class="ghost" id="q-skip">I don't know</button><button type="button" class="primary" id="q-check" hidden>Check <kbd>Enter</kbd></button><button type="button" class="primary" id="q-next" hidden>Next <kbd>Enter</kbd></button></div>
+      </div>
+
+      <div id="q-result" class="q-result" hidden>
+        <div class="score-ring" id="r-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="fill" id="r-arc" cx="60" cy="60" r="52"/></svg><b id="r-pct">0%</b></div>
+        <h1 id="r-title">Nice work</h1>
+        <p class="lede" id="r-text"></p>
+        <div class="tiles" id="r-tiles"></div>
+        <div id="r-missed"></div>
+        <div class="res-actions">
+          <button type="button" class="primary" id="r-again">New quiz <kbd>Enter</kbd></button>
+          <button type="button" class="ghost" id="r-retry">Retry the ones I missed</button>
+          <button type="button" class="ghost" id="r-setup">Change settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timed exam -->
+    <section id="view-exam" class="view" hidden aria-label="Timed exam">
+      <div id="x-setup" class="q-setup">
+        <h1>Timed exam</h1>
+        <p class="lede">A mock exam: no feedback until you submit, a timer, flags for questions to come back to, and a score by topic at the end.</p>
+        <div class="o-card">
+          <div class="o-row"><div><span class="o-label" id="xl-deck">Question bank</span></div><select id="x-deck" class="select" aria-labelledby="xl-deck"></select></div>
+          <div class="o-row"><div><span class="o-label" id="xl-len">Questions</span><p class="o-hint" id="x-len-hint"></p></div><div class="seg" role="radiogroup" aria-labelledby="xl-len" data-x="len"><button type="button" role="radio" data-val="real">Real length</button><button type="button" role="radio" data-val="20">20</button><button type="button" role="radio" data-val="40">40</button><button type="button" role="radio" data-val="all">All</button></div></div>
+          <div class="o-row"><div><span class="o-label" id="xl-time">Timer</span><p class="o-hint" id="x-time-hint"></p></div><div class="seg" role="radiogroup" aria-labelledby="xl-time" data-x="time"><button type="button" role="radio" data-val="real">Real pace</button><button type="button" role="radio" data-val="off">No timer</button></div></div>
+          <div class="o-row"><div><span class="o-label" id="xl-pass">Pass mark</span></div><span class="x-pass" id="x-pass"></span></div>
+        </div>
+        <div class="res-actions"><button type="button" class="primary" id="x-start">Start exam <kbd>Enter</kbd></button><span class="muted" id="x-summary"></span></div>
+        <div id="x-history"></div>
+      </div>
+
+      <div id="x-play" class="x-play" hidden>
+        <div class="x-top">
+          <span class="x-timer" id="x-timer" role="timer" aria-live="off">--:--</span>
+          <span class="muted x-answered" id="x-answered"></span>
+          <span class="spacer"></span>
+          <button type="button" class="ghost small" id="x-map-toggle" aria-expanded="false">Questions</button>
+          <button type="button" class="primary small" id="x-submit">Submit</button>
+        </div>
+        <div class="x-body">
+          <div class="x-main">
+            <div class="q-card x-card">
+              <div class="x-meta"><span id="x-num"></span><span id="x-dom"></span><button type="button" class="flag-btn" id="x-flag" aria-pressed="false" title="Flag for review (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg><span>Flag</span></button></div>
+              <div class="q-text long" id="x-text"></div>
+              <p class="f-choose" id="x-choose" hidden></p>
+            </div>
+            <div class="q-options stack" id="x-options" role="group" aria-label="Answers"></div>
+            <div class="x-nav"><button type="button" class="ghost" id="x-prev">&larr; Back</button><button type="button" class="primary" id="x-next">Next &rarr;</button></div>
+          </div>
+          <aside class="x-map" id="x-map" aria-label="Question map"><div class="x-grid" id="x-grid"></div><p class="x-legend muted"><i class="a"></i>answered <i class="f"></i>flagged</p></aside>
+        </div>
+        <div class="x-confirm" id="x-confirm" hidden role="alertdialog" aria-labelledby="x-confirm-text">
+          <p id="x-confirm-text"></p>
+          <div class="res-actions"><button type="button" class="primary" id="x-confirm-yes">Submit now</button><button type="button" class="ghost" id="x-confirm-no">Keep going</button></div>
+        </div>
+      </div>
+
+      <div id="x-result" class="q-result x-result" hidden>
+        <div class="burst" aria-hidden="true"></div>
+        <span class="verdict" id="x-verdict"></span>
+        <div class="score-ring" id="x-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="fill" id="x-arc" cx="60" cy="60" r="52"/></svg><b id="x-pct">0%</b></div>
+        <p class="lede" id="x-text-result"></p>
+        <div class="tiles" id="x-tiles"></div>
+        <h2>By topic</h2>
+        <div id="x-doms"></div>
+        <div class="x-review-head"><h2>Review</h2><div class="seg" role="radiogroup" aria-label="Show" id="x-filter"><button type="button" role="radio" data-val="wrong" aria-checked="true">Wrong</button><button type="button" role="radio" data-val="flag" aria-checked="false">Flagged</button><button type="button" role="radio" data-val="all" aria-checked="false">All</button></div></div>
+        <ol class="x-review" id="x-review"></ol>
+        <div class="res-actions"><button type="button" class="primary" id="x-again">New exam</button><a class="ghost" id="x-practise" href="#/quiz">Practise weak topics</a></div>
+      </div>
+    </section>
+
+    <!-- Deck list -->
+    <section id="view-decks" class="view" hidden aria-label="Decks">
+      <div class="title-row">
+        <div><h1>Decks</h1><p class="lede">Make your own, import a file, or tidy the built-in ones away.</p></div>
+        <div class="res-actions">
+          <button type="button" class="primary" id="k-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New deck</button>
+          <button type="button" class="ghost" id="k-import">Import</button>
+        </div>
+      </div>
+      <div class="import-box" id="k-import-box" hidden>
+        <h2>Import cards</h2>
+        <p class="o-hint">Choose a file (this app's .json export, .csv, or an Anki "Notes in plain text" .txt), or paste lines below with the front and back separated by a tab, a comma or " - ".</p>
+        <div class="drop" id="k-drop"><input type="file" id="k-file" accept=".json,.csv,.tsv,.txt,application/json,text/csv,text/plain" multiple><span>Drop files here or <u>choose a file</u></span></div>
+        <textarea id="k-paste" rows="6" placeholder="bonjour - hello&#10;merci - thank you&#10;au revoir - goodbye"></textarea>
+        <div class="res-actions"><input id="k-paste-name" class="text" type="text" placeholder="Deck name" aria-label="Deck name for pasted cards"><button type="button" class="primary" id="k-paste-go">Create deck from text</button><button type="button" class="ghost" id="k-import-close">Close</button></div>
+        <p class="o-note" id="k-note" role="status" hidden></p>
+        <div class="ai-box">
+          <h2>Make a deck on any topic with AI</h2>
+          <p class="o-hint">Set the topic, copy the prompt into Claude or another AI, then paste its reply into the box above and press Create deck. Check the questions against official material before you rely on them.</p>
+          <div class="res-actions">
+            <input id="k-ai-topic" class="text" type="text" placeholder="e.g. AWS Solutions Architect Associate (SAA-C03)" aria-label="Topic">
+            <div class="seg" role="radiogroup" aria-label="Kind" id="k-ai-kind"><button type="button" role="radio" data-val="q" aria-checked="true">Exam questions</button><button type="button" role="radio" data-val="f" aria-checked="false">Flashcards</button></div>
+            <select id="k-ai-n" class="select narrow" aria-label="How many"><option>20</option><option selected>40</option><option>60</option></select>
+            <button type="button" class="primary" id="k-ai-copy">Copy prompt</button>
+          </div>
+          <textarea id="k-ai-prompt" rows="9" readonly aria-label="Prompt to copy"></textarea>
+        </div>
+      </div>
+      <div class="deck-table" id="k-list"></div>
+      <div id="k-hidden"></div>
+    </section>
+
+    <!-- Deck editor -->
+    <section id="view-editor" class="view" hidden aria-label="Edit deck">
+      <a class="linkish back-link" href="#/decks">&larr; All decks</a>
+      <div class="e-head">
+        <input id="e-name" class="e-name" type="text" maxlength="80" aria-label="Deck name" placeholder="Deck name">
+        <input id="e-desc" class="e-desc" type="text" maxlength="300" aria-label="Description" placeholder="Add a description (optional)">
+        <div class="swatches" id="e-colors" role="radiogroup" aria-label="Colour"></div>
+      </div>
+      <div class="e-tools">
+        <input id="e-search" class="text" type="search" placeholder="Search cards" aria-label="Search cards">
+        <span class="muted" id="e-count"></span>
+        <span class="spacer"></span>
+        <button type="button" class="ghost small" id="e-export-json">Export JSON</button>
+        <button type="button" class="ghost small" id="e-export-csv">CSV</button>
+        <button type="button" class="ghost small" id="e-export-tsv" title="Plain text with tabs, for Anki">Anki text</button>
+      </div>
+      <div class="seg e-type" role="radiogroup" aria-label="Add" id="e-type"><button type="button" role="radio" data-val="card" aria-checked="true">Add a card</button><button type="button" role="radio" data-val="q" aria-checked="false">Add an exam question</button></div>
+      <form class="e-q" id="e-addq" autocomplete="off" hidden>
+        <textarea id="eq-stem" rows="3" placeholder="Question (Markdown works: `code`, **bold**, lists)" aria-label="Question"></textarea>
+        <div id="eq-opts"></div>
+        <div class="row2"><button type="button" class="ghost small" id="eq-more">+ Option</button><span class="muted small-note">Tick every right answer. Two or more makes it a choose-N question.</span></div>
+        <textarea id="eq-explain" rows="2" placeholder="Explanation (why the answer is right)" aria-label="Explanation"></textarea>
+        <div class="row2"><input id="eq-domain" class="text" type="text" list="eq-domains" placeholder="Topic area (optional)" aria-label="Topic area"><datalist id="eq-domains"></datalist>
+          <button type="submit" class="primary" id="eq-save">Add question</button><button type="button" class="ghost" id="eq-cancel" hidden>Cancel edit</button></div>
+      </form>
+      <form class="e-add" id="e-add" autocomplete="off">
+        <textarea id="e-front" rows="2" placeholder="Front (question)" aria-label="Front of the new card"></textarea>
+        <textarea id="e-back" rows="2" placeholder="Back (answer)" aria-label="Back of the new card"></textarea>
+        <button type="submit" class="primary">Add card <kbd>Ctrl+Enter</kbd></button>
+      </form>
+      <details class="e-bulk"><summary>Add many at once</summary>
+        <textarea id="e-bulk" rows="5" placeholder="One card per line: front, tab or &quot; - &quot;, then back"></textarea>
+        <button type="button" class="ghost" id="e-bulk-go">Add these cards</button>
+      </details>
+      <details class="e-exam" id="e-exam"><summary>Exam settings and topic areas</summary>
+        <div class="o-card">
+          <div class="o-row"><div><span class="o-label">Real exam</span><p class="o-hint">Used by timed exams for length, time and pass mark.</p></div>
+            <div class="res-actions"><label>Questions <input id="ee-count" class="text" type="number" min="1" max="500"></label><label>Minutes <input id="ee-minutes" class="text" type="number" min="1" max="600"></label><label>Pass % <input id="ee-pass" class="text" type="number" min="1" max="100"></label></div></div>
+          <div class="o-row"><div><span class="o-label">Topic areas</span><p class="o-hint">One per line, with an optional weight: <code>Security | 30</code>. Exams spread questions by weight.</p></div>
+            <textarea id="ee-domains" rows="5" aria-label="Topic areas"></textarea></div>
+        </div>
+      </details>
+      <ol class="e-cards" id="e-cards"></ol>
+      <div class="res-actions e-foot">
+        <a class="primary" id="e-study" href="#/">Study this deck</a>
+        <button type="button" class="ghost danger" id="e-delete">Delete deck</button>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section id="view-stats" class="view" hidden aria-label="Your stats">
+      <h1>Your stats</h1>
+      <p class="lede">Saved only in this browser. Nothing is uploaded.</p>
+      <div class="tiles" id="st-tiles"></div>
+      <h2>Last 16 weeks</h2>
+      <div class="heat-wrap"><div class="heat" id="st-heat" role="img"></div><div class="heat-legend" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div></div>
+      <h2>Coming up</h2>
+      <div class="forecast" id="st-forecast"></div>
+      <h2>Decks</h2>
+      <div id="st-decks"></div>
+    </section>
+
+    <!-- Options -->
+    <section id="view-options" class="view" hidden aria-label="Options">
+      <h1>Options</h1>
+      <p class="lede">Saved in this browser.</p>
+      <div class="o-card">
+        <h2>Display</h2>
+        <div class="o-row"><div><span class="o-label" id="o-theme">Theme</span></div><div class="seg" role="radiogroup" aria-labelledby="o-theme" data-opt="theme"><button type="button" role="radio" data-val="system">System</button><button type="button" role="radio" data-val="light">Light</button><button type="button" role="radio" data-val="dark">Dark</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-textSize">Card text size</span></div><div class="seg" role="radiogroup" aria-labelledby="o-textSize" data-opt="textSize"><button type="button" role="radio" data-val="s">Small</button><button type="button" role="radio" data-val="m">Medium</button><button type="button" role="radio" data-val="l">Large</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-motion">Motion</span><p class="o-hint">Reduce turns off card flips and confetti.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-motion" data-opt="motion"><button type="button" role="radio" data-val="system">Follow system</button><button type="button" role="radio" data-val="reduce">Reduce</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-sound">Sounds</span><p class="o-hint">A soft tone for right and wrong answers.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-sound" data-opt="sound"><button type="button" role="radio" data-val="on">On</button><button type="button" role="radio" data-val="off">Off</button></div></div>
+      </div>
+      <div class="o-card">
+        <h2>Flashcards</h2>
+        <div class="o-row"><div><span class="o-label" id="o-newPerDay">New cards a day</span><p class="o-hint">Across all decks. Fewer new cards keeps daily reviews short.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-newPerDay" data-opt="newPerDay"><button type="button" role="radio" data-val="5">5</button><button type="button" role="radio" data-val="10">10</button><button type="button" role="radio" data-val="20">20</button><button type="button" role="radio" data-val="30">30</button><button type="button" role="radio" data-val="50">50</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-maxReviews">Reviews per session</span></div><div class="seg" role="radiogroup" aria-labelledby="o-maxReviews" data-opt="maxReviews"><button type="button" role="radio" data-val="50">50</button><button type="button" role="radio" data-val="100">100</button><button type="button" role="radio" data-val="200">200</button><button type="button" role="radio" data-val="0">No limit</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-order">New cards</span><p class="o-hint">Mixed spreads them through your reviews.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-order" data-opt="order"><button type="button" role="radio" data-val="mixed">Mixed in</button><button type="button" role="radio" data-val="last">After reviews</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-reverse">Reverse cards</span><p class="o-hint">Also ask back to front, as separate cards with their own schedule.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-reverse" data-opt="reverse"><button type="button" role="radio" data-val="on">On</button><button type="button" role="radio" data-val="off">Off</button></div></div>
+      </div>
+      <div class="o-card">
+        <h2>Quizzes</h2>
+        <div class="o-row"><div><span class="o-label" id="o-strict">Typed answers</span><p class="o-hint">Forgiving accepts a small typo and ignores accents and capitals.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-strict" data-opt="strict"><button type="button" role="radio" data-val="off">Forgiving</button><button type="button" role="radio" data-val="on">Exact</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-autoAdvance">Move on after a right answer</span></div><div class="seg" role="radiogroup" aria-labelledby="o-autoAdvance" data-opt="autoAdvance"><button type="button" role="radio" data-val="on">Automatically</button><button type="button" role="radio" data-val="off">When I press Next</button></div></div>
+      </div>
+      <div class="o-card">
+        <h2>Your data</h2>
+        <p class="o-hint">Your decks, progress and options live only in this browser. Export a backup to keep them safe or move them to another device.</p>
+        <div class="res-actions">
+          <button type="button" class="ghost" id="o-export">Export backup</button>
+          <button type="button" class="ghost" id="o-import">Restore backup</button>
+          <input type="file" id="o-file" accept="application/json,.json" hidden>
+          <button type="button" class="ghost danger" id="o-clear">Clear progress</button>
+          <button type="button" class="ghost" id="o-restore" hidden>Show hidden built-in decks</button>
+        </div>
+        <p class="o-note" id="o-note" role="status" hidden></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="application/json" id="mini-help">{
+  "groups": [
+    ["Anywhere", [["Alt+1 Alt+2 Alt+3 Alt+4 Alt+5", "Study, Quiz, Decks, Stats, Options"], ["Alt+T", "Change theme"]]],
+    ["Study", [["Enter", "Study everything that's due"], ["N", "New deck"]]],
+    ["Flashcards", [["Space Enter", "Flip the card"], ["1 2 3 4", "Again, Hard, Good, Easy"], ["Space", "Good (once flipped)"], ["U", "Undo the last answer"], ["Esc", "End the session"]]],
+    ["Phone", [["Tap", "Flip"], ["Swipe left", "Again"], ["Swipe right", "Good"], ["Swipe up", "Easy"]]],
+    ["Quiz", [["1 2 3 4", "Pick an answer"], ["A B C D", "Pick an exam-style answer"], ["T F", "True or false"], ["Enter", "Check, next question"], ["Esc", "Stop the quiz"]]],
+    ["Timed exam", [["A B C D", "Choose an answer"], ["F", "Flag for review"], ["\u2190 \u2192", "Previous, next question"], ["Enter", "Next question"]]]
+  ],
+  "credits": "Spaced repetition based on the SM-2 algorithm by Piotr Wozniak."
+}</script>
+
+  <script src="/study/assets/core.42f52f57.js"></script>
+  <script src="/study/assets/decks.db86e468.js"></script>
+  <script src="/study/assets/banks.39717164.js"></script>
+  <script src="/study/assets/store.b5f8017a.js"></script>
+  <script src="/study/assets/ui.32e5a10b.js"></script>
+  <script src="/study/assets/study.8fe130a9.js"></script>
+  <script src="/study/assets/quiz.8411ada7.js"></script>
+  <script src="/study/assets/exam.7c88a18d.js"></script>
+  <script src="/study/assets/library.67bc7560.js"></script>
+  <script src="/study/assets/stats.2e9f871a.js"></script>
+  <script src="/study/assets/options.e357d87d.js"></script>
+  <script src="/assets/handoff.6acdde3c.js"></script>
+  <script src="/assets/sections.8b27a345.js"></script>
+  <script src="/study/assets/app.734dc339.js"></script>
+</body>
+</html>

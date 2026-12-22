@@ -1,0 +1,33 @@
+# Old pages from the original OpenVim. Everything now lives at /.
+/tutorial            /                 301
+/tutorial.html       /                 301
+/sandbox             /?view=practice   301
+/sandbox.html        /?view=practice   301
+/twosandboxes        /?view=practice   301
+/twosandboxes.html   /?view=practice   301
+/problems            /?view=practice   301
+/problems.html       /?view=practice   301
+/tests               /?view=tests      301
+/tests.html          /?view=tests      301
+/development         /                 301
+/development.html    /                 301
+
+# Development files that don't need to be public.
+/tools/*             /                 301
+/README.md           /                 301
+
+# Icons moved to versioned files in /icons/ (December 2026).
+/favicon.svg           /icons/icon.v7.svg              301
+/apple-touch-icon.png  /icons/apple-touch-icon.v7.png  301
+/og-image.png          /og-image.v4.png                301
+
+# Icons changed for the rename to Caret (v3); the share image changed again for Tricks (v4).
+/icons/icon.v2.svg              /icons/icon.v7.svg              301
+/icons/favicon.v2.ico           /icons/favicon.v7.ico           301
+/icons/apple-touch-icon.v2.png  /icons/apple-touch-icon.v7.png  301
+/icons/icon-192.v2.png          /icons/icon-192.v7.png          301
+/icons/icon-512.v2.png          /icons/icon-512.v7.png          301
+/icons/icon-32.v2.png           /icons/icon-32.v7.png           301
+/icons/maskable-512.v2.png      /icons/maskable-512.v7.png      301
+/og-image.v2.png                /og-image.v4.png                301
+/og-image.v3.png /og-image.v4.png 301

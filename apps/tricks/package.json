@@ -1,0 +1,13 @@
+{
+  "name": "tricks",
+  "private": true,
+  "scripts": {
+    "test": "node tools/run-tests.js && node tools/check-lessons.js && node tools/markdown-tests.js && node tools/shell-tests.js && node tools/yaml-tests.js && node tools/dos-tests.js && node tools/docker-tests.js && node --test tools/study-tests.js",
+    "dev": "npx --yes wrangler@4 dev",
+    "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/tricks-dry",
+    "rev": "node tools/rev.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

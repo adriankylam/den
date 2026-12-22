@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Typing: speed test, lessons and survival game · Tricks</title>
+  <meta name="description" content="Test your typing speed with timed, word-count and quote modes, practise your weak keys, then defend the core in a fast word-survival game. Free, no sign-up, works offline.">
+  <meta property="og:title" content="Typing · Tricks">
+  <meta property="og:description" content="A clean typing speed test plus a word-survival game. Free and offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tricks.adrianlam.com/typing/">
+  <link rel="canonical" href="https://tricks.adrianlam.com/typing/">
+  <link rel="icon" href="/icons/favicon.v7.ico" sizes="32x32">
+  <link rel="icon" href="/icons/icon.v7.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.v7.png">
+  <link rel="manifest" href="/typing/manifest.webmanifest">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="https://adrianlam.com/shared/1/mini.css">
+  <script src="/shared/mini.1.5.0.js" data-legacy-key="typefall:theme"></script>
+  <script src="/shared/mini-stats.1.2.0.js" defer></script>
+  <link rel="stylesheet" href="/typing/assets/app.7ae10da4.css">
+  <link rel="stylesheet" href="/assets/sections.771e92a6.css">
+</head>
+<body>
+  <details class="mini-apps mini-apps--corner">
+    <summary aria-label="Apps" title="Apps"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="15" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="15" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/><circle cx="15" cy="15" r="1.8"/></svg></summary>
+    <div class="mini-apps-menu">
+      <iframe src="https://adrianlam.com/apps/" title="Apps" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-top-navigation-by-user-activation allow-popups allow-popups-to-escape-sandbox"></iframe>
+      <p class="mini-apps-offline">You're offline. The app list needs a connection.</p>
+      <div class="mini-apps-tools">
+        <button class="mini-theme" type="button" data-mini-theme data-mode="system" aria-label="Theme: System" title="Theme">
+          <svg data-icon="system" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="mini-fill" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+          <svg data-icon="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+          <svg data-icon="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <span class="mini-theme-label">System</span>
+        </button>
+        <button class="mini-keys" type="button" data-mini-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </div>
+  </details>
+
+  <header class="app-header mini-head">
+    <div class="header-inner">
+      <a class="brand mini-brand mini-brand--compact" href="/#/home" aria-label="Tricks home" title="Tricks home">
+        <img class="mini-brand-icon" src="/icons/icon.v7.svg" alt="" width="28" height="28">
+        <span class="mini-brand-name">Tricks</span>
+      </a>
+      <div class="section-menu-wrap" data-section="typing"></div>
+      <nav class="nav" aria-label="Main">
+        <a href="#/" data-view="test" aria-label="Test"><span class="nav-text">Test</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg></a>
+        <a href="#/learn" data-view="learn" aria-label="Learn"><span class="nav-text">Learn</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></a>
+        <a href="#/survival" data-view="survival" aria-label="Survival"><span class="nav-text">Survival</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></a>
+        <a href="#/stats" data-view="stats" aria-label="Stats"><span class="nav-text">Stats</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></a>
+        <a href="#/options" data-view="options" aria-label="Options"><span class="nav-text">Options</span><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+      </nav>
+      <button type="button" class="icon-btn" id="help-btn" data-mini-help aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript><p class="noscript">Typing needs JavaScript to run.</p></noscript>
+
+    <!-- Speed test -->
+    <section id="view-test" class="view" hidden aria-label="Typing test">
+      <div class="config" role="toolbar" aria-label="Test settings">
+        <div class="seg" data-group="extras">
+          <button type="button" data-toggle="punct" aria-pressed="false">punctuation</button>
+          <button type="button" data-toggle="nums" aria-pressed="false">numbers</button>
+        </div>
+        <div class="seg" data-group="mode">
+          <button type="button" data-mode="time">time</button>
+          <button type="button" data-mode="words">words</button>
+          <button type="button" data-mode="quote">quote</button>
+          <button type="button" data-mode="weak">weak keys</button>
+        </div>
+        <div class="seg" data-group="amount" id="amount"></div>
+      </div>
+
+      <div class="typing" id="typing">
+        <div class="live" id="live" aria-live="off">
+          <span class="live-main" id="live-progress">30</span>
+          <span><b id="live-wpm">0</b> wpm</span>
+          <span><b id="live-acc">100</b>% acc</span>
+        </div>
+        <div class="words-box" id="words-box">
+          <div class="words" id="words" aria-hidden="true"></div>
+          <div class="caret" id="caret" aria-hidden="true"></div>
+          <div class="focus-hint" id="focus-hint">Click or press any key to focus</div>
+        </div>
+        <p class="sub-hint" id="weak-note" hidden></p>
+        <div class="under">
+          <button type="button" class="ghost" id="restart" title="Restart (Tab)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>
+            Restart
+          </button>
+          <span class="keys"><kbd>Tab</kbd> restart · <kbd>?</kbd> shortcuts</span>
+        </div>
+      </div>
+
+      <div class="results" id="results" hidden>
+        <div class="res-head">
+          <div class="big"><span class="lbl">wpm</span><span class="val" id="r-wpm">0</span></div>
+          <div class="big"><span class="lbl">accuracy</span><span class="val" id="r-acc">0%</span></div>
+          <div class="pb" id="r-pb" hidden>New personal best</div>
+        </div>
+        <div class="chart-wrap">
+          <div class="legend" aria-hidden="true">
+            <span><i class="sw sw-wpm"></i>wpm</span>
+            <span><i class="sw sw-raw"></i>raw</span>
+            <span><i class="sw sw-err"></i>errors</span>
+          </div>
+          <div class="chart" id="r-chart"></div>
+          <div class="tip" id="r-tip" hidden></div>
+        </div>
+        <dl class="res-grid">
+          <div><dt>raw</dt><dd id="r-raw">0</dd></div>
+          <div><dt>consistency</dt><dd id="r-cons">0%</dd></div>
+          <div><dt>characters</dt><dd id="r-chars" title="correct / incorrect / extra / missed">0</dd></div>
+          <div><dt>time</dt><dd id="r-time">0s</dd></div>
+          <div><dt>test</dt><dd id="r-type">time 30</dd></div>
+        </dl>
+        <details class="table-view">
+          <summary>Per-second table</summary>
+          <div id="r-table"></div>
+        </details>
+        <div class="res-actions">
+          <button type="button" class="primary" id="next">Next test <kbd>Enter</kbd></button>
+          <button type="button" class="ghost" id="repeat">Repeat this text</button>
+          <a class="ghost" href="#/stats">Your stats</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Learn -->
+    <section id="view-learn" class="view" hidden aria-label="Learn to type">
+      <div class="learn">
+        <aside class="l-side">
+          <h1>Learn to type</h1>
+          <p class="lede" id="l-progress"></p>
+          <div class="l-track"><div class="l-bar" id="l-bar"></div></div>
+          <ol class="l-list" id="l-list"></ol>
+          <button type="button" class="linkish" id="l-unlock">Already know some? Unlock every lesson</button>
+        </aside>
+        <div class="l-main">
+          <h2 class="l-title" id="l-title"></h2>
+          <p class="l-tip" id="l-tip"></p>
+          <p class="l-meta"><span id="l-new"></span><span id="l-goal"></span></p>
+          <div id="l-player" class="l-player">
+            <div class="live l-live">
+              <span><b id="l-wpm">0</b> wpm</span>
+              <span><b id="l-acc">100</b>% acc</span>
+              <span><b id="l-left">0%</b> done</span>
+            </div>
+            <div class="l-text-box" id="l-text-box">
+              <div class="l-text" id="l-text" aria-hidden="true"></div>
+              <div class="focus-hint">Click here or press any key to start</div>
+            </div>
+            <p class="l-finger" id="l-finger" aria-live="polite"></p>
+            <div class="l-kb" id="l-kb" aria-hidden="true"></div>
+            <p class="l-legend" aria-hidden="true"><span><i class="lg-pinky"></i>little fingers</span><span><i class="lg-ring"></i>ring</span><span><i class="lg-middle"></i>middle</span><span><i class="lg-index"></i>index</span><span><i class="lg-thumb"></i>thumbs</span></p>
+            <div class="under">
+              <button type="button" class="ghost" id="l-restart" title="Restart (Tab)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>
+                Restart lesson
+              </button>
+              <span class="keys">A wrong key doesn't move you on: find the right one.</span>
+            </div>
+          </div>
+          <div class="l-result" id="l-result" hidden>
+            <h2 id="l-r-title"></h2>
+            <div class="res-head">
+              <div class="big"><span class="lbl">wpm</span><span class="val" id="l-r-wpm">0</span></div>
+              <div class="big"><span class="lbl">accuracy</span><span class="val" id="l-r-acc">0%</span></div>
+            </div>
+            <p id="l-r-text"></p>
+            <div class="res-actions">
+              <button type="button" class="primary" id="l-next">Next lesson <kbd>Enter</kbd></button>
+              <button type="button" class="ghost" id="l-retry">Try again</button>
+              <a class="primary" id="l-totest" href="#/" hidden>Take a speed test</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Survival -->
+    <section id="view-survival" class="view" hidden aria-label="Survival game">
+      <div class="stage" id="stage">
+        <canvas id="game" aria-label="Survival game. Type the words before they reach the core."></canvas>
+        <div class="overlay" id="g-overlay">
+          <div class="card">
+            <h1 id="g-title">Survival</h1>
+            <p id="g-text">Words close in on your core. Type one to lock on and fire. Clear the wave before they break through your three shields.</p>
+            <div class="g-stats" id="g-stats" hidden></div>
+            <div class="seg" id="g-mode" role="radiogroup" aria-label="Game mode">
+              <button type="button" role="radio" data-gmode="words" aria-checked="true">Words</button>
+              <button type="button" role="radio" data-gmode="glyphs" aria-checked="false">Letters</button>
+            </div>
+            <button type="button" class="primary" id="g-start">Start <kbd>Enter</kbd></button>
+            <p class="g-best" id="g-best"></p>
+          </div>
+        </div>
+      </div>
+      <p class="sub-hint center"><kbd>Esc</kbd> or <kbd>Backspace</kbd> lets go of a target · <kbd>Esc</kbd> again pauses · bosses every 5th wave</p>
+    </section>
+
+    <!-- Stats -->
+    <section id="view-stats" class="view" hidden aria-label="Your stats">
+      <h1>Your stats</h1>
+      <p class="lede">Saved only in this browser. Nothing is uploaded.</p>
+      <div class="tiles" id="s-tiles"></div>
+      <h2>Speed over your last tests</h2>
+      <div class="chart-wrap"><div class="chart" id="s-chart"></div><div class="tip" id="s-tip" hidden></div></div>
+      <h2>Personal bests</h2>
+      <div id="s-pbs"></div>
+      <h2>Key accuracy</h2>
+      <p class="lede">Darker keys are the ones you miss most. Weak keys mode builds tests from them.</p>
+      <div class="kb" id="s-keys"></div>
+      <h2>Recent tests</h2>
+      <div id="s-recent"></div>
+      <p class="lede">To export, import or clear your data, go to <a href="#/options">Options</a>.</p>
+    </section>
+
+    <!-- Options -->
+    <section id="view-options" class="view" hidden aria-label="Options">
+      <h1>Options</h1>
+      <p class="lede">Saved in this browser.</p>
+      <div class="o-card">
+        <h2>Display</h2>
+        <div class="o-row"><div><span class="o-label" id="o-theme">Theme</span></div><div class="seg" role="radiogroup" aria-labelledby="o-theme" data-opt="theme"><button type="button" role="radio" data-val="system">System</button><button type="button" role="radio" data-val="light">Light</button><button type="button" role="radio" data-val="dark">Dark</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-textSize">Text size</span><p class="o-hint">For the test and lessons.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-textSize" data-opt="textSize"><button type="button" role="radio" data-val="s">Small</button><button type="button" role="radio" data-val="m">Medium</button><button type="button" role="radio" data-val="l">Large</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-caret">Caret</span></div><div class="seg" role="radiogroup" aria-labelledby="o-caret" data-opt="caret"><button type="button" role="radio" data-val="line">Line</button><button type="button" role="radio" data-val="block">Block</button><button type="button" role="radio" data-val="under">Underline</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-smoothCaret">Smooth caret</span></div><div class="seg" role="radiogroup" aria-labelledby="o-smoothCaret" data-opt="smoothCaret"><button type="button" role="radio" data-val="on">On</button><button type="button" role="radio" data-val="off">Off</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-liveStats">Live speed and accuracy</span><p class="o-hint">Hide them if watching the numbers distracts you. The timer stays.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-liveStats" data-opt="liveStats"><button type="button" role="radio" data-val="on">Show</button><button type="button" role="radio" data-val="off">Hide</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-motion">Motion</span><p class="o-hint">Reduce turns off screen shake and cuts down particles in Survival.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-motion" data-opt="motion"><button type="button" role="radio" data-val="system">Follow system</button><button type="button" role="radio" data-val="reduce">Reduce</button></div></div>
+      </div>
+      <div class="o-card">
+        <h2>Survival and lessons</h2>
+        <div class="o-row"><div><span class="o-label" id="o-difficulty">Survival difficulty</span><p class="o-hint">Changes how fast words move and how often they appear.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-difficulty" data-opt="difficulty"><button type="button" role="radio" data-val="easy">Easy</button><button type="button" role="radio" data-val="normal">Normal</button><button type="button" role="radio" data-val="hard">Hard</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-passAcc">Lesson pass mark</span><p class="o-hint">Accuracy needed to pass a lesson.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-passAcc" data-opt="passAcc"><button type="button" role="radio" data-val="80">80%</button><button type="button" role="radio" data-val="85">85%</button><button type="button" role="radio" data-val="90">90%</button><button type="button" role="radio" data-val="95">95%</button><button type="button" role="radio" data-val="98">98%</button></div></div>
+        <div class="o-row"><div><span class="o-label" id="o-speedGoal">Lesson speed goal</span><p class="o-hint">Relaxed halves each lesson&rsquo;s wpm goal; Off passes on accuracy alone.</p></div><div class="seg" role="radiogroup" aria-labelledby="o-speedGoal" data-opt="speedGoal"><button type="button" role="radio" data-val="normal">Normal</button><button type="button" role="radio" data-val="relaxed">Relaxed</button><button type="button" role="radio" data-val="off">Off</button></div></div>
+      </div>
+      <div class="o-card">
+        <h2>Your data</h2>
+        <p class="o-hint">Stats, personal bests, lesson progress and options live only in this browser. Export a copy to move them to another device.</p>
+        <div class="res-actions">
+          <button type="button" class="ghost" id="o-export">Export</button>
+          <button type="button" class="ghost" id="o-import">Import</button>
+          <input type="file" id="o-file" accept="application/json,.json" hidden>
+          <button type="button" class="ghost danger" id="o-clear">Clear saved stats and progress</button>
+        </div>
+        <p class="o-note" id="o-note" role="status" hidden></p>
+      </div>
+    </section>
+
+    <input id="tf-input" class="hidden-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="Type here">
+  </main>
+
+  <script type="application/json" id="mini-help">{
+  "groups": [
+    ["Anywhere", [["Alt+1 Alt+2 Alt+3 Alt+4 Alt+5", "Test, Learn, Survival, Stats, Options"], ["Alt+T", "Change theme"]]],
+    ["Typing test", [["Tab", "Restart with new words"], ["Enter", "Next test (results screen)"], ["Ctrl+Backspace", "Delete the whole word"], ["Backspace", "Go back to a mistyped word"]]],
+    ["Learn", [["Tab", "Restart the lesson"], ["Enter", "Next lesson (after passing)"]]],
+    ["Survival", [["Enter", "Start or resume"], ["Esc Backspace", "Let go of the locked word"], ["Esc", "Pause (with nothing locked)"], ["Tab", "New game"]]]
+  ],
+  "credits": "? opens this list whenever you're not mid-test, mid-lesson or mid-game."
+}</script>
+
+
+  <script src="/typing/assets/words.393e43bc.js"></script>
+  <script src="/typing/assets/chart.a75aa91a.js"></script>
+  <script src="/typing/assets/test.e86d1213.js"></script>
+  <script src="/typing/assets/options.f5b454f7.js"></script>
+  <script src="/typing/assets/learn.81292b87.js"></script>
+  <script src="/typing/assets/survival.6e13e2db.js"></script>
+  <script src="/assets/handoff.6acdde3c.js"></script>
+  <script src="/assets/sections.8b27a345.js"></script>
+  <script src="/typing/assets/app.b1e144b4.js"></script>
+</body>
+</html>
