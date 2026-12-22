@@ -27,27 +27,40 @@ struct Demo {
             Host(name: name, online: true, stats: Stats(cpu: cpu, mem: mem, memTotal: 34e9, uptime: 864_000,
                 disks: [Disk(name: "System", percent: 41, free: 540e9), Disk(name: "volume1", percent: disk, free: 5.2e12)]), stacks: stacks)
         }
-        let hosts = [
-            host("Server A", 22, 61, problems ? 91 : 72, [Stack(name: "media", containers: [box("radarr"), box("sonarr"), box("prowlarr")]), Stack(name: "tdarr", containers: [box("tdarr", problems ? "unhealthy" : "healthy")])]),
-            host("Server B", 7, 38, 55, [Stack(name: "books", containers: [box("books")]), Stack(name: "tunnel", containers: [box("tunnel", nil)])]),
+        // Small typed steps: as one expression, this takes the compiler too long to check.
+        let media = Stack(name: "media", containers: [box("radarr"), box("sonarr"), box("prowlarr")])
+        let tdarr = Stack(name: "tdarr", containers: [box("tdarr", problems ? "unhealthy" : "healthy")])
+        let books = Stack(name: "books", containers: [box("books")])
+        let tunnel = Stack(name: "tunnel", containers: [box("tunnel", nil)])
+        let hosts: [Host] = [
+            host("Server A", 22, 61, problems ? 91 : 72, [media, tdarr]),
+            host("Server B", 7, 38, 55, [books, tunnel]),
         ]
-        let open = problems ? [
-            Problem(key: "a", since: (now - 1500) * 1000, level: "normal", title: "tdarr is unhealthy", text: "On Server A, stack tdarr."),
-            Problem(key: "b", since: (now - 7200) * 1000, level: "normal", title: "Server A: volume1 is 91% full", text: "A disk on Server A is filling up."),
-        ] : []
-        return Status(now: now * 1000, at: now * 1000, offline: false,
-                      report: Report(sources: ["portainer": true, "kuma": true, "sabnzbd": true], hosts: hosts,
-                                     checks: [Check(name: "Radarr", state: "up", uptime: 100), Check(name: "Tdarr", state: problems ? "down" : "up", uptime: 93.2)],
-                                     downloads: Downloads(paused: false, speed: 68.2e6, items: 7, left: 1140)),
-                      problems: open,
-                      events: open.map { Event(at: $0.since, kind: "problem", title: $0.title, text: $0.text) }
-                          + [Event(at: (now - 90_000) * 1000, kind: "cleared", title: "Home is back online", text: "Offline for 12 minutes.")])
+        var open: [Problem] = []
+        if problems {
+            let first: Double = (now - 1500) * 1000
+            let second: Double = (now - 7200) * 1000
+            open.append(Problem(key: "a", since: first, level: "normal", title: "tdarr is unhealthy", text: "On Server A, stack tdarr."))
+            open.append(Problem(key: "b", since: second, level: "normal", title: "Server A: volume1 is 91% full", text: "A disk on Server A is filling up."))
+        }
+        let checks: [Check] = [
+            Check(name: "Radarr", state: "up", uptime: 100),
+            Check(name: "Tdarr", state: problems ? "down" : "up", uptime: 93.2),
+        ]
+        let report = Report(sources: ["portainer": true, "kuma": true, "sabnzbd": true], hosts: hosts, checks: checks,
+                            downloads: Downloads(paused: false, speed: 68.2e6, items: 7, left: 1140))
+        var events: [Event] = open.map { Event(at: $0.since, kind: "problem", title: $0.title, text: $0.text) }
+        events.append(Event(at: (now - 90_000) * 1000, kind: "cleared", title: "Home is back online", text: "Offline for 12 minutes."))
+        return Status(now: now * 1000, at: now * 1000, offline: false, report: report, problems: open, events: events)
     }
 
     static func points(hours: Int) -> [Point] {
         let now = Date.now.timeIntervalSince1970 * 1000
-        return (0..<288).map { i in
-            Point(at: now - Double(287 - i) * Double(hours) * 12_500, cpu: 25 + 15 * sin(Double(i) / 20) + Double(i % 7), mem: 60 + 4 * cos(Double(i) / 30))
+        return (0..<288).map { (i: Int) -> Point in
+            let at: Double = now - Double(287 - i) * Double(hours) * 12_500
+            let cpu: Double = 25 + 15 * sin(Double(i) / 20) + Double(i % 7)
+            let mem: Double = 60 + 4 * cos(Double(i) / 30)
+            return Point(at: at, cpu: cpu, mem: mem)
         }
     }
 }
