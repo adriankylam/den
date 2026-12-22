@@ -5,12 +5,14 @@
 //                  Pedigree in Collar, rate limit, write guard, then src/api.js
 // No cron and no queues.
 
+import { WorkerEntrypoint } from 'cloudflare:workers';
 import { error } from './lib/http.js';
 import { ensureSchema } from './db.js';
 import { makeApi } from './api.js';
 import { signedIn, loadUser, cleanEmail, CollarUnavailable } from './roles.js';
 import { deviceFromRequest } from './devices.js';
 import { isLocal, ownPage, limited, limitedByAddress } from './lib/web.js';
+import { pedigreeToday } from './today.js';
 import { recordTime } from './lib/timespent.js';
 
 const api = makeApi();
@@ -91,6 +93,13 @@ async function handleApp(request, env, ctx, url, apiImpl) {
   inner.pathname = `/api${m[1]}`;
   const res = await apiImpl(new Request(inner, request), env, { ...ctx, user, device });
   return res || error(404, 'not_found', 'Not found');
+}
+
+// For Kennel only (its PEDIGREE service binding; nothing on the internet can reach this): the
+// homepage's Pedigree card.
+export class PedigreeHome extends WorkerEntrypoint {
+  async today() { await ensureSchema(this.env.DB); return pedigreeToday(this.env.DB); }
+  async fetch() { return error(404, 'not_found', 'Use the RPC methods'); }
 }
 
 export default {
