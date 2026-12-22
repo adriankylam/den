@@ -85,7 +85,8 @@ an event its own URL, for example a quieter one for "Added NZB".
   entrypoints; the `email()` handler.
 - `src/papi.js`: the Pushover-compatible API. `src/owner.js`: the web page's API.
 - `src/send.js`: checks, history, delivery, emergency repeats, clean-up.
-- `src/apns.js`: Apple push with a .p8 key (plain `fetch`). `src/webpush.js`: browsers.
+- `src/apns.js`: Apple push with a .p8 key (plain `fetch`). `src/webpush.js`: browsers, also for
+  Dogear's reminders, Pedigree and Paws' parcels (`HowlSend.push`; they keep their own browsers and keys).
 - `src/pager.js`: one Durable Object whose alarm repeats emergencies and cleans up daily
   (no cron), and runs the watches.
 - `src/watch.js`: **Watches** (Settings › Watches). Howl itself warns of rain starting within the

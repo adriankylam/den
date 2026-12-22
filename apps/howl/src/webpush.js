@@ -1,7 +1,7 @@
 // Web Push to browsers (howl.adrianlam.com on a computer, or added to a Home Screen): the
 // VAPID key pair is made on first use and kept in D1 (meta), messages are encrypted here
-// (RFC 8291 aes128gcm, RFC 8292 VAPID). Copied from Dogear (src/push.js).
-
+// (RFC 8291 aes128gcm, RFC 8292 VAPID). The other apps' browser alerts are sent from here too:
+// they keep their own subscriptions and keys, and hand both to HowlSend.push (src/worker.js).
 
 const enc = new TextEncoder();
 export const b64u = {
@@ -30,13 +30,16 @@ async function hkdf(salt, ikm, info, length) {
 }
 
 // ---------- VAPID keys (made once, kept in meta) ----------
+export async function makeKeys() {
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
+  return { jwk, pub: b64u.encode(await crypto.subtle.exportKey('raw', pair.publicKey)) };
+}
+
 export async function vapidKeys(db) {
   const row = await db.prepare("SELECT value FROM meta WHERE key = 'vapid'").first();
   if (row) return JSON.parse(row.value);
-  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-  const jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
-  const pub = b64u.encode(await crypto.subtle.exportKey('raw', pair.publicKey));
-  const keys = { jwk, pub };
+  const keys = await makeKeys();
   // Two first requests at once: keep whichever was written first.
   await db.prepare("INSERT INTO meta (key, value) VALUES ('vapid', ?) ON CONFLICT(key) DO NOTHING").bind(JSON.stringify(keys)).run();
   const saved = await db.prepare("SELECT value FROM meta WHERE key = 'vapid'").first();
@@ -72,8 +75,7 @@ export async function encryptPayload(sub, plaintext, { salt = crypto.getRandomVa
 }
 
 // Sends one message. Returns 'ok', 'gone' (remove the subscription) or 'failed'.
-export async function sendWebPush(db, sub, message, { fetchFn = fetch, ttl = 86400, urgency = 'normal', subject = 'mailto:noreply@adrianlam.com' } = {}) {
-  const keys = await vapidKeys(db);
+export async function sendWebPush(keys, sub, message, { fetchFn = fetch, ttl = 86400, urgency = 'normal', subject = 'mailto:noreply@adrianlam.com' } = {}) {
   const body = await encryptPayload(sub, JSON.stringify(message));
   const res = await fetchFn(sub.endpoint, {
     method: 'POST',
@@ -92,3 +94,18 @@ export async function sendWebPush(db, sub, message, { fetchFn = fetch, ttl = 864
 
 // Only the push services of the main browsers (Chrome, Firefox, Safari, Edge).
 export const PUSH_HOSTS = /(^|\.)(googleapis\.com|mozilla\.com|mozaws\.net|push\.apple\.com|notify\.windows\.com)$/;
+
+// Another app's browser alert: { keys, subs: [{ id, endpoint, p256dh, auth }], message, ttl?, urgency? }
+// -> { ok, results: [{ id, result: 'ok' | 'gone' | 'failed' }] }. Nothing is kept here.
+export const MAX_SUBS = 40; // one outgoing request each, under the Free plan's 50
+export async function pushForApp({ keys, subs, message, ttl = 3600, urgency = 'high' } = {}, { fetchFn = fetch } = {}) {
+  if (!keys || !keys.jwk || !keys.pub || !Array.isArray(subs) || !message) return { ok: false, error: 'Give keys, subs and a message' };
+  const send = async (sub) => {
+    try {
+      const u = new URL(sub.endpoint);
+      if (u.protocol !== 'https:' || !PUSH_HOSTS.test(u.hostname)) return 'failed';
+      return await sendWebPush(keys, sub, message, { fetchFn, ttl, urgency });
+    } catch (err) { console.warn('push for an app', err && err.message); return 'failed'; }
+  };
+  return { ok: true, results: await Promise.all(subs.slice(0, MAX_SUBS).map(async (s) => ({ id: s.id, result: await send(s) }))) };
+}

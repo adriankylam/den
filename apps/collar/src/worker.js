@@ -103,6 +103,12 @@ export class CollarApp extends WorkerEntrypoint {
   listDevices(userId) { return run(this.env, async () => ({ devices: await devices.listDevices(this.env, { app: this.app, userId }) })); }
 
   revokeDevice({ id, userId } = {}) { return run(this.env, () => devices.revokeDevice(this.env, id, { app: this.app, userId })); }
+
+  // The owner's own phones, for apps with an ownerToken in apps.js (packages/kit/owner-devices.js).
+  ownerDevices() { return run(this.env, async () => ({ devices: await devices.listOwnerDevices(this.env, this.app) })); }
+  issueOwnerDevice({ label = '' } = {}) { return run(this.env, async () => ({ device: await devices.issueOwnerDevice(this.env, this.app, label) })); }
+  revokeOwnerDevice({ id } = {}) { return run(this.env, () => devices.revokeOwnerDevice(this.env, this.app, id)); }
+  adoptOwnerDevice(input = {}) { return run(this.env, async () => ({ device: await devices.adoptOwnerDevice(this.env, this.app, input) })); }
 }
 
 export class CollarAdmin extends WorkerEntrypoint {

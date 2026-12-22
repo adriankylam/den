@@ -15,6 +15,7 @@ export const APPS = {
     url: 'https://dogear.adrianlam.com/',
     scope: 'space', // scope = a space id ('personal:<userId>' or a shared space), '*' = all
     roles: ['viewer', 'editor', 'owner'],
+    ownerToken: 'dg1_', // Adrian's own phones (the iPhone app shows owner screens for this prefix)
   },
   park: {
     name: 'Park',
@@ -34,6 +35,14 @@ export const APPS = {
     scope: 'app',
     roles: ['reader'],
   },
+  schnauzer: { // only Adrian uses it: here for its linked phones, nobody can be invited
+    name: 'Schnauzer',
+    url: 'https://schnauzer.adrianlam.com/',
+    scope: 'app',
+    roles: [],
+    ownerOnly: true,
+    ownerToken: 'sz1_',
+  },
 };
 
 // App-wide admin: a grant of this role at scope '*' (the owner is admin everywhere).
@@ -41,6 +50,7 @@ export const ADMIN_ROLE = 'admin';
 
 export function appRoles(app) {
   const a = APPS[app];
+  if (a && a.ownerOnly) return [];
   return a ? [...a.roles, ADMIN_ROLE] : null;
 }
 

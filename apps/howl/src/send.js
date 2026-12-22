@@ -2,7 +2,7 @@
 // each device, and repeat emergency alerts until someone acknowledges them.
 import { settings, userKey, sha256, OWNER } from './db.js';
 import { apnsReady, apnsPayload, sendApns } from './apns.js';
-import { sendWebPush } from './webpush.js';
+import { sendWebPush, vapidKeys } from './webpush.js';
 import { isSound } from './sounds.js';
 import { tidyJsonFields } from './readable.js';
 
@@ -240,7 +240,7 @@ export async function deliver(env, msg, devices, { quiet = false, now = Date.now
           priority: msg.priority, receipt: msg.receipt || null, image: msg.attachment ? `/i/${msg.attachment}` : null,
           silent: quiet || msg.priority <= -1 || msg.sound === 'none', app: msg.app_id || null,
         };
-        const r = await sendWebPush(db, JSON.parse(d.web_sub), body, { fetchFn, urgency: msg.priority >= 1 ? 'high' : msg.priority <= -1 ? 'low' : 'normal', ttl: msg.expires_at ? Math.max(60, Math.floor((msg.expires_at - now) / 1000)) : 86400 });
+        const r = await sendWebPush(await vapidKeys(db), JSON.parse(d.web_sub), body, { fetchFn, urgency: msg.priority >= 1 ? 'high' : msg.priority <= -1 ? 'low' : 'normal', ttl: msg.expires_at ? Math.max(60, Math.floor((msg.expires_at - now) / 1000)) : 86400 });
         ok = r === 'ok'; gone = r === 'gone'; if (!ok) err = r;
       }
     } catch (e) { err = String(e && e.message || e).slice(0, 200); }
