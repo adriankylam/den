@@ -2,7 +2,7 @@
 // Paws and Kennel. It works in plain words ("Buy milk tomorrow 5pm #Home") and whole days in a
 // time zone, so callers don't need Dogear's sync format. Mounted at /api/v1/quick/* (the web
 // page, device tokens via /api/app/v1/quick/*, API keys via /api/ext/v1/*) and used by the
-// DogearTasks service entrypoint (src/entry.js).
+// DogearTasks service entrypoint (../dogear-tasks).
 //
 // Every read is bounded: lists use the tasks_open_due index (or project_id) with a LIMIT, and
 // a project lookup reads at most 300 rows (the project limit).
@@ -99,7 +99,8 @@ async function projectMap(db, env, ctx = null) {
   return new Map(results.map((p) => [p.id, p]));
 }
 
-function kick(env, ctx) {
+// Wakes the reminder clock (../dogear-tasks/src/reminders.js) to look at the tasks again.
+export function kick(env, ctx) {
   if (!env.REMINDERS) return;
   const k = env.REMINDERS.get(env.REMINDERS.idFromName('main')).fetch('https://reminders/kick', { method: 'POST' }).catch((err) => console.error('reminders', err));
   if (ctx && ctx.waitUntil) ctx.waitUntil(k); else return k;

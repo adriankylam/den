@@ -94,8 +94,8 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
 - **API keys** (Settings › API keys): `Authorization: Bearer dgk_…` on `/api/ext/v1/*`, which
   reaches only the tasks API in `src/taskapi.js` (list today/overdue/upcoming/inbox/open, add
   in words or fields, complete, reopen, projects). For Shortcuts, Zapier, IFTTT, n8n, scripts.
-- **Other Workers** bind the `DogearTasks` entrypoint (`src/entry.js`) instead, with no key:
-  `{ "binding": "DOGEAR", "service": "dogear", "entrypoint": "DogearTasks" }`.
+- **Other Workers** bind the `DogearTasks` entrypoint of the `dogear-tasks` Worker instead (`../dogear-tasks`),
+  with no key. It also holds the reminder clock.
 - **Vikunja**: Settings › Import tasks from Vikunja takes the "Export your data" zip.
 
 ## Working on it

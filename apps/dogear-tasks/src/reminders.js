@@ -1,9 +1,9 @@
 // The reminder clock: one Durable Object with one alarm set for the next reminder due.
-// When tasks change, the Worker "kicks" it to look again. When the alarm rings it sends the
-// reminders that are due (browser alerts, src/push.js) and sets the alarm for the next one.
+// When tasks change, Dogear or DogearTasks "kicks" it to look again. When the alarm rings it sends the
+// reminders that are due (browser alerts, ../dogear/src/push.js) and sets the alarm for the next one.
 // Each look is one indexed query; there is no polling and no cron.
 
-import { sendToAll } from './push.js';
+import { sendToAll } from '../../dogear/src/push.js';
 
 const STALE_MS = 6 * 3600e3; // reminders more than 6 hours late (the Worker was down) are skipped
 
@@ -13,7 +13,14 @@ export class Reminders {
     this.env = env;
   }
 
-  async fetch() {
+  // A kick. Dogear's old clock sends { sentUntil } with its last one (how far it got), so this
+  // clock carries on from there: nothing is missed and nothing goes out twice.
+  async fetch(request) {
+    const body = request && request.method === 'POST' ? await request.json().catch(() => null) : null;
+    const from = Number(body && body.sentUntil);
+    if (from > 0 && (await this.state.storage.get('sentUntil')) == null) {
+      await this.state.storage.put('sentUntil', Math.min(from, Date.now() + 5000));
+    }
     await this.schedule();
     return new Response('ok');
   }
