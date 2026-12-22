@@ -18,7 +18,13 @@ if (unknown.length) { console.error(`No such app: ${unknown.join(', ')}`); proce
 const failed = [];
 for (const app of names.length ? names : all) {
   console.log(`\n== ${app}: ${script}`);
-  const run = spawnSync('npm', ['run', '--silent', script], { cwd: join(root, 'apps', app), stdio: 'inherit' });
+  const dir = join(root, 'apps', app);
+  // Apps with npm packages have a lock file; install them once.
+  if (existsSync(join(dir, 'package-lock.json')) && !existsSync(join(dir, 'node_modules'))) {
+    const install = spawnSync('npm', ['ci', '--prefer-offline', '--no-audit', '--no-fund'], { cwd: dir, stdio: 'inherit' });
+    if (install.status !== 0) { failed.push(app); continue; }
+  }
+  const run = spawnSync('npm', ['run', '--silent', script], { cwd: dir, stdio: 'inherit' });
   if (run.status !== 0) failed.push(app);
 }
 if (failed.length) { console.error(`\nFailed: ${failed.join(', ')}`); process.exit(1); }

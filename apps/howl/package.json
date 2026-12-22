@@ -1,0 +1,14 @@
+{
+  "name": "howl",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "web": "node ../../packages/web/copy.mjs shared assets/alerts.js assets/alerts.css",
+    "test": "node --import ../../packages/testing/cf-shim.mjs --test --no-warnings tests/*.test.js",
+    "dev": "npx --yes wrangler@4 dev",
+    "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/howl-dry"
+  },
+  "dependencies": {
+    "postal-mime": "^4.2.1"
+  }
+}
