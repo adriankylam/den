@@ -1,0 +1,29 @@
+{
+ "url": "/18f/methods/decide/user-scenarios/",
+ "guide": "methods",
+ "title": "User scenarios",
+ "headings": [
+  {
+   "id": "what-user-scenarios",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-user-scenarios",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-user-scenario",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-user-scenario",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A method for telling a story about a user’s interaction with your product, service, or website, focusing on the what, how, and why. Why To communicate a design idea by telling a story about a specific interaction for a specific user. Through creating user scenarios, you’ll identify what the user’s motivations are for using your product, service, or website, as well as their expectations and goals. User scenarios help teams consider both how the same user’s needs might vary depending on their context and how a diverse group of users in the same scenario might have different needs. By constructing user scenarios, you can help the team answer questions about how accessible, inclusive, and adaptive your product, service, or website is. Phase Decide How to do it Determine a few personas or user groups to focus on. Consider what scenario(s) might be the most critical for that user, including scenarios in which users face limited accessibility. For each user, list out their goals, motivations, and the context/environment in which they interact with your product, service, or website. Put the details you came up with in step 2 into a story format that includes the following information: who they are (persona or user group) why they are using your site (motivations) where they are (context) what they need to do (their goal) how they go about accomplishing the goal (tasks) Keep in mind, the more realistic details you add, the richer and more useful your story becomes for helping to understand your user’s behaviors. Share the user scenarios that you’ve written with the user group (and other relevant team members) for validation, feedback, and refinement. Examine your product, service, or website in light of these user scenarios and identify opportunities to make adjustments that would improve users’ experiences. Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"user-scenarios\"></a>\n      <h2 id=\"what-user-scenarios\">What\n</h2>\n      <p>A method for telling a story about a user’s interaction with your product, service, or website, focusing on the what, how, and why.</p>\n      <h2 id=\"why-user-scenarios\">Why\n</h2>\n      <p>To communicate a design idea by telling a story about a specific interaction for a specific user. Through creating user scenarios, you’ll identify what the user’s motivations are for using your product, service, or website, as well as their expectations and goals. User scenarios help teams consider both how the same user’s needs might vary depending on their context and how a diverse group of users in the same scenario might have different needs. By constructing user scenarios, you can help the team answer questions about how accessible, inclusive, and adaptive your product, service, or website is.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-user-scenario\">How to do it\n</h2>\n<ol>\n<li>\n<p>Determine a few <a href=\"/18f/methods/decide/personas/\">personas</a> or user groups to focus on. Consider what scenario(s) might be the most critical for that user, including scenarios in which users face limited <a href=\"/18f/accessibility/\">accessibility</a>.</p>\n</li>\n<li>\n<p>For each user, list out their goals, motivations, and the context/environment in which they interact with your product, service, or website.</p>\n</li>\n<li>\n<p>Put the details you came up with in step 2 into a story format that includes the following information:</p>\n<ul>\n<li>who they are (persona or user group)</li>\n<li>why they are using your site (motivations)</li>\n<li>where they are (context)</li>\n<li>what they need to do (their goal)</li>\n<li>how they go about accomplishing the goal (tasks)</li>\n</ul>\n<p>Keep in mind, the more realistic details you add, the richer and more useful your story becomes for helping to understand your user’s behaviors.</p>\n</li>\n<li>\n<p>Share the user scenarios that you’ve written with the user group (and other relevant team members) for validation, feedback, and refinement.</p>\n</li>\n<li>\n<p>Examine your product, service, or website in light of these user scenarios and identify opportunities to make adjustments that would improve users’ experiences.</p>\n</li>\n</ol>\n<h2 id=\"con-user-scenario\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

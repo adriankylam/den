@@ -1,0 +1,44 @@
+{
+ "url": "/18f/engineering/our-approach/people/",
+ "guide": "engineering",
+ "title": "Feedback guide",
+ "headings": [
+  {
+   "id": "timely",
+   "level": 2,
+   "text": "Timely"
+  },
+  {
+   "id": "evidence",
+   "level": 2,
+   "text": "Evidence"
+  },
+  {
+   "id": "behaviors",
+   "level": 2,
+   "text": "Behaviors"
+  },
+  {
+   "id": "results",
+   "level": 2,
+   "text": "Results"
+  },
+  {
+   "id": "future-focus",
+   "level": 2,
+   "text": "Future focus"
+  },
+  {
+   "id": "top-performers",
+   "level": 2,
+   "text": "Top performers"
+  },
+  {
+   "id": "end-of-year-assessment-guides",
+   "level": 2,
+   "text": "End of year assessment guides"
+  }
+ ],
+ "text": "Here are some attributes of giving feedback in a highly constructive way that we have learned and used over the years. Timely Ideally feedback, positive or negative, is given as close to the event as possible. Regular 1:1 meetings are a great venue for delivering feedback. Evidence Gather evidence for the feedback instead of relying on vague reports or hunches. Have concrete examples, ideally more than one for negative feedback. Behaviors Describe behaviors (is late to meetings) rather than traits or emotions (doesn't care about coworkers). You'll never know anyone else's thoughts, feelings, or motivations. You can observe behaviors in an objective and factual manner. This can be a hard habit change if you've built up years of giving feedback in the other way, but keep at it, it is worth switching. Results When you describe a behavior, also say the result. This goes for positive and negative feedback. \"When you review pull requests right away, you really help the velocity of the whole team.\" \"When you are regularly late for meetings, the effectiveness of the rest of the meeting is reduced because the meeting leader has to repeat information or wait for you.\" Future focus Don't dwell on the past, but focus on the future. The future can be altered, the past will never change. Top performers Giving constructive feedback to a top performer is not nitpicking, it is actually some of the highest leverage work we can do. Most folks (not everyone of course) are eager to hear ways they can keep growing. We don't help folks by having no ideas for them. End of year assessment guides TTS, as a part of GSA, has a mature performance management and recognition system. This includes an end-of-year performance assessment. Historical Engineering Assessment Guide",
+ "html": "<p>Here are some attributes of giving feedback in a highly constructive way that we have learned and used over the years.</p>\n<h2 id=\"timely\">Timely\n</h2>\n<p>Ideally feedback, positive or negative, is given as close to the event as possible. Regular <a href=\"https://handbook.18f.gov/one-on-ones/\" target=\"_blank\" rel=\"noopener\">1:1 meetings</a> are a great venue for delivering feedback.</p>\n<h2 id=\"evidence\">Evidence\n</h2>\n<p>Gather evidence for the feedback instead of relying on vague reports or hunches. Have concrete examples, ideally more than one for negative feedback.</p>\n<h2 id=\"behaviors\">Behaviors\n</h2>\n<p>Describe behaviors (is late to meetings) rather than traits or emotions (doesn't care about coworkers). You'll never know anyone else's thoughts, feelings, or motivations. You can observe behaviors in an objective and factual manner. This can be a hard habit change if you've built up years of giving feedback in the other way, but keep at it, it is worth switching.</p>\n<h2 id=\"results\">Results\n</h2>\n<p>When you describe a behavior, also say the result. This goes for positive and negative feedback. \"When you review pull requests right away, you really help the velocity of the whole team.\" \"When you are regularly late for meetings, the effectiveness of the rest of the meeting is reduced because the meeting leader has to repeat information or wait for you.\"</p>\n<h2 id=\"future-focus\">Future focus\n</h2>\n<p>Don't dwell on the past, but focus on the future. The future can be altered, the past will never change.</p>\n<h2 id=\"top-performers\">Top performers\n</h2>\n<p>Giving constructive feedback to a top performer is not nitpicking, it is actually some of the highest leverage work we can do. Most folks (not everyone of course) are eager to hear ways they can keep growing. We don't help folks by having no ideas for them.</p>\n<h2 id=\"end-of-year-assessment-guides\">End of year assessment guides\n</h2>\n<p>TTS, as a part of GSA, has a mature <a href=\"https://insite.gsa.gov/portal/content/500278\" target=\"_blank\" rel=\"noopener\">performance management and recognition system</a>.\nThis includes an end-of-year performance assessment.</p>\n<ul>\n<li><a href=\"/18f/engineering/our-approach/people/assessment/\">Historical Engineering Assessment Guide</a></li>\n</ul>"
+}

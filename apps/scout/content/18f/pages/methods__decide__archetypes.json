@@ -1,0 +1,44 @@
+{
+ "url": "/18f/methods/decide/archetypes/",
+ "guide": "methods",
+ "title": "Archetypes",
+ "headings": [
+  {
+   "id": "what-archetypes",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-archetypes",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-archetypes",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-personas",
+   "level": 2,
+   "text": "Example at 18F"
+  },
+  {
+   "id": "remote",
+   "level": 2,
+   "text": "Tips for remote participation"
+  },
+  {
+   "id": "add-archetypes",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What Archetypes are visual documents that represent a group of users based on their shared goals, needs, attitudes, behaviors, and/or pain points. Why Unlike demographic data that can unintentionally introduce creative blocks or bias, archetypes can help better understand product or service users who share the same behaviors and core desires. Phase Decide How to do it Gather findings from research activities such as contextual inquiry or stakeholder interviews, user surveys, and analysis of customer data and organize them in a way that’s easy to review. Analyze and affinity map your research findings for patterns. Note frequently observed goals, motivations, behaviors, pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized). These patterns help form the foundation of each archetype. Create sets of user archetypes based on how you believe people will use your solution and the journeys they are on. These archetypes typically get titles, for example, “the marketing specialist” and will include narratives that describe motivations in a relatable way. Example at 18F 18F Blog post - how user archetypes informed the Draft U.S. Web Design Standards Tips for remote participation Archetypes can be created virtually using any variety of digital whiteboards or word-processing tools. Additional resources Difference Between User Personas and Archetypes Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"archetypes\"></a>\n      <h2 id=\"what-archetypes\">What\n</h2>\n      <p>Archetypes are visual documents that represent a group of users based on their shared goals, needs, attitudes, behaviors, and/or pain points.</p>\n      <h2 id=\"why-archetypes\">Why\n</h2>\n      <p>Unlike demographic data that can unintentionally introduce creative blocks or bias, archetypes can help better understand product or service users who share the same behaviors and core desires.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-archetypes\">How to do it\n</h2>\n<ol>\n<li>Gather findings from research activities such as  <a href=\"/18f/methods/discover/contextual-inquiry/\">contextual inquiry</a> or <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">stakeholder interviews</a>, user surveys, and analysis of customer data and organize them in a way that’s easy to review.</li>\n<li>Analyze and <a href=\"/18f/methods/decide/affinity-mapping/\">affinity map</a> your research findings for patterns. Note frequently observed goals, motivations, behaviors, pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized). These patterns help form the foundation of each archetype.</li>\n<li>Create sets of user archetypes based on how you believe people will use your solution and the journeys they are on. These archetypes typically get titles, for example, “the marketing specialist” and will include narratives that describe motivations in a relatable way.</li>\n</ol>\n<h2 id=\"ex-personas\">Example at 18F\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2016/03/18/how-user-archetypes-informed-the-draft-us-web-design-standards/\" target=\"_blank\" rel=\"noopener\">18F Blog post - how user archetypes informed the Draft U.S. Web Design Standards\n</a></li>\n</ul>\n<h2 id=\"remote\">Tips for remote participation\n</h2>\n<p>Archetypes can be created virtually using any variety of digital whiteboards or word-processing tools.</p>\n<h2 id=\"add-archetypes\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://uxtbe.medium.com/difference-between-user-personas-and-archetypes-6b21a35c6bac\" target=\"_blank\" rel=\"noopener\">Difference Between User Personas and Archetypes</a></li>\n</ul>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

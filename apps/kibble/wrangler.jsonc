@@ -1,0 +1,45 @@
+{
+  // Kibble: static files from ./public, plus a small Worker (src/worker.js)
+  // that only answers /api/* for "Sync across devices". Every other path is
+  // served straight from the static files without running the Worker. The
+  // name must match the Worker's name in the dashboard, or Workers Builds
+  // fails; rename it in both places together.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kibble",
+  // Copies the shared template into public/ (packages/web) before every deploy.
+  "build": { "command": "npm run --silent web" },
+  "observability": { "enabled": true }, // Workers Logs (free tier): lets you investigate misuse
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-09",
+  // Serve only on the custom domain: no *.workers.dev address or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*"]
+  },
+  // Sync storage (D1). Schema in migrations/, applied with
+  // "npx wrangler d1 migrations apply DB --remote". Until this binding is
+  // here, /api/v1/progress answers 503 and the games say sync isn't set up.
+  // Created by Adrian 11 Dec 2026.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "kibble-sync", "database_id": "fa8b6b71-6c2a-4f63-8d6a-9111911296ea", "migrations_dir": "migrations" }
+  ],
+  // Per-visitor limits (per Cloudflare location), keyed by IP; nothing is
+  // stored. No dashboard setup needed. Periods can only be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "READ_LIMIT", "namespace_id": "4201", "simple": { "limit": 120, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "4202", "simple": { "limit": 30, "period": 60 } },
+    { "name": "CREATE_LIMIT", "namespace_id": "4203", "simple": { "limit": 5, "period": 60 } }
+  ],
+  // No cron: saves no device has changed for 180 days are cleared when a new sync code is
+  // made. The free plan allows 5 cron triggers per account and they are all used. Keep the
+  // empty list: leaving "triggers" out would make wrangler keep the old daily trigger.
+  "triggers": { "crons": [] },
+  // Kennel's cost guard (packages/kit/guard.js): asks Collar whether sync saves are paused because
+  // D1 is nearly used up and Kibble is driving it. RPC only; fails open.
+  "services": [{ "binding": "GUARD", "service": "collar", "entrypoint": "CollarGuard" }]
+}

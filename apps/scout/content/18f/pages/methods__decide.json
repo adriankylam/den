@@ -1,0 +1,449 @@
+{
+ "url": "/18f/methods/decide/",
+ "guide": "methods",
+ "title": "Decide",
+ "headings": [
+  {
+   "id": "what-affinity-mapping",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-affinity-mapping",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-affinity-mapping",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "consideration-affinity-mapping",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-archetypes",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-archetypes",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-archetypes",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-personas",
+   "level": 2,
+   "text": "Example at 18F"
+  },
+  {
+   "id": "remote",
+   "level": 2,
+   "text": "Tips for remote participation"
+  },
+  {
+   "id": "add-archetypes",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-coding-qualitative-data",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-coding-qualitative-data",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-qualitative-data-analysis",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "example-from-18F",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "tips-for-remote-participation",
+   "level": 2,
+   "text": "Tips for remote participation"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-comparative-analysis",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-comparative-analysis",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-comparative-analysis",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "example-comparative-analysis",
+   "level": 2,
+   "text": "Example from TTS"
+  },
+  {
+   "id": "considerations-comparative-analysis",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-content-audit",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-content-audit",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-content-audit",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-content-audit",
+   "level": 2,
+   "text": "Example"
+  },
+  {
+   "id": "add-content-audit",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-content-audit",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-design-hypothesis",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-design-hypothesis",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-design-hypo",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-design-hypo",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-design-principles",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-design-principles",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-design-principals",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-design-principals",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "con-design-principals",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-interface-audit",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-interface-audit",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-inter-audit",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-inter-audit",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "app-inter-audit",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-journey-mapping",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-journey-mapping",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-journey-mapping",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-journey-mapping",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-journey-mapping",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-mental-modeling",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-mental-modeling",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-mental-model",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-mental-model",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-personas",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-personas",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-personas",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-personas",
+   "level": 2,
+   "text": "Example"
+  },
+  {
+   "id": "add-personas",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-service-blueprint",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-service-blueprint",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-service",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-service",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "con-service",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-site-mapping",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-site-mapping",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-site-mapping",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-site-mapping",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-storyboarding",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-storyboarding",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-storyboard",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-storyboard",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-style-tiles",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-style-tiles",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-style-tiles",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-style-tiles",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-task-flow-analysis",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-task-flow-analysis",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-task-flow",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-task-flow",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-task-flow",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-user-scenarios",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-user-scenarios",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-user-scenario",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-user-scenario",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-user-stories",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-user-stories",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-user-stories",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-personas",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Elaborate on research from your Discovery phase. Affinity mapping What A way of finding themes in collections of ideas, quotes, or observations. Why To draw out insights from qualitative data quickly and collaboratively. Phase Decide How to do it Record ideas, quotes, or observations from interviews, contextual inquiry, or other sources of research on sticky notes. Place the sticky notes on a white board (in no particular arrangement). Move the sticky notes into related groups. Use larger notes (or white board markers, if you're using a white board), to write titles or catch phrases for each group. Government considerations No PRA implications. This method may use data gathered from members of the public, but does not require their involvement. Archetypes What Archetypes are visual documents that represent a group of users based on their shared goals, needs, attitudes, behaviors, and/or pain points. Why Unlike demographic data that can unintentionally introduce creative blocks or bias, archetypes can help better understand product or service users who share the same behaviors and core desires. Phase Decide How to do it Gather findings from research activities such as contextual inquiry or stakeholder interviews, user surveys, and analysis of customer data and organize them in a way that’s easy to review. Analyze and affinity map your research findings for patterns. Note frequently observed goals, motivations, behaviors, pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized). These patterns help form the foundation of each archetype. Create sets of user archetypes based on how you believe people will use your solution and the journeys they are on. These archetypes typically get titles, for example, “the marketing specialist” and will include narratives that describe motivations in a relatable way. Example at 18F 18F Blog post - how user archetypes informed the Draft U.S. Web Design Standards Tips for remote participation Archetypes can be created virtually using any variety of digital whiteboards or word-processing tools. Additional resources Difference Between User Personas and Archetypes Government considerations No PRA implications. No information is collected from members of the public. Coding qualitative data What Using flexible coding tools for sorting spreadsheets or databases to analyze qualitative data. Why Quickly organize research to help you see patterns and relationships. To help make qualitative data actionable and to give it an even playing ground with quantitative data. Phase Decide How to do it Gather and organize qualitative data within your tool of choice. Sort or tag the data based on themes and categories. Organizing the content from your research using filters or tags. Analyze the data based on the identified themes. By sorting and resorting your findings, you'll be able to quickly identify patterns, relationships, and insights, which are essential for synthesis. Share your findings with your team(s) to determine the next steps. Example from 18F When doing feedback sessions for a prototype of a new dot gov registrar, we used qualitative data analysis to help sift through the gathered feedback to identify key areas for the next of design and development. Tips for remote participation Common for multiple team members to break off to take a pass at sorting data for themes and come back together to share and discuss findings. Government considerations When using qualitative data, remove any personally identifiable information (PII) from your documents before sharing. Comparative analysis What A detailed review of existing experiences provided either by direct competitors or by related agencies or services. Why To identify competitors’ solutions that excel, are lacking, or are missing critical design elements. Comparative analysis can give you a competitive edge by identifying opportunities, gaps in other services, and potential design patterns to adopt or avoid. Phase Decide How to do it Identify a list of services that would be either direct or related competitors to your service. Pare the list down to four or five. Establish which criteria or heuristics you will use to evaluate each competing service. Break down the analysis of each selected competitor into specific focal areas for evaluation. For example, how relevant are search results? Use a spreadsheet to capture the evaluation and determine how the targeted services and agencies perform based on the identified heuristics. Present the analysis, which should showcase areas of opportunities that you can take advantage of and design patterns you might adopt or avoid. Example from TTS Draft U.S. Web Design Standards comparative analysis — USWDS GitHub Government considerations No PRA implications. No information is collected from members of the public. Content audit What A listing and analysis of all the content on an existing website (including pages, files, videos, audio or other data) that your users might reasonably encounter. Why To identify content that needs to be revised in new versions of a website. Content audits can also help you identify who is responsible for content, how often it should be updated, and what role a particular piece of content plays for users. Phase Decide How to do it Identify a specific user need or user question that you’d like to address. Create an inventory of content on your website. Navigate through the site from the home page and note the following about every piece of content. (For repeated items like blog posts, consider capturing just a sample.) Title used in the site’s navigation for that page Title displayed on the page or item itself URL Parent page Identify the main entry points for the user need you’re addressing. This could be external marketing, the homepage, a microsite, or another page. From each entry point, trace the pages and tasks a user moves through until they address their need. For every piece of content they might come across on that task flow, note: Author(s): who wrote or created the page Content owner(s): who ensures its credibility How often or when it was last updated Comments: qualitative assessment of what to change to better address your identified user need Example Content debt: What it is, where to find it, and how to prevent it in the first place — 18F Blog Additional resources Content plays: Audit your content — USDA Government considerations No PRA implications. No information is collected from members of the public. Design hypothesis What Framing your work as a hypothesis means no longer just thinking about the thing you’re making or building, but paying more attention to whether that work is achieving your intended goals and outcomes. This in turn means thinking about your work as a series of experiments you do with your users to learn if you’re on the right path. Instead of asking “Did we ship the shopping cart feature?” you ask: “Did we make it easier and simpler for our customers to buy from us?” Why When done collaboratively, hypothesis-building is powerful at getting a team on the same page about what it’s doing and why. It also allows the team to be flexible — if one approach doesn’t result in the outcome you expected, you have implicit permission to change course and try something else. Phase Decide How to do it As a team, identify and make explicit the problem you’re trying to solve. What goals or needs aren’t being met? What measurable criteria would indicate progress toward those goals? As a team, write out the hypothesis for the work you want to do to address the problem(s) you’re trying to solve. You may want to write broad hypotheses at the outset of a project and more specific hypotheses each sprint. Here’s a common way to structure your hypothesis: We believe that doing/building/creating [this] for [this user] will result in [this outcome]. We’ll know we’re right when we see [this metric/signal]. Once you’ve formulated your hypothesis, consider the following harm prompt to help the team think about and guard against potential unintended consequences of your work. But, this could be harmful for [this user] if [this outcome happens]. Identify a user touchpoint that will allow you to test your hypothesis, such as external marketing, the homepage, a microsite, or something else. Test your hypothesis. If you learn something unexpected, refine your hypothesis, test again, and continue to work incrementally towards your goals. Government considerations No PRA implications. No information is collected from members of the public. Design principles What Written statements, generally in the form of imperatives like “Earn people’s trust,” that serve as guiding lights during decision-making. Why To give the team and the stakeholders a shared point of reference when negotiating next steps. Good design principles are specific to the project, not general truths, and should help teams say “no” to otherwise interesting proposals or generate ideas when they’re stuck. Phase Decide How to do it Using internal documents and kickoff activities, gather terms or concepts that seem significant to project goals and organizational culture. Using existing research, list terms or concepts that seem particularly important to customers or user groups. Cluster similar terms and concepts together on a whiteboard or other writing space open to everyone in the project. Name the clusters. Ask the team and stakeholders if they would like to add, change, or edit any concepts or groups. From the groups on the board, create three to five final principles. Using evidence from partner or user research, write one to two sentences in support of each principle. Share the principles in a place accessible to the team throughout the project, and refer to them often while making decisions. Examples 18F Design Principles Guide — Create, Define, Usage Making more consistent decisions with design principles: A new 18F guide — 18F Blog Government considerations No PRA implications. Generally, no information is collected from members of the public. Even when stakeholders are members of the public, the PRA explicitly exempts direct observation and non-standardized conversation (e.g., not a survey), 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Interface audit What A listing and analysis of all the components, design patterns, and interface features of an existing website (including typography, color, graphics/illustration/icons) Why To identify components that need to be revised in new versions of a website to create consistency and fill gaps. Interface audits can also help you establish and document a design system for a website. Phase Decide How to do it An interface audit can be conducted by an individual or in a group setting. Either way, the steps are as follows: Identify the website and take screenshots of all the pages you want to audit Create a checklist of aspects you want to audit on each page—for example typography, header and body copy styles, use of color, buttons, icons, etc. For each page, take notes on each aspect on your checklist. Once all pages have been audited, compare notes and identify inconsistencies (e.g., headers are inconsistently formatted, sometimes bolded, sometimes italicized). Decide how to resolve any inconsistencies by choosing one of the existing approaches found on the site (e.g., make all headers bold) or designing a new solution (e.g., make all headers a different color). Note: It’s helpful to involve developers, who will be able to advise on the feasibility of potential solutions. Additional resources Conducting an interface inventory — Brad Frost Government considerations No PRA implications. No information is collected from members of the public. Journey mapping What A visualization of the major interactions shaping a user’s experience of a product or service. Why To provide design teams with a bird’s-eye view of a service that helps them see the sequence of interactions that make up a user’s experience including the complexity, successes, pain points, and emotions users experience from the earliest phases of researching a product or service all the way through adoption. Phase Decide How to do it Document the elements of the project’s design context. This includes: People involved and their related goals Their behaviors in pursuit of their goals Information, devices, and services that support their behaviors Important moments in how they experience a service or major decisions they make The emotions associated with these moments or decisions Potential harms (e.g. financial penalties, anxiety, damaged reputation) associated with these moments or decisions Visualize the order in which people exhibit behaviors, use information, make decisions, and feel emotions. Group elements into a table of “phases” related to the personal narrative of each persona. Identify where personas share contextual components. Discuss the map with stakeholders. Point out insights it offers. Use these insights to establish design principles. Think about how to collapse or accelerate a customer’s journey through the various phases. Incorporate this information into the project’s scope. Additional resources 3-part series on the what, why, and how of journey mapping — GSA Customer Experience Center of Excellence Government considerations No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Mental modeling What A simple reference model that correlates existing and potential interfaces with user behaviors. Why To help designers anticipate how design decisions might facilitate future behaviors. Phase Decide How to do it Create one three-columned table per persona. Label the columns “Past,” “Present behavior,” and “Future.” In the middle column (Present behavior), list current user behaviors and pain points broadly related to the project, one per row. In the left-hand column (Past), list the products, services, features, and/or interfaces that the user encounters as they go about what’s listed in the Present behavior column. In the right-hand column (Future), list possible products, services, features, and/or interface elements that in the future might change behaviors and pain points in the Present behavior column. Government considerations No PRA implications. No information is collected from members of the public. Personas What User archetypes based on conversations with real people. Why To ground design in reality by forcing us to consider the goals, behaviors, and pain points of the people affected by our design decisions. Unlike marketing personas based on demographics or marketability, design personas describe how someone accomplishes goals. Phase Decide How to do it Gather research from earlier activities like contextual inquiry or stakeholder interviews in a way that’s easy to review. You can create placeholder personas without research to teach user-centered thinking, but because they’re effectively stereotypes, avoid using them for implementable design decisions. Create a set of user archetypes based on how you believe people will use your solution. These typically get titles (for example, “data administrators” rather than “those who submit data”). Review the archetypes with “who questions:” Who is included? Who is being overlooked? Who is deciding whom to include? Analyze your records for patterns as they relate to user archetypes. Specifically note frequently observed goals, motivations, behaviors, and pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized). Pair recurring goals, behaviors, pain points, and potential harms with archetypes. Give each archetype a name and a fictional account of their day. Add a photo of someone who fits the description, but ideally not an image of someone you’ve actually interviewed and who may be recognized. Link your personas to the research that inspired them. This is useful when researchers are interested in challenging the way a persona stereotypes a user. Example Personas for Cloud.gov — 18F GitHub Additional resources Improving customer experience with digital personas — Digital.gov Government considerations No PRA implications. No information is collected from members of the public. Service blueprint What A visual representation of the start-to-finish experience of both using and supporting the delivery of a service, including staff interactions and user experience. Why To clarify relationships between intertwined systems and processes. By communicating the full complexity of a service, service blueprints help teams find opportunities for improvement. Phase Decide How to do it Gather information on the service through desk research and interviews with users, frontline staff, and support staff. Create a diagram with four rows: User steps: the primary action someone takes when interacting with the service Frontstage actions: the online and offline interactions that users have with the service, including people, places where interactions occur, and physical or virtual objects that users interact with, like forms Backstage actions: activities in the systems and processes that support the frontstage experience, but are not visible to users Support processes: activities executed by the rest of the organization or external partners — such as ongoing data management or software licensing — that don’t fall into the other rows Map the flow of each user interaction through the service. Note critical points and interactions in delivering the service, as well as any opportunities to handle interactions more efficiently or that would result in a better user experience. Examples 18F created this example of a service blueprint for getting fast food. Centers of Excellence and the U.S. Department of Agriculture created a service blueprint as part of the OneUSDA ecosystem project. Government considerations No PRA implications. No information is collected directly from members of the public. Site mapping What A comprehensive rendering of how a website’s pages relate to one another. Why To audit an existing website by assessing its structure and content. Site maps also help you plan and organize the contents of a new website prior to wireframing and building it. Phase Decide How to do it List each page of a website or section. Take a screenshot of each page. Create a thumbnail for each screenshot. Print the thumbnails on individual pages if completing this exercise in person. Remote teams can use a shared whiteboard tool. Arrange the page thumbnails into a hierarchical diagram. Focus on the logical relationships between pages. If you’re evaluating an existing website, focus more on these relationships than on the URL structure. If some pages function as sub-pages to another, the site map should reflect that. Use the diagram to guide choices about things like information architecture and URL structures. Government considerations No PRA implications. No information is collected from members of the public. Storyboarding What A visual sequence of a specific use case or scenario, coupled with a narrative. Why To visualize interactions and relationships that might exist between a user and a solution in the context of the user’s full experience. Phase Decide How to do it Gather any documents that describe the different use cases or scenarios in which users will interact with your service. Sketch scenes that visually depict a user interacting with the service, including as much context as possible. For example: Are they on the move? Where are they? What else is in their environment? Annotate each scene with a description of what the user is attempting to do. Describe what general feeling or experience the team wants the user to have. Review this storyboard with the product team and stakeholders for feedback. Iterate until the storyboard represents a shared vision of the scenario and progression of scenes. Create a polished version of the storyboard if you plan to use it for future work or in other external contexts. Government considerations No PRA implications. No information is collected from members of the public. Style tiles What A design document that contains various fonts, colors, and UI elements that communicate the visual brand direction for a website or application. Why To establish a common visual language between the design team and stakeholders. It also acts as a collaboration artifact that both the design team and stakeholders can use to contribute to the final design direction. Phase Decide How to do it Gather all the feedback and information that was provided during the initial kickoff of the project. Distill the information into different directions a solution could take. Label these directions based on what kinds of interactions and brand identity they represent. Create the appropriate number of style tiles based on the defined directions, which establish the specific visual language for the different directions. Gather stakeholder feedback. Iterate on the style tiles, eventually getting down to a single style tile which will be the established visual language for the project going forward. Government considerations No PRA implications. No information is collected from members of the public. Task flow analysis What A step-by-step analysis of how a user will interact with a system in order to reach a goal. This analysis is documented in a diagram that traces a user’s possible paths through sequences of tasks and decision points in pursuit of their goal. The tasks and decision points should represent steps taken by the user, as well as steps taken by the system. Why To validate a design team’s understanding of users’ goals, common scenarios, and tasks, and to illustrate in a solution-agnostic way the overall flow of tasks through which a user progresses to accomplish a goal. Task flow diagrams also help surface obstacles in the way of users achieving their goal. Phase Decide How to do it Based on user research, identify target users’ goals that need to be analyzed. For each goal, identify common scenarios and the tasks and decisions that the user or system will perform in each scenario. Don’t assume you and your stakeholders share the same understanding of the tasks. The idea is to make the flow of tasks explicit in the diagram, so that you can check your understanding by walking through the diagram with users (steps 4 & 5). Produce a diagram that includes each task and decision point that a user might encounter on their way toward their goal. While there are several diagrammatic languages that can be used to produce task flow diagrams, the basic look is a flow chart of boxes for tasks and decision points and arrows showing directionality and dependencies among tasks. The diagram should cover the common scenarios identified in step 2. Present the diagram to a subject matter expert who knows the task(s) well enough to check for accuracy. In collaboration with users and/or subject matter experts, annotate the task flow diagram to pinpoint areas of interest, risk, or potential frustration. Additional resources Task Analysis - Usability.gov Government considerations No PRA implications. No information is collected from members of the public. User scenarios What A method for telling a story about a user’s interaction with your product, service, or website, focusing on the what, how, and why. Why To communicate a design idea by telling a story about a specific interaction for a specific user. Through creating user scenarios, you’ll identify what the user’s motivations are for using your product, service, or website, as well as their expectations and goals. User scenarios help teams consider both how the same user’s needs might vary depending on their context and how a diverse group of users in the same scenario might have different needs. By constructing user scenarios, you can help the team answer questions about how accessible, inclusive, and adaptive your product, service, or website is. Phase Decide How to do it Determine a few personas or user groups to focus on. Consider what scenario(s) might be the most critical for that user, including scenarios in which users face limited accessibility. For each user, list out their goals, motivations, and the context/environment in which they interact with your product, service, or website. Put the details you came up with in step 2 into a story format that includes the following information: who they are (persona or user group) why they are using your site (motivations) where they are (context) what they need to do (their goal) how they go about accomplishing the goal (tasks) Keep in mind, the more realistic details you add, the richer and more useful your story becomes for helping to understand your user’s behaviors. Share the user scenarios that you’ve written with the user group (and other relevant team members) for validation, feedback, and refinement. Examine your product, service, or website in light of these user scenarios and identify opportunities to make adjustments that would improve users’ experiences. Government considerations No PRA implications. No information is collected from members of the public. User stories What A short, plain-language description of a product feature or requirement written from the perspective of the user. Why To frame the problem we’re solving around the needs of the people who will use the product, rather than the limitations of the technology or the program or agency overseeing it. User stories help us break down a large development effort into smaller, more manageable slices so that we can track progress, plan sprints, and prioritize work around user impact. They also encourage us to talk about features in plain language and make the discussions (and solutions) more accessible. Phase Decide How to do it Start by defining the project’s epics—typically the larger, high-level “themes” or bodies of work that make up the initiative. Break down each epic into pieces of work that can be independently estimated, developed, and tested. These will become your user stories. For each piece of work you identified, write a story from the user’s perspective of who they are, what they want to do, and why. User stories typically follow this template: As a < type of user >, I want < some goal > so that < some outcome >. Note: Only make the type of user as specific as you need to. If the piece of work is needed by all your users, it’s ok to say “as a system user.” That way when it is specific (“as a first-time applicant”) it’s clear that this is a group with particular needs. Consider possible harms to the user, the system, or external to the system by adding a second part of the sentence: …while avoiding < potential negative impacts > to < the user, the system, or external to the system >. User stories can be the basis for tickets—a tool to manage and track work for the solution you’re building. These tickets should include the story, a brief description, and a list of acceptance criteria. Additional resources Agile — 18F Guides Agile software development — 18F De-risking Guide Writing Effective User Stories — Tech at GSA User Story Examples — Tech at GSA Government Product Managers Play a Key Role in UX — Digital.gov Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "<a id=\"decide\"></a>\n      <p>Elaborate on research from your Discovery phase.</p>\n      <a id=\"affinity-mapping\"></a>\n    <h2><a href=\"/18f/methods/decide/affinity-mapping/\">\n        Affinity mapping\n    </a></h2>\n      <h2 id=\"what-affinity-mapping\">What\n</h2>\n      <p>A way of finding themes in collections of ideas, quotes, or observations.</p>\n      <h2 id=\"why-affinity-mapping\">Why\n</h2>\n      <p>To draw out insights from qualitative data quickly and collaboratively.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-to-affinity-mapping\">How to do it\n</h2>\n<ol>\n<li>Record ideas, quotes, or observations from <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">interviews</a>, <a href=\"/18f/methods/discover/contextual-inquiry/\">contextual inquiry</a>, or other sources of research on sticky notes.</li>\n<li>Place the sticky notes on a white board (in no particular arrangement). Move the sticky notes into related groups.</li>\n<li>Use larger notes (or white board markers, if you're using a white board), to write titles or catch phrases for each group.</li>\n</ol>\n<h2 id=\"consideration-affinity-mapping\">Government considerations\n</h2>\n<p>No PRA implications. This method may use data gathered from members of the public, but does not require their involvement.</p>\n      <a id=\"archetypes\"></a>\n    <h2><a href=\"/18f/methods/decide/archetypes/\">\n        Archetypes\n    </a></h2>\n      <h2 id=\"what-archetypes\">What\n</h2>\n      <p>Archetypes are visual documents that represent a group of users based on their shared goals, needs, attitudes, behaviors, and/or pain points.</p>\n      <h2 id=\"why-archetypes\">Why\n</h2>\n      <p>Unlike demographic data that can unintentionally introduce creative blocks or bias, archetypes can help better understand product or service users who share the same behaviors and core desires.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-archetypes\">How to do it\n</h2>\n<ol>\n<li>Gather findings from research activities such as  <a href=\"/18f/methods/discover/contextual-inquiry/\">contextual inquiry</a> or <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">stakeholder interviews</a>, user surveys, and analysis of customer data and organize them in a way that’s easy to review.</li>\n<li>Analyze and <a href=\"/18f/methods/decide/affinity-mapping/\">affinity map</a> your research findings for patterns. Note frequently observed goals, motivations, behaviors, pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized). These patterns help form the foundation of each archetype.</li>\n<li>Create sets of user archetypes based on how you believe people will use your solution and the journeys they are on. These archetypes typically get titles, for example, “the marketing specialist” and will include narratives that describe motivations in a relatable way.</li>\n</ol>\n<h2 id=\"ex-personas\">Example at 18F\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2016/03/18/how-user-archetypes-informed-the-draft-us-web-design-standards/\" target=\"_blank\" rel=\"noopener\">18F Blog post - how user archetypes informed the Draft U.S. Web Design Standards\n</a></li>\n</ul>\n<h2 id=\"remote\">Tips for remote participation\n</h2>\n<p>Archetypes can be created virtually using any variety of digital whiteboards or word-processing tools.</p>\n<h2 id=\"add-archetypes\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://uxtbe.medium.com/difference-between-user-personas-and-archetypes-6b21a35c6bac\" target=\"_blank\" rel=\"noopener\">Difference Between User Personas and Archetypes</a></li>\n</ul>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"coding-qualitative-data\"></a>\n    <h2><a href=\"/18f/methods/decide/qualitative-data-analysis/\">\n        Coding qualitative data\n    </a></h2>\n      <h2 id=\"what-coding-qualitative-data\">What\n</h2>\n      <p>Using flexible coding tools for sorting spreadsheets or databases to analyze qualitative data.</p>\n      <h2 id=\"why-coding-qualitative-data\">Why\n</h2>\n      <p>Quickly organize research to help you see patterns and relationships. To help make qualitative data actionable and to give it an even playing ground with quantitative data.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-to-qualitative-data-analysis\">How to do it\n</h2>\n<ol>\n<li>Gather and organize qualitative data within your tool of choice.</li>\n<li>Sort or tag the data based on themes and categories. Organizing the content from your research using filters or tags.</li>\n<li>Analyze the data based on the identified themes. By sorting and resorting your findings, you'll be able to quickly identify patterns, relationships, and insights, which are essential for synthesis.</li>\n<li>Share your findings with your team(s) to determine the next steps.</li>\n</ol>\n<h2 id=\"example-from-18F\">Example from 18F\n</h2>\n<p>When doing feedback sessions for a prototype of a new dot gov registrar, we used qualitative data analysis to help sift through the gathered feedback to identify key areas for the next of design and development.</p>\n<h2 id=\"tips-for-remote-participation\">Tips for remote participation\n</h2>\n<p>Common for multiple team members to break off to take a pass at sorting data for themes and come back together to share and discuss findings.</p>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>When using qualitative data, remove any personally identifiable information (PII) from your documents before sharing.</p>\n      <a id=\"comparative-analysis\"></a>\n    <h2><a href=\"/18f/methods/decide/comparative-analysis/\">\n        Comparative analysis\n    </a></h2>\n      <h2 id=\"what-comparative-analysis\">What\n</h2>\n      <p>A detailed review of existing experiences provided either by direct competitors or by related agencies or services.</p>\n      <h2 id=\"why-comparative-analysis\">Why\n</h2>\n      <p>To identify competitors’ solutions that excel, are lacking, or are missing critical design elements. Comparative analysis can give you a competitive edge by identifying opportunities, gaps in other services, and potential design patterns to adopt or avoid.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-to-comparative-analysis\">How to do it\n</h2>\n<ol>\n<li>Identify a list of services that would be either direct or related competitors to your service.  Pare the list down to four or five.</li>\n<li>Establish which criteria or heuristics you will use to evaluate each competing service.</li>\n<li>Break down the analysis of each selected competitor into specific focal areas for evaluation. For example, how relevant are search results?</li>\n<li>Use a spreadsheet to capture the evaluation and determine how the targeted services and agencies perform based on the identified heuristics.</li>\n<li>Present the analysis, which should showcase areas of opportunities that you can take advantage of and design patterns you might adopt or avoid.</li>\n</ol>\n<h2 id=\"example-comparative-analysis\">Example from TTS\n</h2>\n<ul>\n<li><a href=\"https://github.com/18F/web-design-standards/wiki/Comparative-Analysis\" target=\"_blank\" rel=\"noopener\">Draft U.S. Web Design Standards comparative analysis — USWDS GitHub</a></li>\n</ul>\n<h2 id=\"considerations-comparative-analysis\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"content-audit\"></a>\n    <h2><a href=\"/18f/methods/decide/content-audit/\">\n        Content audit\n    </a></h2>\n      <h2 id=\"what-content-audit\">What\n</h2>\n      <p>A listing and analysis of all the content on an existing website (including pages, files, videos, audio or other data) that your users might reasonably encounter.</p>\n      <h2 id=\"why-content-audit\">Why\n</h2>\n      <p>To identify content that needs to be revised in new versions of a website. Content audits can also help you identify who is responsible for content, how often it should be updated, and what role a particular piece of content plays for users.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-content-audit\">How to do it\n</h2>\n<ol>\n<li>\n<p>Identify a specific user need or user question that you’d like to address.</p>\n</li>\n<li>\n<p>Create an inventory of content on your website. Navigate through the site from the home page and note the following about every piece of content. (For repeated items like blog posts, consider capturing just a sample.)</p>\n<ol>\n<li>Title used in the site’s navigation for that page</li>\n<li>Title displayed on the page or item itself</li>\n<li>URL</li>\n<li>Parent page</li>\n</ol>\n</li>\n<li>\n<p>Identify the main entry points for the user need you’re addressing. This could be external marketing, the homepage, a microsite, or another page.</p>\n</li>\n<li>\n<p>From each entry point, trace the pages and tasks a user moves through until they address their need.</p>\n</li>\n<li>\n<p>For every piece of content they might come across on that task flow, note:</p>\n<ol>\n<li>Author(s): who wrote or created the page</li>\n<li>Content owner(s): who ensures its credibility</li>\n<li>How often or when it was last updated</li>\n<li>Comments: qualitative assessment of what to change to better address your identified user need</li>\n</ol>\n</li>\n</ol>\n<h2 id=\"ex-content-audit\">Example\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2016/05/19/content-debt-what-it-is-where-to-find-it-and-how-to-prevent-it-in-the-first-place/\" target=\"_blank\" rel=\"noopener\">Content debt: What it is, where to find it, and how to prevent it in the first place — 18F Blog</a></li>\n</ul>\n<h2 id=\"add-content-audit\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.usda.gov/digital-strategy/content/plays#content3\" target=\"_blank\" rel=\"noopener\">Content plays: Audit your content — USDA</a></li>\n</ul>\n<h2 id=\"con-content-audit\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"design-hypothesis\"></a>\n    <h2><a href=\"/18f/methods/decide/design-hypothesis/\">\n        Design hypothesis\n    </a></h2>\n      <h2 id=\"what-design-hypothesis\">What\n</h2>\n      <p>Framing your work as a hypothesis means no longer just thinking about the thing you’re making or building, but paying more attention to whether that work is achieving your intended goals and outcomes.</p>\n<p>This in turn means thinking about your work as a series of experiments you do with your users to learn if you’re on the right path. Instead of asking “Did we ship the shopping cart feature?” you ask: “Did we make it easier and simpler for our customers to buy from us?”</p>\n      <h2 id=\"why-design-hypothesis\">Why\n</h2>\n      <p>When done collaboratively, hypothesis-building is powerful at getting a team on the same page about what it’s doing and why. It also allows the team to be flexible — if one approach doesn’t result in the outcome you expected, you have implicit permission to change course and try something else.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-design-hypo\">How to do it\n</h2>\n<ol>\n<li>\n<p>As a team, identify and make explicit the problem you’re trying to solve. What goals or needs aren’t being met? What measurable criteria would indicate progress toward those goals?</p>\n</li>\n<li>\n<p>As a team, write out the hypothesis for the work you want to do to address the problem(s) you’re trying to solve. You may want to write broad hypotheses at the outset of a project and more specific hypotheses each sprint.</p>\n <p>\n   Here’s a common way to structure your hypothesis:\n </p>\n <p>\n   <em>We believe that doing/building/creating [this] for [this user] will result in [this outcome].</em>\n </p>\n <p>\n   <em>We’ll know we’re right when we see [this metric/signal].</em>\n </p>\n</li>\n<li>\n<p>Once you’ve formulated your hypothesis, consider the following harm prompt to help the team think about and guard against potential unintended consequences of your work.</p>\n <p>\n   <em>But, this could be harmful for [this user] if [this outcome happens].</em>\n </p>\n</li>\n<li>\n<p>Identify a user touchpoint that will allow you to test your hypothesis, such as external marketing, the homepage, a microsite, or something else. Test your hypothesis. If you learn something unexpected, refine your hypothesis, test again, and continue to work incrementally towards your goals.</p>\n</li>\n</ol>\n<h2 id=\"con-design-hypo\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"design-principles\"></a>\n    <h2><a href=\"/18f/methods/decide/design-principles/\">\n        Design principles\n    </a></h2>\n      <h2 id=\"what-design-principles\">What\n</h2>\n      <p>Written statements, generally in the form of imperatives like “Earn people’s trust,” that serve as guiding lights during decision-making.</p>\n      <h2 id=\"why-design-principles\">Why\n</h2>\n      <p>To give the team and the stakeholders a shared point of reference when negotiating next steps. Good design principles are specific to the project, not general truths, and should help teams say “no” to otherwise interesting proposals or generate ideas when they’re stuck.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-design-principals\">How to do it\n</h2>\n<ol>\n<li>Using internal documents and kickoff activities, gather terms or concepts that seem significant to project goals and organizational culture.</li>\n<li>Using existing research, list terms or concepts that seem particularly important to customers or user groups.</li>\n<li>Cluster similar terms and concepts together on a whiteboard or other writing space open to everyone in the project. Name the clusters.</li>\n<li>Ask the team and stakeholders if they would like to add, change, or edit any concepts or groups.</li>\n<li>From the groups on the board, create three to five final principles. Using evidence from partner or user research, write one to two sentences in support of each principle.</li>\n<li>Share the principles in a place accessible to the team throughout the project, and refer to them often while making decisions.</li>\n</ol>\n<h2 id=\"ex-design-principals\">Examples\n</h2>\n<ul>\n<li>18F Design Principles Guide — <a href=\"https://github.com/18F/design-principles-guide/blob/18f-pages/pages/create.md\" target=\"_blank\" rel=\"noopener\">Create</a>, <a href=\"https://github.com/18F/design-principles-guide/blob/18f-pages/pages/define.md\" target=\"_blank\" rel=\"noopener\">Define</a>, <a href=\"https://github.com/18F/design-principles-guide/blob/18f-pages/pages/usage.md\" target=\"_blank\" rel=\"noopener\">Usage</a></li>\n<li><a href=\"https://18f.gsa.gov/2016/04/08/making-more-consistent-decisions-with-design-principles-a-new-18f-guide/\" target=\"_blank\" rel=\"noopener\">Making more consistent decisions with design principles: A new 18F guide — 18F Blog</a></li>\n</ul>\n<h2 id=\"con-design-principals\">Government considerations\n</h2>\n<p>No PRA implications. Generally, no information is collected from members of the public. Even when stakeholders are members of the public, the PRA explicitly exempts direct observation and non-standardized conversation (e.g., not a survey), 5 CFR 1320.3(h)3. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"interface-audit\"></a>\n    <h2><a href=\"/18f/methods/decide/interface-audit/\">\n        Interface audit\n    </a></h2>\n      <h2 id=\"what-interface-audit\">What\n</h2>\n      <p>A listing and analysis of all the components, design patterns, and interface features of an existing website (including typography, color, graphics/illustration/icons)</p>\n      <h2 id=\"why-interface-audit\">Why\n</h2>\n      <p>To identify components that need to be revised in new versions of a website to create consistency and fill gaps. Interface audits can also help you establish and document a design system for a website.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-inter-audit\">How to do it\n</h2>\n<p>An interface audit can be conducted by an individual or in a group setting. Either way, the steps are as follows:</p>\n<ol>\n<li>Identify the website and take screenshots of all the pages you want to audit</li>\n<li>Create a checklist of aspects you want to audit on each page—for example typography, header and body copy styles, use of color, buttons, icons, etc.</li>\n<li>For each page, take notes on each aspect on your checklist.</li>\n<li>Once all pages have been audited, compare notes and identify inconsistencies (e.g., headers are inconsistently formatted, sometimes bolded, sometimes italicized).</li>\n<li>Decide how to resolve any inconsistencies by choosing one of the existing approaches found on the site (e.g., make all headers bold) or designing a new solution (e.g., make all headers a different color).</li>\n</ol>\n<p><em>Note: It’s helpful to involve developers, who will be able to advise on the feasibility of potential solutions.</em></p>\n<h2 id=\"add-inter-audit\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://bradfrost.com/blog/post/conducting-an-interface-inventory/\" target=\"_blank\" rel=\"noopener\">Conducting an interface inventory — Brad Frost</a></li>\n</ul>\n<h2 id=\"app-inter-audit\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"journey-mapping\"></a>\n    <h2><a href=\"/18f/methods/decide/journey-mapping/\">\n        Journey mapping\n    </a></h2>\n      <h2 id=\"what-journey-mapping\">What\n</h2>\n      <p>A visualization of the major interactions shaping a user’s experience of a product or service.</p>\n      <h2 id=\"why-journey-mapping\">Why\n</h2>\n      <p>To provide design teams with a bird’s-eye view of a service that helps them see the sequence of interactions that make up a user’s experience including the complexity, successes, pain points, and emotions users experience from the earliest phases of researching a product or service all the way through adoption.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-journey-mapping\">How to do it\n</h2>\n<ol>\n<li>Document the elements of the project’s design context. This includes:\n<ul>\n<li>People involved and their related goals</li>\n<li>Their behaviors in pursuit of their goals</li>\n<li>Information, devices, and services that support their behaviors</li>\n<li>Important moments in how they experience a service or major decisions they make</li>\n<li>The emotions associated with these moments or decisions</li>\n<li>Potential harms (e.g. financial penalties, anxiety, damaged reputation) associated with these moments or decisions</li>\n</ul>\n</li>\n<li>Visualize the order in which people exhibit behaviors, use information, make decisions, and feel emotions. Group elements into a table of “phases” related to the personal narrative of each <a href=\"/18f/methods/decide/personas/\">persona</a>. Identify where personas share contextual components.</li>\n<li>Discuss the map with stakeholders. Point out insights it offers. Use these insights to establish <a href=\"/18f/methods/decide/design-principles/\">design principles</a>. Think about how to collapse or accelerate a customer’s journey through the various phases. Incorporate this information into the project’s scope.</li>\n</ol>\n<h2 id=\"add-journey-mapping\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://coe.gsa.gov/2019/04/17/cx-update-9.html\" target=\"_blank\" rel=\"noopener\">3-part series on the what, why, and how of journey mapping  — GSA Customer Experience Center of Excellence</a></li>\n</ul>\n<h2 id=\"con-journey-mapping\">Government considerations\n</h2>\n<p>No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"mental-modeling\"></a>\n    <h2><a href=\"/18f/methods/decide/mental-modeling/\">\n        Mental modeling\n    </a></h2>\n      <h2 id=\"what-mental-modeling\">What\n</h2>\n      <p>A simple reference model that correlates existing and potential interfaces with user behaviors.</p>\n      <h2 id=\"why-mental-modeling\">Why\n</h2>\n      <p>To help designers anticipate how design decisions might facilitate future behaviors.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-mental-model\">How to do it\n</h2>\n<ol>\n<li>Create one three-columned table per <a href=\"/18f/methods/decide/personas/\">persona</a>. Label the columns “Past,” “Present behavior,” and “Future.”</li>\n<li>In the middle column (Present behavior), list current user behaviors and pain points broadly related to the project, one per row.</li>\n<li>In the left-hand column (Past), list the products, services, features, and/or interfaces that the user encounters as they go about what’s listed in the Present behavior column.</li>\n<li>In the right-hand column (Future), list possible products, services, features, and/or interface elements that in the future might change behaviors and pain points in the Present behavior column.</li>\n</ol>\n<h2 id=\"con-mental-model\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"personas\"></a>\n    <h2><a href=\"/18f/methods/decide/personas/\">\n        Personas\n    </a></h2>\n      <h2 id=\"what-personas\">What\n</h2>\n      <p>User archetypes based on conversations with real people.</p>\n      <h2 id=\"why-personas\">Why\n</h2>\n      <p>To ground design in reality by forcing us to consider the goals, behaviors, and pain points of the people affected by our design decisions. Unlike marketing personas based on demographics or marketability, design personas describe how someone accomplishes goals.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-personas\">How to do it\n</h2>\n<ol>\n<li>Gather research from earlier activities like <a href=\"/18f/methods/discover/contextual-inquiry/\">contextual inquiry</a> or <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">stakeholder interviews</a> in a way that’s easy to review. You can create placeholder personas without research to teach user-centered thinking, but because they’re effectively stereotypes, avoid using them for implementable design decisions.</li>\n<li>Create a set of user archetypes based on how you believe people will use your solution. These typically get titles (for example, “data administrators” rather than “those who submit data”). Review the archetypes with “who questions:” Who is included? Who is being overlooked? Who is deciding whom to include?</li>\n<li>Analyze your records for patterns as they relate to user archetypes. Specifically note frequently observed goals, motivations, behaviors, and pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized).</li>\n<li>Pair recurring goals, behaviors, pain points, and potential harms with archetypes. Give each archetype a name and a fictional account of their day. Add a photo of someone who fits the description, but ideally not an image of someone you’ve actually interviewed and who may be recognized.</li>\n<li>Link your personas to the research that inspired them. This is useful when researchers are interested in challenging the way a persona stereotypes a user.</li>\n</ol>\n<h2 id=\"ex-personas\">Example\n</h2>\n<ul>\n<li><a href=\"https://github.com/18F/federalist-design/wiki/Personas\" target=\"_blank\" rel=\"noopener\">Personas for Cloud.gov — 18F GitHub</a></li>\n</ul>\n<h2 id=\"add-personas\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://digital.gov/2017/06/20/improving-customer-experience-with-digital-personas/\" target=\"_blank\" rel=\"noopener\">Improving customer experience with digital personas — Digital.gov</a></li>\n</ul>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"service-blueprint\"></a>\n    <h2><a href=\"/18f/methods/decide/service-blueprint/\">\n        Service blueprint\n    </a></h2>\n      <h2 id=\"what-service-blueprint\">What\n</h2>\n      <p>A visual representation of the start-to-finish experience of both using and supporting the delivery of a service, including staff interactions and user experience.</p>\n      <h2 id=\"why-service-blueprint\">Why\n</h2>\n      <p>To clarify relationships between intertwined systems and processes. By communicating the full complexity of a service, service blueprints help teams find opportunities for improvement.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-service\">How to do it\n</h2>\n<ol>\n<li>Gather information on the service through desk research and  <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">interviews</a> with users, frontline staff, and support staff.</li>\n<li>Create a diagram with four rows:\n<ul>\n<li><strong>User steps</strong>: the primary action someone takes when interacting with the service</li>\n<li><strong>Frontstage actions</strong>: the online and offline interactions that users have with the service, including people, places where interactions occur, and physical or virtual objects that users interact with, like forms</li>\n<li><strong>Backstage actions</strong>: activities in the systems and processes that support the frontstage experience, but are not visible to users</li>\n<li><strong>Support processes</strong>: activities executed by the rest of the organization or external partners — such as ongoing data management or software licensing — that don’t fall into the other rows</li>\n</ul>\n</li>\n<li>Map the flow of each user interaction through the service. Note critical points and interactions in delivering the service, as well as any opportunities to handle interactions more efficiently or that would result in a better user experience.</li>\n</ol>\n<h2 id=\"ex-service\">Examples\n</h2>\n<ul>\n<li>18F created <a href=\"/18f/methods/service-blueprint-example/\">this example of a service blueprint for getting fast food</a>.</li>\n<li>Centers of Excellence and the U.S. Department of Agriculture <a href=\"https://coe.gsa.gov/2019/12/18/cx-update-17.html\" target=\"_blank\" rel=\"noopener\">created a service blueprint</a> as part of the OneUSDA ecosystem project.</li>\n</ul>\n<h2 id=\"con-service\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected directly from members of the public.</p>\n      <a id=\"site-mapping\"></a>\n    <h2><a href=\"/18f/methods/decide/site-mapping/\">\n        Site mapping\n    </a></h2>\n      <h2 id=\"what-site-mapping\">What\n</h2>\n      <p>A comprehensive rendering of how a website’s pages relate to one another.</p>\n      <h2 id=\"why-site-mapping\">Why\n</h2>\n      <p>To audit an existing website by assessing its structure and content. Site maps also help you plan and organize the contents of a new website prior to <a href=\"/18f/methods/make/wireframing/\">wireframing</a> and building it.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-site-mapping\">How to do it\n</h2>\n<ol>\n<li>List each page of a website or section.</li>\n<li>Take a screenshot of each page. Create a thumbnail for each screenshot.</li>\n<li>Print the thumbnails on individual pages if completing this exercise in person. Remote teams can use a shared whiteboard tool. Arrange the page thumbnails into a hierarchical diagram. Focus on the logical relationships between pages. If you’re evaluating an existing website, focus more on these relationships than on the URL structure. If some pages function as sub-pages to another, the site map should reflect that.</li>\n<li>Use the diagram to guide choices about things like information architecture and URL structures.</li>\n</ol>\n<h2 id=\"con-site-mapping\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"storyboarding\"></a>\n    <h2><a href=\"/18f/methods/decide/storyboarding/\">\n        Storyboarding\n    </a></h2>\n      <h2 id=\"what-storyboarding\">What\n</h2>\n      <p>A visual sequence of a specific use case or scenario, coupled with a narrative.</p>\n      <h2 id=\"why-storyboarding\">Why\n</h2>\n      <p>To visualize interactions and relationships that might exist between a user and a solution in the context of the user’s full experience.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-storyboard\">How to do it\n</h2>\n<ol>\n<li>Gather any documents that describe the different use cases or <a href=\"/18f/methods/decide/user-scenarios/\">scenarios</a> in which users will interact with your service.</li>\n<li>Sketch scenes that visually depict a user interacting with the service, including as much context as possible. For example: Are they on the move? Where are they? What else is in their environment?</li>\n<li>Annotate each scene with a description of what the user is attempting to do. Describe what general feeling or experience the team wants the user to have.</li>\n<li>Review this storyboard with the product team and stakeholders for feedback. Iterate until the storyboard represents a shared vision of the scenario and progression of scenes.</li>\n<li>Create a polished version of the storyboard if you plan to use it for future work or in other external contexts.</li>\n</ol>\n<h2 id=\"con-storyboard\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"style-tiles\"></a>\n    <h2><a href=\"/18f/methods/decide/style-tiles/\">\n        Style tiles\n    </a></h2>\n      <h2 id=\"what-style-tiles\">What\n</h2>\n      <p>A design document that contains various fonts, colors, and UI elements that communicate the visual brand direction for a website or application.</p>\n      <h2 id=\"why-style-tiles\">Why\n</h2>\n      <p>To establish a common visual language between the design team and stakeholders. It also acts as a collaboration artifact that both the design team and stakeholders can use to contribute to the final design direction.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-style-tiles\">How to do it\n</h2>\n<ol>\n<li>Gather all the feedback and information that was provided during the initial kickoff of the project.</li>\n<li>Distill the information into different directions a solution could take. Label these directions based on what kinds of interactions and brand identity they represent.</li>\n<li>Create the appropriate number of style tiles based on the defined directions, which establish the specific visual language for the different directions.</li>\n<li>Gather stakeholder feedback. Iterate on the style tiles, eventually getting down to a single style tile which will be the established visual language for the project going forward.</li>\n</ol>\n<h2 id=\"con-style-tiles\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"task-flow-analysis\"></a>\n    <h2><a href=\"/18f/methods/decide/task-flow-analysis/\">\n        Task flow analysis\n    </a></h2>\n      <h2 id=\"what-task-flow-analysis\">What\n</h2>\n      <p>A step-by-step analysis of how a user will interact with a system in order to reach a goal. This analysis is documented in a diagram that traces a user’s possible paths through sequences of tasks and decision points in pursuit of their goal. The tasks and decision points should represent steps taken by the user, as well as steps taken by the system.</p>\n      <h2 id=\"why-task-flow-analysis\">Why\n</h2>\n      <p>To validate a design team’s understanding of users’ goals, common scenarios, and tasks, and to illustrate in a solution-agnostic way the overall flow of tasks through which a user progresses to accomplish a goal.  Task flow diagrams also help surface obstacles in the way of users achieving their goal.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-task-flow\">How to do it\n</h2>\n<ol>\n<li>Based on user research, identify target users’ goals that need to be analyzed.</li>\n<li>For each goal, identify common scenarios and the tasks and decisions that the user or system will perform in each scenario. Don’t assume you and your stakeholders share the same understanding of the tasks. The idea is to make the flow of tasks explicit in the diagram, so that you can check your understanding by walking through the diagram with users (steps 4 &amp; 5).</li>\n<li>Produce a diagram that includes each task and decision point that a user might encounter on their way toward their goal. While there are several diagrammatic languages that can be used to produce task flow diagrams, the basic look is a flow chart of boxes for tasks and decision points and arrows showing directionality and dependencies among tasks. The diagram should cover the common scenarios identified in step 2.</li>\n<li>Present the diagram to a subject matter expert who knows the task(s) well enough to check for accuracy.</li>\n<li>In collaboration with users and/or subject matter experts, annotate the task flow diagram to pinpoint areas of interest, risk, or potential frustration.</li>\n</ol>\n<h2 id=\"add-task-flow\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.usability.gov/how-to-and-tools/methods/task-analysis.html\" target=\"_blank\" rel=\"noopener\">Task Analysis - Usability.gov</a></li>\n</ul>\n<h2 id=\"con-task-flow\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"user-scenarios\"></a>\n    <h2><a href=\"/18f/methods/decide/user-scenarios/\">\n        User scenarios\n    </a></h2>\n      <h2 id=\"what-user-scenarios\">What\n</h2>\n      <p>A method for telling a story about a user’s interaction with your product, service, or website, focusing on the what, how, and why.</p>\n      <h2 id=\"why-user-scenarios\">Why\n</h2>\n      <p>To communicate a design idea by telling a story about a specific interaction for a specific user. Through creating user scenarios, you’ll identify what the user’s motivations are for using your product, service, or website, as well as their expectations and goals. User scenarios help teams consider both how the same user’s needs might vary depending on their context and how a diverse group of users in the same scenario might have different needs. By constructing user scenarios, you can help the team answer questions about how accessible, inclusive, and adaptive your product, service, or website is.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-user-scenario\">How to do it\n</h2>\n<ol>\n<li>\n<p>Determine a few <a href=\"/18f/methods/decide/personas/\">personas</a> or user groups to focus on. Consider what scenario(s) might be the most critical for that user, including scenarios in which users face limited <a href=\"/18f/accessibility/\">accessibility</a>.</p>\n</li>\n<li>\n<p>For each user, list out their goals, motivations, and the context/environment in which they interact with your product, service, or website.</p>\n</li>\n<li>\n<p>Put the details you came up with in step 2 into a story format that includes the following information:</p>\n<ul>\n<li>who they are (persona or user group)</li>\n<li>why they are using your site (motivations)</li>\n<li>where they are (context)</li>\n<li>what they need to do (their goal)</li>\n<li>how they go about accomplishing the goal (tasks)</li>\n</ul>\n<p>Keep in mind, the more realistic details you add, the richer and more useful your story becomes for helping to understand your user’s behaviors.</p>\n</li>\n<li>\n<p>Share the user scenarios that you’ve written with the user group (and other relevant team members) for validation, feedback, and refinement.</p>\n</li>\n<li>\n<p>Examine your product, service, or website in light of these user scenarios and identify opportunities to make adjustments that would improve users’ experiences.</p>\n</li>\n</ol>\n<h2 id=\"con-user-scenario\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"user-stories\"></a>\n    <h2><a href=\"/18f/methods/decide/user-stories/\">\n        User stories\n    </a></h2>\n      <h2 id=\"what-user-stories\">What\n</h2>\n      <p>A short, plain-language description of a product feature or requirement written from the perspective of the user.</p>\n      <h2 id=\"why-user-stories\">Why\n</h2>\n      <p>To frame the problem we’re solving around the needs of the people who will use the product, rather than the limitations of the technology or the program or agency overseeing it. User stories help us break down a large development effort into smaller, more manageable slices so that we can track progress, plan sprints, and prioritize work around user impact. They also encourage us to talk about features in plain language and make the discussions (and solutions) more accessible.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-user-stories\">How to do it\n</h2>\n<ol>\n<li>Start by defining the project’s <a href=\"https://tech.gsa.gov/guides/glossary/#epic\" target=\"_blank\" rel=\"noopener\">epics</a>—typically the larger, high-level “themes” or bodies of work that make up the initiative.</li>\n<li>Break down each epic into pieces of work that can be independently estimated, developed, and tested. These will become your user stories.</li>\n<li>For each piece of work you identified, write a story from the user’s perspective of who they are, what they want to do, and why. User stories typically follow this template: <p>\n   <b><em>As a &lt; type of user &gt;, I want &lt; some goal &gt; so that <br> &lt; some outcome &gt;.</em></b>\n </p>\n <p>\n   <em>Note: Only make the type of user as specific as you need to. If the piece of work is needed by all your users, it’s ok to say “as a system user.” That way when it is specific (“as a first-time applicant”) it’s clear that this is a group with particular needs.</em>\n </p>\n</li>\n<li>Consider possible harms to the user, the system, or external to the system by adding a second part of the sentence: <p>\n   <b><em>…while avoiding &lt; potential negative impacts &gt; to <br> &lt; the user, the system, or external to the system &gt;.</em></b>\n </p>\n</li>\n<li>User stories can be the basis for tickets—a tool to manage and track work for the solution you’re building. These tickets should include the story, a brief description, and a list of <a href=\"/18f/agile/agile-lexicon/#how-we-talk-about-the-work\">acceptance criteria</a>.</li>\n</ol>\n<h2 id=\"add-personas\">Additional resources\n</h2>\n<ul>\n<li><a href=\"/18f/agile/\">Agile — 18F Guides</a></li>\n<li><a href=\"/18f/derisking-government-tech/principles/#principle-1-modern-software-development-practices\">Agile software development — 18F De-risking Guide</a></li>\n<li><a href=\"https://tech.gsa.gov/guides/effective_user_stories/\" target=\"_blank\" rel=\"noopener\">Writing Effective User Stories — Tech at GSA</a></li>\n<li><a href=\"https://tech.gsa.gov/guides/user_story_example/\" target=\"_blank\" rel=\"noopener\">User Story Examples — Tech at GSA</a></li>\n<li><a href=\"https://digital.gov/2015/11/27/government-product-managers-play-a-key-role-in-ux/\" target=\"_blank\" rel=\"noopener\">Government Product Managers Play a Key Role in UX — Digital.gov</a></li>\n</ul>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

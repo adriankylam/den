@@ -1,0 +1,46 @@
+// Scout is a BookStack-style wiki: shelves > books > chapters > pages. The Worker
+// renders every page from one SQLite Durable Object (Library: pages, revisions, tags,
+// FTS5 search) and keeps uploaded images and attachments in R2. Hashed browser files,
+// the shared template and the 18F seed are static assets, served without the Worker.
+// The only build step on deploy copies the shared template in (packages/web): run `node tools/build.js` and
+// commit public/assets, public/seed and src/manifest.js.
+{
+  "name": "scout",
+  "main": "src/worker.js",
+  "observability": { "enabled": true }, // Workers Logs (free tier): lets you investigate misuse
+  "compatibility_date": "2026-12-09",
+  "build": { "command": "npm run --silent web" },
+  // Serve only on the custom domain: no *.workers.dev address or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "scout.adrianlam.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    // Pages are rendered by the Worker; only versioned files skip it (see .github/kit-allow).
+    "run_worker_first": ["/*", "!/assets/*", "!/shared/*", "!/icons/*", "!/files/18f/*", "!/seed/*", "!/sw.js", "!/favicon.ico"]
+  },
+  // The whole wiki lives in one SQLite-backed Durable Object (free plan: SQLite classes
+  // only, 5 GB). No D1 database: the account is at 9 of 10.
+  "durable_objects": { "bindings": [{ "name": "LIBRARY", "class_name": "Library" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Library"] }],
+  // Ask the wiki (owner only): Workers AI, on the account's free daily allowance.
+  "ai": { "binding": "AI" },
+  // Signed-out visitors: a per-visitor limit on page renders that miss the edge cache, and a
+  // tighter one on search, export, print and table views. Namespace ids are unique across
+  // Adrian's apps (55xx = Scout).
+  "ratelimits": [
+    { "name": "PUBLIC_LIMIT", "namespace_id": "5501", "simple": { "limit": 120, "period": 60 } },
+    { "name": "HEAVY_LIMIT", "namespace_id": "5502", "simple": { "limit": 20, "period": 60 } }
+  ],
+  // FILES: uploaded images and attachments (keys files/<id>). BACKUPS: Kennel's backup
+  // bucket; Scout writes its own weekly copy there when Kennel calls ScoutBackup.backup().
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "scout-files" },
+    { "binding": "BACKUPS", "bucket_name": "kennel-backups" }
+  ],
+  // Secrets (ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL) are set in the Cloudflare
+  // dashboard, never in this repo. Keep them on deploy.
+  "keep_vars": true
+}

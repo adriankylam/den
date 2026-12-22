@@ -1,0 +1,94 @@
+{
+ "url": "/18f/methods/fundamentals/",
+ "guide": "methods",
+ "title": "Fundamentals",
+ "headings": [
+  {
+   "id": "what-compensation",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-compensation",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-compensation",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "example-compensation",
+   "level": 2,
+   "text": "Example"
+  },
+  {
+   "id": "considerations-compensation",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-privacy",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-privacy",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-privacy",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-privacy",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-privacy",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-recruiting",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-recruiting",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-recruiting",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "seek-recruiting",
+   "level": 3,
+   "text": "Seek out people who"
+  },
+  {
+   "id": "reach-recruiting",
+   "level": 3,
+   "text": "Reach them through"
+  },
+  {
+   "id": "add-usability",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-recruiting",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Foundational methods for practicing design research. Compensation What Offering usability test or user research participants compensation to encourage participation and to thank them for their time. Why Compensating participants for sharing their time and lived experience with your team often results in a more diverse, representative set of participants. Without compensation, you often end up recruiting people with a strong intrinsic interest in your website. These people may not have the same needs and experiences as a less interested pool of users. With compensation, you can encourage less interested, more representative people to participate. Phase Fundamentals How to do it Figure out what’s legal and appropriate. Consult your agency’s Office of General Counsel on options for providing compensation to encourage participation in usability testing, consistent with your agency’s authorities. The options will depend upon your agency’s authorities and the specific facts. Consider contracting for a recruiting service to help you get an effective research pool. If compensation is allowed, clearly communicate when and how participants will receive compensation. In the emails, postings, or other materials you use to recruit your participants, describe the compensation and how participants will receive it (via mail, pick up at an office, etc.). This is particularly important for “remote” research. Example Compensating research participants — TTS Handbook Government considerations No PRA implications. Even when users are present, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. If you are not working with federal government employees, you will need to observe standard precautions for archiving personally identifiable information. Privacy What Designers potentially might work with many different categories of information, across a number of different contexts. You have an obligation to steward information in a way that respects privacy. Why Designers have an obligation to respect and protect privacy. People will not honestly participate in design processes, nor make use of products and services, they do not trust. Phase Fundamentals How to do it Familiarize yourself with the Fair Information Practice Principles, a set of precepts at the heart of the U.S. Privacy Act of 1974. Consult your organization’s privacy office, which may include your general counsel, if you plan to substantially make use of information that could potentially identify specific individuals. Inform and collect the voluntary consent of anyone who participates in moderated design research. Ensure that all unmoderated forms of research (for example, web analytics) are covered by an easy-to-access privacy policy. Pay special attention to all categories of information used throughout the design process. Note contexts in which it’s not okay to share certain categories of information. Additional resources Doing research at TTS — TTS Handbook Privacy — TTS Handbook Government considerations The government’s use of information about people is subject to a number of laws and policies, including: the Privacy Act of 1974, the Federal Information Security Management Act of 2002, and the eGovernment Act of 2002. Conduct a Privacy Threshold Analysis in collaboration your agency’s privacy office whenever a design calls for the creation of a new data store (for example, a database). Ensure all collections of personally identifiable information (PII) are accompanied by a Privacy Act Notice. See, for example, GSA’s Privacy Act Notice for Design Research. Recruiting What Identifying and gathering people to interview or who will test your product. Why Recruiting people who represent your core user group is a critical and oft-overlooked part of research. Time spent with the right people using the wrong methods is better than time spent with people who aren’t your core users while using the right methods. Phase Fundamentals How to do it Seek out people who Are trying to use the thing you are working on right at that very moment. Recently tried to use the thing you are working on. Used the thing you are working on less recently. Have used something like what you are working on, and are likely to use what you are working on. Reach them through Relevant community organizations. Impromptu requests in or near the relevant environment. Your personal and professional network. The new or existing website. Existing mailing lists. Additional resources Example design research participant agreement / Ejemplo de acuerdo de participante de investigación de diseño Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "<a id=\"fundamentals\"></a>\n      <p>Foundational methods for practicing design research.</p>\n      <a id=\"compensation\"></a>\n    <h2><a href=\"/18f/methods/fundamentals/compensation/\">\n        Compensation\n    </a></h2>\n      <h2 id=\"what-compensation\">What\n</h2>\n      <p>Offering usability test or user research participants compensation to encourage participation and to thank them for their time.</p>\n      <h2 id=\"why-compensation\">Why\n</h2>\n      <p>Compensating participants for sharing their time and lived experience with your team often results in a more diverse, representative set of participants. Without compensation, you often end up recruiting people with a strong intrinsic interest in your website. These people may not have the same needs and experiences as a less interested pool of users. With compensation, you can encourage less interested, more representative people to participate.</p>\n        <h2>Phase</h2>\n        <p>Fundamentals</p>\n    <h2 id=\"how-to-compensation\">How to do it\n</h2>\n<ol>\n<li>Figure out what’s legal and appropriate. Consult your agency’s Office of General Counsel on options for providing compensation to encourage participation in usability testing, consistent with your agency’s authorities. The options will depend upon your agency’s authorities and the specific facts.</li>\n<li>Consider contracting for a recruiting service to help you get an effective research pool.</li>\n<li>If compensation is allowed, clearly communicate when and how participants will receive compensation. In the emails, postings, or other materials you use to recruit your participants, describe the compensation and how participants will receive it (via mail, pick up at an office, etc.). This is particularly important for “remote” research.</li>\n</ol>\n<h2 id=\"example-compensation\">Example\n</h2>\n<ul>\n<li><a href=\"https://handbook.tts.gsa.gov/18f/how-18f-works/research-guidelines/#compensating-user-research-participants\" target=\"_blank\" rel=\"noopener\">Compensating research participants — TTS Handbook</a></li>\n</ul>\n<h2 id=\"considerations-compensation\">Government considerations\n</h2>\n<p>No PRA implications. Even when users are present, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3.</p>\n<p>If you are not working with federal government employees, you will need to observe standard precautions for archiving personally identifiable information.</p>\n      <a id=\"privacy\"></a>\n    <h2><a href=\"/18f/methods/fundamentals/privacy/\">\n        Privacy\n    </a></h2>\n      <h2 id=\"what-privacy\">What\n</h2>\n      <p>Designers potentially might work with many different categories of information, across a number of different contexts. You have an obligation to steward information in a way that respects privacy.</p>\n      <h2 id=\"why-privacy\">Why\n</h2>\n      <p>Designers have an obligation to respect and protect privacy. People will not honestly participate in design processes, nor make use of products and services, they do not trust.</p>\n        <h2>Phase</h2>\n        <p>Fundamentals</p>\n    <h2 id=\"how-to-privacy\">How to do it\n</h2>\n<ol>\n<li>Familiarize yourself with the <a href=\"https://www.fpc.gov/resources/fipps/\" target=\"_blank\" rel=\"noopener\">Fair Information Practice Principles</a>, a set of precepts at the heart of the U.S. Privacy Act of 1974.</li>\n<li>Consult your organization’s privacy office, which may include your general counsel, if you plan to substantially make use of information that could potentially identify specific individuals.</li>\n<li>Inform and collect the voluntary consent of anyone who participates in moderated design research. Ensure that all unmoderated forms of research (for example, web analytics) are covered by an easy-to-access privacy policy.</li>\n<li>Pay special attention to all categories of information used throughout the design process. Note contexts in which it’s not okay to share certain categories of information.</li>\n</ol>\n<h2 id=\"add-privacy\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://handbook.18f.gov/research-guidelines/\" target=\"_blank\" rel=\"noopener\">Doing research at TTS — TTS Handbook</a></li>\n<li><a href=\"https://handbook.tts.gsa.gov/launching-software/privacy\" target=\"_blank\" rel=\"noopener\">Privacy — TTS Handbook</a></li>\n</ul>\n<h2 id=\"con-privacy\">Government considerations\n</h2>\n<p>The government’s use of information about people is subject to a number of laws and policies, including: <a href=\"https://www.justice.gov/opcl/overview-privacy-act-1974-2020-edition\" target=\"_blank\" rel=\"noopener\">the Privacy Act of 1974</a>, the Federal Information Security Management Act of 2002, and the eGovernment Act of 2002.</p>\n<p>Conduct a Privacy Threshold Analysis in collaboration your agency’s privacy office whenever a design calls for the creation of a new data store (for example, a database).</p>\n<p>Ensure all collections of personally identifiable information (PII) are accompanied by a Privacy Act Notice. See, for example, <a href=\"https://www.gsa.gov/reference/gsa-privacy-program/privacy-act-statement-for-design-research\" target=\"_blank\" rel=\"noopener\">GSA’s Privacy Act Notice for Design Research</a>.</p>\n      <a id=\"recruiting\"></a>\n    <h2><a href=\"/18f/methods/fundamentals/recruiting/\">\n        Recruiting\n    </a></h2>\n      <h2 id=\"what-recruiting\">What\n</h2>\n      <p>Identifying and gathering people to interview or who will test your product.</p>\n      <h2 id=\"why-recruiting\">Why\n</h2>\n      <p>Recruiting people who represent your core user group is a critical and oft-overlooked part of research. Time spent with the right people using the wrong methods is better than time spent with people who aren’t your core users while using the right methods.</p>\n        <h2>Phase</h2>\n        <p>Fundamentals</p>\n    <h2 id=\"how-recruiting\">How to do it\n</h2>\n<h3 id=\"seek-recruiting\">Seek out people who\n</h3>\n<ul>\n<li>Are trying to use the thing you are working on right at that very moment.</li>\n<li>Recently tried to use the thing you are working on.</li>\n<li>Used the thing you are working on less recently.</li>\n<li>Have used something like what you are working on, and are likely to use what you are working on.</li>\n</ul>\n<h3 id=\"reach-recruiting\">Reach them through\n</h3>\n<ul>\n<li>Relevant community organizations.</li>\n<li>Impromptu requests in or near the relevant environment.</li>\n<li>Your personal and professional network.</li>\n<li>The new or existing website.</li>\n<li>Existing mailing lists.</li>\n</ul>\n<h2 id=\"add-usability\">Additional resources\n</h2>\n<ul>\n<li><a href=\"/18f/ux-guide/participant-agreement/\">Example design research participant agreement</a> / <a href=\"/18f/ux-guide/participant-agreement-spanish/\">Ejemplo de acuerdo de participante de investigación de diseño</a></li>\n</ul>\n<h2 id=\"con-recruiting\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

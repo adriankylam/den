@@ -1,0 +1,169 @@
+{
+ "url": "/18f/methods/validate/",
+ "guide": "methods",
+ "title": "Validate",
+ "headings": [
+  {
+   "id": "what-card-sorting",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-card-sorting",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-card-sort",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "open-card-sort",
+   "level": 3,
+   "text": "Open card sort"
+  },
+  {
+   "id": "closed-card-sort",
+   "level": 3,
+   "text": "Closed card sort"
+  },
+  {
+   "id": "ex-card-sort",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "additional-resources",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-card-sort",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-content-highlighter-testing",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-content-highlighter-testing",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-content-highlighter",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-content-highlighter",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "gov-content-highlighter",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-multivariate-testing",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-multivariate-testing",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-multivariate",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-multivariate",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-success-metrics",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-success-metrics",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-metrics",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-metrics",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-metrics",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-usability-testing",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-usability-testing",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-usability",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-usability",
+   "level": 2,
+   "text": "Examples from 18F"
+  },
+  {
+   "id": "add-usability",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "government-considerations",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-visual-preference-testing",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-visual-preference-testing",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-visual-preference",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-visual-preference",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Test a design hypothesis. Card sorting What A categorization exercise in which participants divide concepts into different groups based on their understanding of those concepts. Why To gain insights from users about how to organize content in an intuitive way. Phase Validate How to do it There are two types of card sorting: open and closed. Most card sorts are performed with one user at a time, but you can also do the exercise with groups of two to three people. Open card sort Give users a collection of content represented on cards. Ask users to separate the cards into whatever categories make sense to them. Ask users to label those categories. Ask users to tell you why they grouped the cards and labeled the categories as they did. Closed card sort Give users a collection of content represented on cards. Ask users to separate the cards into a list of categories you have predefined. Ask users to tell you why they assigned cards to the categories they did. Example from 18F Research plan including card sorting from 18F’s C2 project — 18F GitHub Additional resources 18F card sort template (Figma) Government considerations No PRA implications if done as directly moderated sessions. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. Content highlighter testing What Users highlight text that they think is clear in one color. Then they highlight text they think is confusing in a different color. Why To understand which words and phrases are achieving their intended purpose. This test can help clarify how to improve the content. Phase Validate How to do it Select content: Decide on the content you want to test. Select a tool: You can conduct this test in person, on paper, or online. If conducting the test online, choose an application that allows content highlighting and one that your users are familiar with. Define what you’re testing: Determine what qualities you want to test for. You can ask users to highlight clear content and then confusing content. Or, you can ask users to highlight content that makes them feel confident and then content that makes them feel less confident. It depends on what your goals are. We’ll use clear/confusing for this example. Pick the colors: Assign a color for each quality and explain what the colors mean. For example, “Use the green highlighter for information that is clear. Use the blue highlighter for information that is confusing.” Write instructions: If conducting the test online, prepare instructions that explain how the test will work, what the colors mean, how to highlight text, and how long the test will take. Start the test: Ask the user to read the text and highlight content according to your criteria. Discuss: You can ask users to discuss their highlights during the test. This can be useful for longer pieces of content. Or, you can wait until after the highlighting to discuss. Encourage users to describe why they highlighted passages. For example, “What did you find confusing about that sentence?” Analyze results: What did users think was clear? Confusing? How did the results differ across sessions? Identify priority content improvements based on the results. Example from 18F Project: pra.digital.gov Problem: Site content was based on an internal document and not written for a public audience. The content needed to be approved by the general counsel before moving forward. Highlighter test: The content was rewritten in plain language. Two attorneys reviewed it for clarity and accuracy using the highlighter method. Both attorneys reviewed the content at the same time, sitting at the same table, with their own copies of the content and colored highlighters. They discussed legal terms and wording with each other and the content strategist. In addition to improving the content, this test allowed us to avoid a later legal review. Government considerations In general, content highlighter testing doesn’t require PRA approval. Read the PRA guidance on usability testing from the Office of Information and Regulatory Affairs (PDF). Consult the methods for recruiting and privacy for tips on getting input from the public. Multivariate testing What A test of variations to multiple sections or features of a page to see which combination of variants has the greatest effect. Different from an A/B test, which tests variation to just one section or feature. Why To incorporate different contexts, channels, or user types into addressing a user need. Situating a call to action, content section, or feature set differently can help you build a more effective whole solution from a set of partial solutions. Phase Validate How to do it Identify the call to action, content section, or feature that needs to be improved to increase conversion rates or user engagement. Develop a list of possible issues that may be hurting conversion rates or engagement. Specify in advance what you are optimizing for (possibly through design hypothesis). Design several solutions that aim to address the issues listed. Each solution should attempt to address every issue by using a unique combination of variants so each solution can be compared fairly. Use a web analytics tool that supports multivariate testing, such as Google Website Optimizer or Visual Website Optimizer, to set up the testing environment. Conduct the test for long enough to produce statistically significant results. Analyze the testing results to determine which solution produced the best conversion or engagement rates. Review the other solutions, as well, to see if there is information worth examining in with future studies. Government considerations No PRA implications. The users are not being asked questions, so the PRA does not apply. See the methods for Recruiting and Privacy for more tips on taking input from the public. Success metrics What How to measure whether your design is successful in achieving the intended outcomes. Why No matter what you’re designing (software, a service, content, etc.), you need to define what your design should enable people to do and how you’ll measure whether it performs well. Phase Validate How to do it Define the outcomes you expect when your design performs well. Invite stakeholders to brainstorm. Your outcomes may be based on your design hypotheses or user needs statements. List ways to measure whether your design is achieving expected outcomes. Consider quantitative and qualitative metrics: Quantitative metrics are numerical indicators (e.g. time on task, click-through rates). Qualitative metrics capture subjective feedback and insights (e.g. usability ratings, user satisfaction). Determine how you will collect data for each metric. This may involve user interviews, usability testing, surveys, and/or analytics. Choose metrics that are effective and measurable. Plan who will be responsible for data collection and how often metrics will be reviewed. Establish benchmarks for each metric. Benchmarks show whether the design meets peoples’ needs or should be further refined. Test your design, and evaluate success based on your measurement plan. Analyze the results against your benchmarks. Identify strengths and areas of improvement. Iterate on the design prototype. Refine metrics if necessary. Additional resources What we mean by service outcomes and measurement — gov.uk blog Focus on Impact: Setting Measures of Success — NYC Opportunity blog Government considerations Surveys of more than nine people require PRA approval. Learn more at pra.digital.gov. Direct observation and non-standardized conversations like semi-structured interviews) are not subject to PRA. Your prototype may not be the only effort being tested. People may be overwhelmed by the amount of data they’re asked to provide. Finding metrics that can be automatically collected can help relieve this burden. Usability testing What Observing users as they attempt to use a product or service while thinking out loud. Why To better understand how intuitive the team’s design is, and how adaptable it is to meeting user needs. Phase Validate How to do it Pick what you’ll test. Choose something, such as a sketch, prototype, or even a \"competitor’s product\" that might help users accomplish their goals. Plan the test. Align your team on the scenarios the test will focus on, which users should participate (and how you’ll recruit them), and which team members will moderate and observe. Prepare a usability test script. Recruit users and inform their consent. Provide a way for potential participants to sign up for the test. Pass along to participants an agreement explaining what participation will entail. Clarify any logistical expectations, such as screen sharing, and how you’ll share links or files of whatever it is you’re testing. Run the tests. Moderators should verbally confirm with the participant that it’s okay to record the test, ask participants to think outloud, and guide the participant through the session. Observers should contribute to a rolling issues log and relay any in-session questions to the moderator, refraining from interrupting the session from the participant’s point of view. Engage your team in a post-interview debrief after each test. Discuss the results. Schedule a collaborative synthesis meeting to discuss issues you observed, and any questions these tests raise concerning user needs. Conclude the meeting by determining how the team will use what it learned in service of future design decisions. main Examples from 18F Usability testing plans from 18F’s Extractive Industries Transparency Initiative project with Department of the Interior — Office of Natural Resources Revenue GitHub Additional resources Introduction to remote moderated usability testing, part 1: What and why — 18F Blog Introduction to remote moderated usability testing, part 2: How — 18F Blog Example design research participant agreement / Ejemplo de acuerdo de participante de investigación de diseño Example interview checklist Example usability test guide Example interview debrief worksheet Usability test quality heuristics Government considerations No PRA implications. First, any given usability test should involve nine or fewer users. Additionally, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. It also specifically excludes tests of knowledge or aptitude, 5 CFR 1320.3(h)7, which is essentially what a usability test tests. See the methods for Recruiting and Privacy for more tips on taking input from the public. Visual preference testing What A method that allows potential users to review and provide feedback on a solution’s visual direction. Why To align the established branding guidelines and attributes of a solution with the way end users view the overall brand and emotional feel. Phase Validate How to do it Create iterations of a style tiles or other asset that represent directions a final visual design may follow. If branding guidelines or attributes don’t exist, establish them with stakeholders beforehand. Interview participants about their reactions. Ask questions as objectively as possible. Align questions with the branding guidelines and attributes your project must incorporate. As far as possible, allow participants to provide their feedback unmoderated or at the end of your research. Compare the results of your research with the agency’s published branding guidelines and attributes. Publish the results to the complete product team and decide which direction will guide future design efforts. Government considerations No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Return to top",
+ "html": "<a id=\"validate\"></a>\n      <p>Test a design hypothesis.</p>\n      <a id=\"card-sorting\"></a>\n    <h2><a href=\"/18f/methods/validate/card-sorting/\">\n        Card sorting\n    </a></h2>\n      <h2 id=\"what-card-sorting\">What\n</h2>\n      <p>A categorization exercise in which participants divide concepts into different groups based on their understanding of those concepts.</p>\n      <h2 id=\"why-card-sorting\">Why\n</h2>\n      <p>To gain insights from users about how to organize content in an intuitive way.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-to-card-sort\">How to do it\n</h2>\n<p>There are two types of card sorting: open and closed. Most card sorts are performed with one user at a time, but you can also do the exercise with groups of two to three people.</p>\n<h3 id=\"open-card-sort\">Open card sort\n</h3>\n<ol>\n<li>Give users a collection of content represented on cards.</li>\n<li>Ask users to separate the cards into whatever categories make sense to them.</li>\n<li>Ask users to label those categories.</li>\n<li>Ask users to tell you why they grouped the cards and labeled the categories as they did.</li>\n</ol>\n<h3 id=\"closed-card-sort\">Closed card sort\n</h3>\n<ol>\n<li>Give users a collection of content represented on cards.</li>\n<li>Ask users to separate the cards into a list of categories you have predefined.</li>\n<li>Ask users to tell you why they assigned cards to the categories they did.</li>\n</ol>\n<h2 id=\"ex-card-sort\">Example from 18F\n</h2>\n<ul>\n<li><a href=\"https://github.com/18F/C2/wiki/Sprint-5:-Interaction-model-June-2016\" target=\"_blank\" rel=\"noopener\">Research plan including card sorting from 18F’s C2 project — 18F GitHub</a></li>\n</ul>\n<h2 id=\"additional-resources\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.figma.com/board/jhPXgKic2ory6wWu27XcDj/18F-Card-Sort-Template\" target=\"_blank\" rel=\"noopener\">18F card sort template (Figma)</a></li>\n</ul>\n<h2 id=\"con-card-sort\">Government considerations\n</h2>\n<p>No PRA implications if done as directly moderated sessions. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3.</p>\n      <a id=\"content-highlighter-testing\"></a>\n    <h2><a href=\"/18f/methods/validate/content-highlighter-testing/\">\n        Content highlighter testing\n    </a></h2>\n      <h2 id=\"what-content-highlighter-testing\">What\n</h2>\n      <p>Users highlight text that they think is clear in one color. Then they highlight text they think is confusing in a different color.</p>\n      <h2 id=\"why-content-highlighter-testing\">Why\n</h2>\n      <p>To understand which words and phrases are achieving their intended purpose. This test can help clarify how to improve the content.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-content-highlighter\">How to do it\n</h2>\n<ol>\n<li><strong>Select content</strong>: Decide on the content you want to test.</li>\n<li><strong>Select a tool</strong>: You can conduct this test in person, on paper, or online. If conducting the test online, choose an application that allows content highlighting and one that your users are familiar with.</li>\n<li><strong>Define what you’re testing</strong>: Determine what qualities you want to test for. You can ask users to highlight clear content and then confusing content. Or, you can ask users to highlight content that makes them feel confident and then content that makes them feel less confident. It depends on what your goals are. We’ll use clear/confusing for this example.</li>\n<li><strong>Pick the colors</strong>: Assign a color for each quality and explain what the colors mean. For example, “Use the green highlighter for information that is clear. Use the blue highlighter for information that is confusing.”</li>\n<li><strong>Write instructions</strong>: If conducting the test online, prepare instructions that explain how the test will work, what the colors mean, how to highlight text, and how long the test will take.</li>\n<li><strong>Start the test</strong>: Ask the user to read the text and highlight content according to your criteria.</li>\n<li><strong>Discuss</strong>: You can ask users to discuss their highlights during the test. This can be useful for longer pieces of content. Or, you can wait until after the highlighting to discuss. Encourage users to describe why they highlighted passages. For example, “What did you find confusing about that sentence?”</li>\n<li><strong>Analyze results</strong>: What did users think was clear? Confusing? How did the results differ across sessions? Identify priority content improvements based on the results.</li>\n</ol>\n<h2 id=\"ex-content-highlighter\">Example from 18F\n</h2>\n<ul>\n<li><strong>Project</strong>: <a href=\"https://pra.digital.gov/\" target=\"_blank\" rel=\"noopener\">pra.digital.gov</a>\n<ul>\n<li><strong>Problem</strong>: Site content was based on an internal document and not written for a public audience. The content needed to be approved by the general counsel before moving forward.</li>\n<li><strong>Highlighter test</strong>: The content was rewritten in plain language. Two attorneys reviewed it for clarity and accuracy using the highlighter method. Both attorneys reviewed the content at the same time, sitting at the same table, with their own copies of the content and colored highlighters. They discussed legal terms and wording with each other and the content strategist. In addition to improving the content, this test allowed us to avoid a later legal review.</li>\n</ul>\n</li>\n</ul>\n<h2 id=\"gov-content-highlighter\">Government considerations\n</h2>\n<p>In general, content highlighter testing doesn’t require PRA approval.</p>\n<p>Read the <a href=\"https://www.whitehouse.gov/wp-content/uploads/2024/11/PRA-Usability-Testing-Guidance-Memo.pdf\" target=\"_blank\" rel=\"noopener\">PRA guidance on usability testing from the Office of Information and Regulatory Affairs</a> (PDF). Consult the methods for <a href=\"/18f/methods/fundamentals/recruiting/\">recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">privacy</a> for tips on getting input from the public.</p>\n      <a id=\"multivariate-testing\"></a>\n    <h2><a href=\"/18f/methods/validate/multivariate-testing/\">\n        Multivariate testing\n    </a></h2>\n      <h2 id=\"what-multivariate-testing\">What\n</h2>\n      <p>A test of variations to multiple sections or features of a page to see which combination of variants has the greatest effect. Different from an A/B test, which tests variation to just one section or feature.</p>\n      <h2 id=\"why-multivariate-testing\">Why\n</h2>\n      <p>To incorporate different contexts, channels, or user types into addressing a user need. Situating a call to action, content section, or feature set differently can help you build a more effective whole solution from a set of partial solutions.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-multivariate\">How to do it\n</h2>\n<ol>\n<li>Identify the call to action, content section, or feature that needs to be improved to increase conversion rates or user engagement.</li>\n<li>Develop a list of possible issues that may be hurting conversion rates or engagement. Specify in advance what you are optimizing for (possibly through <a href=\"/18f/methods/decide/design-hypothesis/\">design hypothesis</a>).</li>\n<li>Design several solutions that aim to address the issues listed. Each solution should attempt to address every issue by using a unique combination of variants so each solution can be compared fairly.</li>\n<li>Use a web analytics tool that supports multivariate testing, such as Google Website Optimizer or Visual Website Optimizer, to set up the testing environment. Conduct the test for long enough to produce statistically significant results.</li>\n<li>Analyze the testing results to determine which solution produced the best conversion or engagement rates. Review the other solutions, as well, to see if there is information worth examining in with future studies.</li>\n</ol>\n<h2 id=\"con-multivariate\">Government considerations\n</h2>\n<p>No PRA implications. The users are not being asked questions, so the PRA does not apply. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"success-metrics\"></a>\n    <h2><a href=\"/18f/methods/validate/metrics/\">\n        Success metrics\n    </a></h2>\n      <h2 id=\"what-success-metrics\">What\n</h2>\n      <p>How to measure whether your design is successful in achieving the intended outcomes.</p>\n      <h2 id=\"why-success-metrics\">Why\n</h2>\n      <p>No matter what you’re designing (software, a service, content, etc.), you need to define what your design should enable people to do and how you’ll measure whether it performs well.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-to-metrics\">How to do it\n</h2>\n<ol>\n<li>Define the outcomes you expect when your design performs well. Invite stakeholders to brainstorm. Your outcomes may be based on your <a href=\"/18f/methods/decide/design-hypothesis/\">design hypotheses</a> or user needs statements.</li>\n<li>List ways to measure whether your design is achieving expected outcomes. Consider quantitative and qualitative metrics:\n<ol>\n<li>Quantitative metrics are numerical indicators (e.g. time on task, click-through rates).</li>\n<li>Qualitative metrics capture subjective feedback and insights (e.g. usability ratings, user satisfaction).</li>\n</ol>\n</li>\n<li>Determine how you will collect data for each metric. This may involve <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">user interviews</a>, <a href=\"/18f/methods/validate/usability-testing/\">usability testing</a>, surveys, and/or analytics. Choose metrics that are effective and measurable.</li>\n<li>Plan who will be responsible for data collection and how often metrics will be reviewed.</li>\n<li>Establish benchmarks for each metric. Benchmarks show whether the design meets peoples’ needs or should be further refined.</li>\n<li>Test your design, and evaluate success based on your measurement plan.</li>\n<li>Analyze the results against your benchmarks. Identify strengths and areas of improvement. Iterate on the design prototype. Refine metrics if necessary.</li>\n</ol>\n<h2 id=\"add-metrics\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://hodigital.blog.gov.uk/2017/08/04/what-we-mean-by-service-outcomes-and-measurement/\" target=\"_blank\" rel=\"noopener\">What we mean by service outcomes and measurement — gov.uk blog</a></li>\n<li><a href=\"https://civicservicedesign.com/focus-on-impact-setting-measures-of-success-76dd207dbaf0\" target=\"_blank\" rel=\"noopener\">Focus on Impact: Setting Measures of Success — NYC Opportunity blog</a></li>\n</ul>\n<h2 id=\"con-metrics\">Government considerations\n</h2>\n<p>Surveys of more than nine people require PRA approval. Learn more at <a href=\"https://pra.digital.gov/\" target=\"_blank\" rel=\"noopener\">pra.digital.gov</a>. Direct observation and non-standardized conversations like semi-structured <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">interviews</a>) are not subject to PRA.</p>\n<p>Your prototype may not be the only effort being tested. People may be overwhelmed by the amount of data they’re asked to provide. Finding metrics that can be automatically collected can help relieve this burden.</p>\n      <a id=\"usability-testing\"></a>\n    <h2><a href=\"/18f/methods/validate/usability-testing/\">\n        Usability testing\n    </a></h2>\n      <h2 id=\"what-usability-testing\">What\n</h2>\n      <p>Observing users as they attempt to use a product or service while thinking out loud.</p>\n      <h2 id=\"why-usability-testing\">Why\n</h2>\n      <p>To better understand how intuitive the team’s design is, and how adaptable it is to meeting user needs.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-usability\">How to do it\n</h2>\n<ol>\n<li>Pick what you’ll test. Choose something, such as a sketch, <a href=\"/18f/methods/make/prototyping/\">prototype</a>, or even a \"competitor’s product\" that might help users accomplish their goals.</li>\n<li>Plan the test. Align your team on the scenarios the test will focus on, which users should participate (and how you’ll <a href=\"/18f/methods/fundamentals/recruiting/\">recruit</a> them), and which team members will moderate and observe. Prepare a <a href=\"/18f/ux-guide/usability-test-script/\">usability test script</a>.</li>\n<li>Recruit users and inform their consent. Provide a way for potential participants to sign up for the test. Pass along to participants an <a href=\"/18f/ux-guide/participant-agreement/\">agreement</a> explaining what participation will entail. Clarify any logistical expectations, such as screen sharing, and how you’ll share links or files of whatever it is you’re testing.</li>\n<li>Run the tests. Moderators should verbally confirm with the participant that it’s okay to record the test, ask participants to think outloud, and guide the participant through the session. Observers should contribute to a rolling issues log and relay any in-session questions to the moderator, refraining from interrupting the session from the participant’s point of view. Engage your team in a <a href=\"/18f/ux-guide/interview-debrief/\">post-interview debrief</a> after each test.</li>\n<li>Discuss the results. Schedule a collaborative synthesis meeting to discuss issues you observed, and any questions these tests raise concerning user needs. Conclude the meeting by determining how the team will use what it learned in service of future design decisions.\nmain</li>\n</ol>\n<h2 id=\"ex-usability\">Examples from 18F\n</h2>\n<ul>\n<li><a href=\"https://github.com/ONRR/doi-extractives-data/blob/research/research/summary-jan2016.md\" target=\"_blank\" rel=\"noopener\">Usability testing plans from 18F’s Extractive Industries Transparency Initiative project with Department of the Interior — Office of Natural Resources Revenue GitHub</a></li>\n</ul>\n<h2 id=\"add-usability\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2018/11/14/introduction-to-remote-moderated-usability-testing-part-1/\" target=\"_blank\" rel=\"noopener\">Introduction to remote moderated usability testing, part 1: What and why — 18F Blog</a></li>\n<li><a href=\"https://18f.gsa.gov/2018/11/20/introduction-to-remote-moderated-usability-testing-part-2-how/\" target=\"_blank\" rel=\"noopener\">Introduction to remote moderated usability testing, part 2: How — 18F Blog</a></li>\n<li><a href=\"/18f/ux-guide/participant-agreement/\">Example design research participant agreement</a> / <a href=\"/18f/ux-guide/participant-agreement-spanish/\">Ejemplo de acuerdo de participante de investigación de diseño</a></li>\n<li><a href=\"/18f/ux-guide/interview-checklist/\">Example interview checklist</a></li>\n<li><a href=\"/18f/ux-guide/usability-test-script/\">Example usability test guide</a></li>\n<li><a href=\"/18f/ux-guide/interview-debrief/\">Example interview debrief worksheet</a></li>\n<li><a href=\"/18f/ux-guide/usability-test-quality-heuristics/\">Usability test quality heuristics</a></li>\n</ul>\n<h2 id=\"government-considerations\">Government considerations\n</h2>\n<p>No PRA implications. First, any given usability test should involve nine or fewer users. Additionally, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. It also specifically excludes tests of knowledge or aptitude, 5 CFR 1320.3(h)7, which is essentially what a usability test tests. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"visual-preference-testing\"></a>\n    <h2><a href=\"/18f/methods/validate/visual-preference-testing/\">\n        Visual preference testing\n    </a></h2>\n      <h2 id=\"what-visual-preference-testing\">What\n</h2>\n      <p>A method that allows potential users to review and provide feedback on a solution’s visual direction.</p>\n      <h2 id=\"why-visual-preference-testing\">Why\n</h2>\n      <p>To align the established branding guidelines and attributes of a solution with the way end users view the overall brand and emotional feel.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-visual-preference\">How to do it\n</h2>\n<ol>\n<li>Create iterations of a <a href=\"/18f/methods/decide/style-tiles/\">style tiles</a> or other asset that represent directions a final visual design may follow. If branding guidelines or attributes don’t exist, establish them with stakeholders beforehand.</li>\n<li>Interview participants about their reactions.\n<ul>\n<li>Ask questions as objectively as possible.</li>\n<li>Align questions with the branding guidelines and attributes your project must incorporate.</li>\n<li>As far as possible, allow participants to provide their feedback unmoderated or at the end of your research.</li>\n</ul>\n</li>\n<li>Compare the results of your research with the agency’s published branding guidelines and attributes.</li>\n<li>Publish the results to the complete product team and decide which direction will guide future design efforts.</li>\n</ol>\n<h2 id=\"con-visual-preference\">Government considerations\n</h2>\n<p>No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

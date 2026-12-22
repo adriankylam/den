@@ -1,0 +1,2 @@
+run-worker-first Scout renders its wiki pages in the Worker (server-rendered, readable without JavaScript); only hashed and versioned files skip it.
+ci-dry-run the workflow at the top of this repository runs it for every app

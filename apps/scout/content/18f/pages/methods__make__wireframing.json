@@ -1,0 +1,29 @@
+{
+ "url": "/18f/methods/make/wireframing/",
+ "guide": "methods",
+ "title": "Wireframing",
+ "headings": [
+  {
+   "id": "what-wireframing",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-wireframing",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-wireframe",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-wireframe",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Make Create a testable solution. What A simple visual representation of a product or service interface. Why To prioritize substance and relationships over decoration as you begin defining the solution. Wireframing also gives designers a great opportunity to start asking developers early questions about feasibility and structure. Phase Make How to do it Build preliminary blueprints that show structure, placement, and hierarchy for your product. Steer clear of font choices, color, or other elements that would distract both the researcher and the reviewer. Lightweight designs are conceptually easier to reconfigure. A few helpful tools for building wireframes are OmniGraffle and Balsamiq, which purposefully keep the wireframe looking like rough sketches. Use this opportunity to start listing what UX/UI patterns you will need. Review your wireframes with specific user scenarios and personas in mind. Can users accomplish their task with the wireframe you are sketching out? Use the wireframes to get the team’s feedback on feasibility and structure. Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Make\n      <p>Create a testable solution.</p>\n<a id=\"wireframing\"></a>\n      <h2 id=\"what-wireframing\">What\n</h2>\n      <p>A simple visual representation of a product or service interface.</p>\n      <h2 id=\"why-wireframing\">Why\n</h2>\n      <p>To prioritize substance and relationships over decoration as you begin defining the solution. Wireframing also gives designers a great opportunity to start asking developers early questions about feasibility and structure.</p>\n        <h2>Phase</h2>\n        <p>Make</p>\n    <h2 id=\"how-wireframe\">How to do it\n</h2>\n<ol>\n<li>Build preliminary blueprints that show structure, placement, and hierarchy for your product. Steer clear of font choices, color, or other elements that would distract both the researcher and the reviewer. Lightweight designs are conceptually easier to reconfigure. A few helpful tools for building wireframes are OmniGraffle and Balsamiq, which purposefully keep the wireframe looking like rough sketches.</li>\n<li>Use this opportunity to start listing what UX/UI patterns you will need.</li>\n<li>Review your wireframes with specific <a href=\"/18f/methods/decide/user-scenarios/\">user scenarios</a> and <a href=\"/18f/methods/decide/personas/\">personas</a> in mind. Can users accomplish their task with the wireframe you are sketching out?</li>\n<li>Use the wireframes to get the team’s feedback on feasibility and structure.</li>\n</ol>\n<h2 id=\"con-wireframe\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

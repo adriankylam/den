@@ -1,0 +1,29 @@
+{
+ "url": "/18f/accessibility/language/",
+ "guide": "accessibility",
+ "title": "Language",
+ "headings": [
+  {
+   "id": "testing",
+   "level": 2,
+   "text": "Testing"
+  },
+  {
+   "id": "examples",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "failure",
+   "level": 3,
+   "text": "Failure"
+  },
+  {
+   "id": "passes",
+   "level": 3,
+   "text": "Passes"
+  }
+ ],
+ "text": "Setting the language of your site allows assistive technology to interact with your content correctly. Assistive technology will read foreign languages, but it needs to know the main language of the page and when any content’s language differs from the default language for the page. Testing Open the inspector panel. Locate the main html tag. If the lang attribute isn't set to the correct language, this is a failure. Identify any content that differs from the default language. Make sure the content has its own lang attribute set with that language. Any alternate language content not set constitutes a failure. Examples Failure Sus ojos son verdes. This text is Spanish and lacks a lang attribute. Passes Sus ojos son verdes. This text passes because the lang=\"es\" attribute identifies its content as Spanish.",
+ "html": "<p>Setting the language of your site allows assistive technology to interact with your content correctly. Assistive technology will read foreign languages, but it needs to know the main language of the page and when any content’s language differs from the default language for the page.</p>\n<h2 id=\"testing\">Testing\n</h2>\n<ol>\n<li>Open the inspector panel.</li>\n<li>Locate the main <code>html</code> tag.\n<ul>\n<li><strong>If the <code>lang</code> attribute isn't set to the correct language, this is a failure.</strong></li>\n</ul>\n</li>\n<li>Identify any content that differs from the default language. Make sure the content has its own <code>lang</code> attribute set with that language.\n<ul>\n<li><strong>Any alternate language content not set constitutes a failure</strong>.</li>\n</ul>\n</li>\n</ol>\n<h2 id=\"examples\">Examples\n</h2>\n<h3 id=\"failure\">Failure\n</h3>\n<p>Sus ojos son verdes.</p>\n<blockquote>\n<p>This text is Spanish and lacks a <code>lang</code> attribute.</p>\n</blockquote>\n<h3 id=\"passes\">Passes\n</h3>\n<p>Sus ojos son verdes.</p>\n<blockquote>\n<p>This text passes because the <code>lang=\"es\"</code> attribute identifies its content as Spanish.</p>\n</blockquote>"
+}

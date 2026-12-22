@@ -1,0 +1,66 @@
+# Pages keep Cache-Control no-transform (11 Dec 2026): without it Cloudflare's Bot
+# Fight Mode injects an inline JavaScript-detections script that the CSP blocks
+# (console error). Web Analytics is off, but Bot Fight Mode can't drop that script.
+# Cloudflare Workers static assets headers. Not served as a file.
+# Scripts only from this site, plus the one inline script in /index.html (it applies
+# high contrast before first paint; its hash is below, so editing it means updating the
+# hash). Inline style attributes are allowed: the games position tiles and cards with
+# them. The only other host is adrianlam.com (shared stylesheet, app switcher,
+# page-view stats); sync talks only to this site's /api/v1/progress.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-f0/txAAdIw/oTtNWFDJoUCM9vTRgQBK5iClg2WstD7g='; style-src 'self' 'unsafe-inline' https://adrianlam.com; img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src https://adrianlam.com; connect-src 'self' https://adrianlam.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Pages and the service worker must always be checked for updates. Pages also send
+# no-transform so Cloudflare doesn't inject its own Web Analytics script (the CSP would
+# block it; the shared beacon is the only analytics).
+/
+  Cache-Control: no-cache, no-transform
+/index.html
+  Cache-Control: no-cache, no-transform
+/2048/
+  Cache-Control: no-cache, no-transform
+/sudoku/
+  Cache-Control: no-cache, no-transform
+/letters/
+  Cache-Control: no-cache, no-transform
+/nonograms/
+  Cache-Control: no-cache, no-transform
+/minesweeper/
+  Cache-Control: no-cache, no-transform
+/solitaire/
+  Cache-Control: no-cache, no-transform
+/mahjong/
+  Cache-Control: no-cache, no-transform
+/sw.js
+  Cache-Control: no-cache
+
+# These paths only hold files with a version in their name or path, so
+# browsers can keep them for a year.
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/2048/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/sudoku/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/letters/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/nonograms/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/minesweeper/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/solitaire/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/mahjong/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/shared/*
+  Cache-Control: public, max-age=31536000, immutable
+/common/*
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+/manifest.v10.webmanifest
+  Cache-Control: public, max-age=31536000, immutable

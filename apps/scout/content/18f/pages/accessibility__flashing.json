@@ -1,0 +1,24 @@
+{
+ "url": "/18f/accessibility/flashing/",
+ "guide": "accessibility",
+ "title": "Flashing",
+ "headings": [
+  {
+   "id": "testing",
+   "level": 2,
+   "text": "Testing"
+  },
+  {
+   "id": "examples",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "fails",
+   "level": 3,
+   "text": "Fails"
+  }
+ ],
+ "text": "Flashing is generally a bad idea. It can cause all sorts of issues, from seizures to motion sickness. If you absolutely must have a flashing element there are a few things to consider. Testing Failure at any step constitutes a 508 compliance issue Look for elements that contain flashing Scrolling or blinking text Scrolling or blinking page elements Videos that contain flickering or flashing GIFs that contain flickering or flashing Check if you can determine the frequency of \"flashing.\" Check that the rate of flashing is less than 3 Hz (3 times a second), or scroll delay is set to >= 400. Examples Fails This text is blinking Failure: This blinking text fails because the rate of flashing can't be determined and its greater than 3 Hz.",
+ "html": "<p>Flashing is generally a bad idea. It can cause all sorts of issues, from seizures to motion sickness. If you absolutely must have a flashing element there are a few things to consider.</p>\n<h2 id=\"testing\">Testing\n</h2>\n<ul>\n<li>Failure at any step constitutes a 508 compliance issue</li>\n</ul>\n<ol>\n<li>Look for elements that contain flashing\n<ul>\n<li>Scrolling or blinking text</li>\n<li>Scrolling or blinking page elements</li>\n<li>Videos that contain flickering or flashing</li>\n<li>GIFs that contain flickering or flashing</li>\n</ul>\n</li>\n<li>Check if you can determine the frequency of \"flashing.\"</li>\n<li>Check that the rate of flashing is less than 3 Hz (3 times a second), or scroll delay is set to &gt;= 400.</li>\n</ol>\n<h2 id=\"examples\">Examples\n</h2>\n<h3 id=\"fails\">Fails\n</h3>\n<p>\nThis text is blinking</p>\n<blockquote>\n<p><em><strong>Failure:</strong></em> This blinking text fails because the rate of flashing can't be determined and its greater than 3 Hz.</p>\n</blockquote>"
+}

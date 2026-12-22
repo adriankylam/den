@@ -1,0 +1,29 @@
+{
+ "url": "/18f/accessibility/iframes/",
+ "guide": "accessibility",
+ "title": "Inline frames (iframes)",
+ "headings": [
+  {
+   "id": "testing",
+   "level": 2,
+   "text": "Testing"
+  },
+  {
+   "id": "examples",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "failures",
+   "level": 3,
+   "text": "Failures"
+  },
+  {
+   "id": "passes",
+   "level": 3,
+   "text": "Passes"
+  }
+ ],
+ "text": "When using iframes, it’s important that all content contained in them is accessible. Testing Identify all iframes on a page. Using the keyboard, navigate to each iframe to ensure content is accessible. Check the title or name attribute of each iframe for a description of the content. Examples Failures ▶ Watch the video <iframe src=\"../iframeform/\"></iframe> This iframe doesn’t have a title or name. ▶ Watch the video <iframe src=\"../iframeform/\" name='Provide an address form'></iframe> This name isn’t correct. Passes ▶ Provide Name Form <iframe src=\"../iframeform/\" title='Provide Name Form'></iframe> Correct title is provided. This would also pass if this information was in a name attribute.",
+ "html": "<p>When using <code>iframe</code>s, it’s important that all content contained in them is accessible.</p>\n<h2 id=\"testing\">Testing\n</h2>\n<ol>\n<li>Identify all <code>iframe</code>s on a page.</li>\n<li>Using the keyboard, navigate to each <code>iframe</code> to ensure content is accessible.</li>\n<li>Check the <code>title</code> or <code>name</code> attribute of each <code>iframe</code> for a description of the content.</li>\n</ol>\n<h2 id=\"examples\">Examples\n</h2>\n<h3 id=\"failures\">Failures\n</h3>\n<p><a href=\"https://guides.18f.gov/accessibility/iframeform/\" target=\"_blank\" rel=\"noopener\">▶ Watch the video</a></p>\n<pre><code>&lt;iframe src=\"../iframeform/\"&gt;&lt;/iframe&gt;</code></pre>\n<blockquote>\n<p>This <code>iframe</code> doesn’t have a <code>title</code> or <code>name</code>.</p>\n</blockquote>\n<p><a href=\"https://guides.18f.gov/accessibility/iframeform/\" target=\"_blank\" rel=\"noopener\">▶ Watch the video</a></p>\n<pre><code>&lt;iframe src=\"../iframeform/\" name='Provide an address form'&gt;&lt;/iframe&gt;</code></pre>\n<blockquote>\n<p>This <code>name</code> isn’t correct.</p>\n</blockquote>\n<h3 id=\"passes\">Passes\n</h3>\n<p><a href=\"https://guides.18f.gov/accessibility/iframeform/\" target=\"_blank\" rel=\"noopener\">▶ Provide Name Form</a></p>\n<pre><code>&lt;iframe src=\"../iframeform/\" title='Provide Name Form'&gt;&lt;/iframe&gt;</code></pre>\n<blockquote>\n<p>Correct <code>title</code> is provided. This would also pass if this information was in a <code>name</code> attribute.</p>\n</blockquote>"
+}

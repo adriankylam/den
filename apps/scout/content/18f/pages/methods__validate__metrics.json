@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/validate/metrics/",
+ "guide": "methods",
+ "title": "Success metrics",
+ "headings": [
+  {
+   "id": "what-success-metrics",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-success-metrics",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-metrics",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-metrics",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-metrics",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Validate Test a design hypothesis. What How to measure whether your design is successful in achieving the intended outcomes. Why No matter what you’re designing (software, a service, content, etc.), you need to define what your design should enable people to do and how you’ll measure whether it performs well. Phase Validate How to do it Define the outcomes you expect when your design performs well. Invite stakeholders to brainstorm. Your outcomes may be based on your design hypotheses or user needs statements. List ways to measure whether your design is achieving expected outcomes. Consider quantitative and qualitative metrics: Quantitative metrics are numerical indicators (e.g. time on task, click-through rates). Qualitative metrics capture subjective feedback and insights (e.g. usability ratings, user satisfaction). Determine how you will collect data for each metric. This may involve user interviews, usability testing, surveys, and/or analytics. Choose metrics that are effective and measurable. Plan who will be responsible for data collection and how often metrics will be reviewed. Establish benchmarks for each metric. Benchmarks show whether the design meets peoples’ needs or should be further refined. Test your design, and evaluate success based on your measurement plan. Analyze the results against your benchmarks. Identify strengths and areas of improvement. Iterate on the design prototype. Refine metrics if necessary. Additional resources What we mean by service outcomes and measurement — gov.uk blog Focus on Impact: Setting Measures of Success — NYC Opportunity blog Government considerations Surveys of more than nine people require PRA approval. Learn more at pra.digital.gov. Direct observation and non-standardized conversations like semi-structured interviews) are not subject to PRA. Your prototype may not be the only effort being tested. People may be overwhelmed by the amount of data they’re asked to provide. Finding metrics that can be automatically collected can help relieve this burden. Return to top",
+ "html": "Validate\n      <p>Test a design hypothesis.</p>\n<a id=\"success-metrics\"></a>\n      <h2 id=\"what-success-metrics\">What\n</h2>\n      <p>How to measure whether your design is successful in achieving the intended outcomes.</p>\n      <h2 id=\"why-success-metrics\">Why\n</h2>\n      <p>No matter what you’re designing (software, a service, content, etc.), you need to define what your design should enable people to do and how you’ll measure whether it performs well.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-to-metrics\">How to do it\n</h2>\n<ol>\n<li>Define the outcomes you expect when your design performs well. Invite stakeholders to brainstorm. Your outcomes may be based on your <a href=\"/18f/methods/decide/design-hypothesis/\">design hypotheses</a> or user needs statements.</li>\n<li>List ways to measure whether your design is achieving expected outcomes. Consider quantitative and qualitative metrics:\n<ol>\n<li>Quantitative metrics are numerical indicators (e.g. time on task, click-through rates).</li>\n<li>Qualitative metrics capture subjective feedback and insights (e.g. usability ratings, user satisfaction).</li>\n</ol>\n</li>\n<li>Determine how you will collect data for each metric. This may involve <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">user interviews</a>, <a href=\"/18f/methods/validate/usability-testing/\">usability testing</a>, surveys, and/or analytics. Choose metrics that are effective and measurable.</li>\n<li>Plan who will be responsible for data collection and how often metrics will be reviewed.</li>\n<li>Establish benchmarks for each metric. Benchmarks show whether the design meets peoples’ needs or should be further refined.</li>\n<li>Test your design, and evaluate success based on your measurement plan.</li>\n<li>Analyze the results against your benchmarks. Identify strengths and areas of improvement. Iterate on the design prototype. Refine metrics if necessary.</li>\n</ol>\n<h2 id=\"add-metrics\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://hodigital.blog.gov.uk/2017/08/04/what-we-mean-by-service-outcomes-and-measurement/\" target=\"_blank\" rel=\"noopener\">What we mean by service outcomes and measurement — gov.uk blog</a></li>\n<li><a href=\"https://civicservicedesign.com/focus-on-impact-setting-measures-of-success-76dd207dbaf0\" target=\"_blank\" rel=\"noopener\">Focus on Impact: Setting Measures of Success — NYC Opportunity blog</a></li>\n</ul>\n<h2 id=\"con-metrics\">Government considerations\n</h2>\n<p>Surveys of more than nine people require PRA approval. Learn more at <a href=\"https://pra.digital.gov/\" target=\"_blank\" rel=\"noopener\">pra.digital.gov</a>. Direct observation and non-standardized conversations like semi-structured <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">interviews</a>) are not subject to PRA.</p>\n<p>Your prototype may not be the only effort being tested. People may be overwhelmed by the amount of data they’re asked to provide. Finding metrics that can be automatically collected can help relieve this burden.</p>\n  <a href=\"#\">Return to top</a>"
+}

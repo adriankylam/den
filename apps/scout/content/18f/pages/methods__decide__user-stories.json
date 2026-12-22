@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/decide/user-stories/",
+ "guide": "methods",
+ "title": "User stories",
+ "headings": [
+  {
+   "id": "what-user-stories",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-user-stories",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-user-stories",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-personas",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A short, plain-language description of a product feature or requirement written from the perspective of the user. Why To frame the problem we’re solving around the needs of the people who will use the product, rather than the limitations of the technology or the program or agency overseeing it. User stories help us break down a large development effort into smaller, more manageable slices so that we can track progress, plan sprints, and prioritize work around user impact. They also encourage us to talk about features in plain language and make the discussions (and solutions) more accessible. Phase Decide How to do it Start by defining the project’s epics—typically the larger, high-level “themes” or bodies of work that make up the initiative. Break down each epic into pieces of work that can be independently estimated, developed, and tested. These will become your user stories. For each piece of work you identified, write a story from the user’s perspective of who they are, what they want to do, and why. User stories typically follow this template: As a < type of user >, I want < some goal > so that < some outcome >. Note: Only make the type of user as specific as you need to. If the piece of work is needed by all your users, it’s ok to say “as a system user.” That way when it is specific (“as a first-time applicant”) it’s clear that this is a group with particular needs. Consider possible harms to the user, the system, or external to the system by adding a second part of the sentence: …while avoiding < potential negative impacts > to < the user, the system, or external to the system >. User stories can be the basis for tickets—a tool to manage and track work for the solution you’re building. These tickets should include the story, a brief description, and a list of acceptance criteria. Additional resources Agile — 18F Guides Agile software development — 18F De-risking Guide Writing Effective User Stories — Tech at GSA User Story Examples — Tech at GSA Government Product Managers Play a Key Role in UX — Digital.gov Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"user-stories\"></a>\n      <h2 id=\"what-user-stories\">What\n</h2>\n      <p>A short, plain-language description of a product feature or requirement written from the perspective of the user.</p>\n      <h2 id=\"why-user-stories\">Why\n</h2>\n      <p>To frame the problem we’re solving around the needs of the people who will use the product, rather than the limitations of the technology or the program or agency overseeing it. User stories help us break down a large development effort into smaller, more manageable slices so that we can track progress, plan sprints, and prioritize work around user impact. They also encourage us to talk about features in plain language and make the discussions (and solutions) more accessible.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-user-stories\">How to do it\n</h2>\n<ol>\n<li>Start by defining the project’s <a href=\"https://tech.gsa.gov/guides/glossary/#epic\" target=\"_blank\" rel=\"noopener\">epics</a>—typically the larger, high-level “themes” or bodies of work that make up the initiative.</li>\n<li>Break down each epic into pieces of work that can be independently estimated, developed, and tested. These will become your user stories.</li>\n<li>For each piece of work you identified, write a story from the user’s perspective of who they are, what they want to do, and why. User stories typically follow this template: <p>\n   <b><em>As a &lt; type of user &gt;, I want &lt; some goal &gt; so that <br> &lt; some outcome &gt;.</em></b>\n </p>\n <p>\n   <em>Note: Only make the type of user as specific as you need to. If the piece of work is needed by all your users, it’s ok to say “as a system user.” That way when it is specific (“as a first-time applicant”) it’s clear that this is a group with particular needs.</em>\n </p>\n</li>\n<li>Consider possible harms to the user, the system, or external to the system by adding a second part of the sentence: <p>\n   <b><em>…while avoiding &lt; potential negative impacts &gt; to <br> &lt; the user, the system, or external to the system &gt;.</em></b>\n </p>\n</li>\n<li>User stories can be the basis for tickets—a tool to manage and track work for the solution you’re building. These tickets should include the story, a brief description, and a list of <a href=\"/18f/agile/agile-lexicon/#how-we-talk-about-the-work\">acceptance criteria</a>.</li>\n</ol>\n<h2 id=\"add-personas\">Additional resources\n</h2>\n<ul>\n<li><a href=\"/18f/agile/\">Agile — 18F Guides</a></li>\n<li><a href=\"/18f/derisking-government-tech/principles/#principle-1-modern-software-development-practices\">Agile software development — 18F De-risking Guide</a></li>\n<li><a href=\"https://tech.gsa.gov/guides/effective_user_stories/\" target=\"_blank\" rel=\"noopener\">Writing Effective User Stories — Tech at GSA</a></li>\n<li><a href=\"https://tech.gsa.gov/guides/user_story_example/\" target=\"_blank\" rel=\"noopener\">User Story Examples — Tech at GSA</a></li>\n<li><a href=\"https://digital.gov/2015/11/27/government-product-managers-play-a-key-role-in-ux/\" target=\"_blank\" rel=\"noopener\">Government Product Managers Play a Key Role in UX — Digital.gov</a></li>\n</ul>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

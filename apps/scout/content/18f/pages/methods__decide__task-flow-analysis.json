@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/decide/task-flow-analysis/",
+ "guide": "methods",
+ "title": "Task flow analysis",
+ "headings": [
+  {
+   "id": "what-task-flow-analysis",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-task-flow-analysis",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-task-flow",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-task-flow",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-task-flow",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A step-by-step analysis of how a user will interact with a system in order to reach a goal. This analysis is documented in a diagram that traces a user’s possible paths through sequences of tasks and decision points in pursuit of their goal. The tasks and decision points should represent steps taken by the user, as well as steps taken by the system. Why To validate a design team’s understanding of users’ goals, common scenarios, and tasks, and to illustrate in a solution-agnostic way the overall flow of tasks through which a user progresses to accomplish a goal. Task flow diagrams also help surface obstacles in the way of users achieving their goal. Phase Decide How to do it Based on user research, identify target users’ goals that need to be analyzed. For each goal, identify common scenarios and the tasks and decisions that the user or system will perform in each scenario. Don’t assume you and your stakeholders share the same understanding of the tasks. The idea is to make the flow of tasks explicit in the diagram, so that you can check your understanding by walking through the diagram with users (steps 4 & 5). Produce a diagram that includes each task and decision point that a user might encounter on their way toward their goal. While there are several diagrammatic languages that can be used to produce task flow diagrams, the basic look is a flow chart of boxes for tasks and decision points and arrows showing directionality and dependencies among tasks. The diagram should cover the common scenarios identified in step 2. Present the diagram to a subject matter expert who knows the task(s) well enough to check for accuracy. In collaboration with users and/or subject matter experts, annotate the task flow diagram to pinpoint areas of interest, risk, or potential frustration. Additional resources Task Analysis - Usability.gov Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"task-flow-analysis\"></a>\n      <h2 id=\"what-task-flow-analysis\">What\n</h2>\n      <p>A step-by-step analysis of how a user will interact with a system in order to reach a goal. This analysis is documented in a diagram that traces a user’s possible paths through sequences of tasks and decision points in pursuit of their goal. The tasks and decision points should represent steps taken by the user, as well as steps taken by the system.</p>\n      <h2 id=\"why-task-flow-analysis\">Why\n</h2>\n      <p>To validate a design team’s understanding of users’ goals, common scenarios, and tasks, and to illustrate in a solution-agnostic way the overall flow of tasks through which a user progresses to accomplish a goal.  Task flow diagrams also help surface obstacles in the way of users achieving their goal.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-task-flow\">How to do it\n</h2>\n<ol>\n<li>Based on user research, identify target users’ goals that need to be analyzed.</li>\n<li>For each goal, identify common scenarios and the tasks and decisions that the user or system will perform in each scenario. Don’t assume you and your stakeholders share the same understanding of the tasks. The idea is to make the flow of tasks explicit in the diagram, so that you can check your understanding by walking through the diagram with users (steps 4 &amp; 5).</li>\n<li>Produce a diagram that includes each task and decision point that a user might encounter on their way toward their goal. While there are several diagrammatic languages that can be used to produce task flow diagrams, the basic look is a flow chart of boxes for tasks and decision points and arrows showing directionality and dependencies among tasks. The diagram should cover the common scenarios identified in step 2.</li>\n<li>Present the diagram to a subject matter expert who knows the task(s) well enough to check for accuracy.</li>\n<li>In collaboration with users and/or subject matter experts, annotate the task flow diagram to pinpoint areas of interest, risk, or potential frustration.</li>\n</ol>\n<h2 id=\"add-task-flow\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.usability.gov/how-to-and-tools/methods/task-analysis.html\" target=\"_blank\" rel=\"noopener\">Task Analysis - Usability.gov</a></li>\n</ul>\n<h2 id=\"con-task-flow\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

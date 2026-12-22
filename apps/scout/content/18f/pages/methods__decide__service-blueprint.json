@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/decide/service-blueprint/",
+ "guide": "methods",
+ "title": "Service blueprint",
+ "headings": [
+  {
+   "id": "what-service-blueprint",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-service-blueprint",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-service",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-service",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "con-service",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A visual representation of the start-to-finish experience of both using and supporting the delivery of a service, including staff interactions and user experience. Why To clarify relationships between intertwined systems and processes. By communicating the full complexity of a service, service blueprints help teams find opportunities for improvement. Phase Decide How to do it Gather information on the service through desk research and interviews with users, frontline staff, and support staff. Create a diagram with four rows: User steps: the primary action someone takes when interacting with the service Frontstage actions: the online and offline interactions that users have with the service, including people, places where interactions occur, and physical or virtual objects that users interact with, like forms Backstage actions: activities in the systems and processes that support the frontstage experience, but are not visible to users Support processes: activities executed by the rest of the organization or external partners — such as ongoing data management or software licensing — that don’t fall into the other rows Map the flow of each user interaction through the service. Note critical points and interactions in delivering the service, as well as any opportunities to handle interactions more efficiently or that would result in a better user experience. Examples 18F created this example of a service blueprint for getting fast food. Centers of Excellence and the U.S. Department of Agriculture created a service blueprint as part of the OneUSDA ecosystem project. Government considerations No PRA implications. No information is collected directly from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"service-blueprint\"></a>\n      <h2 id=\"what-service-blueprint\">What\n</h2>\n      <p>A visual representation of the start-to-finish experience of both using and supporting the delivery of a service, including staff interactions and user experience.</p>\n      <h2 id=\"why-service-blueprint\">Why\n</h2>\n      <p>To clarify relationships between intertwined systems and processes. By communicating the full complexity of a service, service blueprints help teams find opportunities for improvement.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-service\">How to do it\n</h2>\n<ol>\n<li>Gather information on the service through desk research and  <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">interviews</a> with users, frontline staff, and support staff.</li>\n<li>Create a diagram with four rows:\n<ul>\n<li><strong>User steps</strong>: the primary action someone takes when interacting with the service</li>\n<li><strong>Frontstage actions</strong>: the online and offline interactions that users have with the service, including people, places where interactions occur, and physical or virtual objects that users interact with, like forms</li>\n<li><strong>Backstage actions</strong>: activities in the systems and processes that support the frontstage experience, but are not visible to users</li>\n<li><strong>Support processes</strong>: activities executed by the rest of the organization or external partners — such as ongoing data management or software licensing — that don’t fall into the other rows</li>\n</ul>\n</li>\n<li>Map the flow of each user interaction through the service. Note critical points and interactions in delivering the service, as well as any opportunities to handle interactions more efficiently or that would result in a better user experience.</li>\n</ol>\n<h2 id=\"ex-service\">Examples\n</h2>\n<ul>\n<li>18F created <a href=\"/18f/methods/service-blueprint-example/\">this example of a service blueprint for getting fast food</a>.</li>\n<li>Centers of Excellence and the U.S. Department of Agriculture <a href=\"https://coe.gsa.gov/2019/12/18/cx-update-17.html\" target=\"_blank\" rel=\"noopener\">created a service blueprint</a> as part of the OneUSDA ecosystem project.</li>\n</ul>\n<h2 id=\"con-service\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected directly from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

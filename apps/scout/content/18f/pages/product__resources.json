@@ -1,0 +1,24 @@
+{
+ "url": "/18f/product/resources/",
+ "guide": "product",
+ "title": "Resources",
+ "headings": [
+  {
+   "id": "product-management-in-government",
+   "level": 2,
+   "text": "Product management in government"
+  },
+  {
+   "id": "general",
+   "level": 2,
+   "text": "General"
+  },
+  {
+   "id": "guides",
+   "level": 2,
+   "text": "Guides"
+  }
+ ],
+ "text": "Several resources are provided on specific topics within this guide to provide additional context, templates, and examples of doing the work. Some of these resources are available only to staff of GSA (General Services Administration) or TTS (Technology Transformation Services), and these are indicated by a lock icon (). In addition to the resources provided in each section, here are more general resources related to product management at 18F that you may find helpful. Product management in government Digital.gov’s guide to product management USDS on “The importance of product management in government” General 18F / TTS Handbook Getting started at TTS: Your first 90 days 18F Project Catalog 18F Project Resources Library 18F Methods Checklist of requirements for federal government websites USDS Playbook Guides Project Start Guide 18F De-risking Government Technology Guide 18F User Experience Design Guide 18F Content Guide TTS Engineering Guide Front-end practices 18F Analytics standards 18F Accessibility Guide Agile Principles and 18F Practices Before You Ship: TTS guide to launching software",
+ "html": "<p>Several resources are provided on specific topics within this guide to provide additional context, templates, and examples of doing the work. Some of these resources are available only to staff of GSA (General Services Administration) or TTS (Technology Transformation Services), and these are indicated by a lock icon ().</p>\n<p>In addition to the resources provided in each section, here are more general resources related to product management at 18F that you may find helpful.</p>\n<h2 id=\"product-management-in-government\">Product management in government\n</h2>\n<ul>\n<li><a href=\"https://digital.gov/topics/product-management/\" target=\"_blank\" rel=\"noopener\">Digital.gov’s guide to product management</a></li>\n<li><a href=\"https://medium.com/the-u-s-digital-service/the-importance-of-product-management-in-government-b59933d01874\" target=\"_blank\" rel=\"noopener\">USDS on “The importance of product management in government”</a></li>\n</ul>\n<h2 id=\"general\">General\n</h2>\n<ul>\n<li><a href=\"https://handbook.tts.gsa.gov/\" target=\"_blank\" rel=\"noopener\">18F / TTS Handbook</a></li>\n<li><a href=\"https://handbook.tts.gsa.gov/getting-started/\" target=\"_blank\" rel=\"noopener\">Getting started at TTS: Your first 90 days</a></li>\n<li><a href=\"https://airtable.com/shru3CtqBATnV6zDP/tblcaK7gQ9d62Ll1p\" target=\"_blank\" rel=\"noopener\">18F Project Catalog</a></li>\n<li><a href=\"https://airtable.com/shr6fVT6bvANRe5LI\" target=\"_blank\" rel=\"noopener\">18F Project Resources Library</a></li>\n<li><a href=\"/18f/methods/\">18F Methods</a></li>\n<li><a href=\"https://digital.gov/resources/checklist-of-requirements-for-federal-digital-services/\" target=\"_blank\" rel=\"noopener\">Checklist of requirements for federal government websites</a></li>\n<li><a href=\"https://playbook.cio.gov/\" target=\"_blank\" rel=\"noopener\">USDS Playbook</a></li>\n</ul>\n<h2 id=\"guides\">Guides\n</h2>\n<ul>\n<li><a href=\"https://docs.google.com/document/d/1jFGksReKrt2PY_QVe7fj1aOCcyjHlGPf5hkKgv7nuMA/edit?pli=1#\" target=\"_blank\" rel=\"noopener\">Project Start Guide</a></li>\n<li><a href=\"/18f/derisking-government-tech/\">18F De-risking Government Technology Guide</a></li>\n<li><a href=\"/18f/ux-guide/\">18F User Experience Design Guide</a></li>\n<li><a href=\"/18f/content-guide/\">18F Content Guide</a></li>\n<li><a href=\"/18f/engineering/our-approach/frontend/\">TTS Engineering Guide Front-end practices</a></li>\n<li><a href=\"https://github.com/18F/analytics-standards/\" target=\"_blank\" rel=\"noopener\">18F Analytics standards</a></li>\n<li><a href=\"/18f/accessibility/\">18F Accessibility Guide</a></li>\n<li><a href=\"/18f/agile/\">Agile Principles and 18F Practices</a></li>\n<li><a href=\"https://before-you-ship.18f.gov/\" target=\"_blank\" rel=\"noopener\">Before You Ship: TTS guide to launching software</a></li>\n</ul>"
+}

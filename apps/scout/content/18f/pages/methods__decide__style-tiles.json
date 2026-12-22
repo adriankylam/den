@@ -1,0 +1,29 @@
+{
+ "url": "/18f/methods/decide/style-tiles/",
+ "guide": "methods",
+ "title": "Style tiles",
+ "headings": [
+  {
+   "id": "what-style-tiles",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-style-tiles",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-style-tiles",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-style-tiles",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A design document that contains various fonts, colors, and UI elements that communicate the visual brand direction for a website or application. Why To establish a common visual language between the design team and stakeholders. It also acts as a collaboration artifact that both the design team and stakeholders can use to contribute to the final design direction. Phase Decide How to do it Gather all the feedback and information that was provided during the initial kickoff of the project. Distill the information into different directions a solution could take. Label these directions based on what kinds of interactions and brand identity they represent. Create the appropriate number of style tiles based on the defined directions, which establish the specific visual language for the different directions. Gather stakeholder feedback. Iterate on the style tiles, eventually getting down to a single style tile which will be the established visual language for the project going forward. Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"style-tiles\"></a>\n      <h2 id=\"what-style-tiles\">What\n</h2>\n      <p>A design document that contains various fonts, colors, and UI elements that communicate the visual brand direction for a website or application.</p>\n      <h2 id=\"why-style-tiles\">Why\n</h2>\n      <p>To establish a common visual language between the design team and stakeholders. It also acts as a collaboration artifact that both the design team and stakeholders can use to contribute to the final design direction.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-style-tiles\">How to do it\n</h2>\n<ol>\n<li>Gather all the feedback and information that was provided during the initial kickoff of the project.</li>\n<li>Distill the information into different directions a solution could take. Label these directions based on what kinds of interactions and brand identity they represent.</li>\n<li>Create the appropriate number of style tiles based on the defined directions, which establish the specific visual language for the different directions.</li>\n<li>Gather stakeholder feedback. Iterate on the style tiles, eventually getting down to a single style tile which will be the established visual language for the project going forward.</li>\n</ol>\n<h2 id=\"con-style-tiles\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

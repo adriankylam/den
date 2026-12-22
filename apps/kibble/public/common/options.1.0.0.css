@@ -1,0 +1,143 @@
+/* Kibble options panel 1.0.0 (see options.1.0.0.js). Loaded after each
+   game's stylesheet and game-head.*.css; everything is under dialog.kgo so it
+   wins over the games' own dialog rules without touching their other
+   dialogs. Colours come from shared/mini.*.css.
+
+   Desktop and tablet: a popover under the gear. The script sets --kgo-top,
+   --kgo-right and --kgo-max from the gear's position.
+   Phone (640px or less): a bottom sheet. */
+
+dialog.kgo {
+  position: fixed; inset: auto; margin: 0;
+  top: var(--kgo-top, 64px); right: var(--kgo-right, 12px);
+  width: min(440px, calc(100vw - 24px)); max-width: none;
+  max-height: var(--kgo-max, calc(100dvh - 76px));
+  padding: 0; border: 1px solid var(--mini-line); border-radius: 14px;
+  overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+  background: var(--mini-bg, #fff); color: var(--mini-text);
+  font-family: var(--mini-font); text-align: left;
+  box-shadow: 0 16px 40px rgb(15 23 42 / .22), 0 2px 6px rgb(15 23 42 / .08);
+  transform-origin: top right;
+}
+dialog.kgo[open] { animation: kgo-pop .14s ease-out; }
+dialog.kgo::backdrop { background: rgb(15 23 42 / .14); }
+dialog.kgo:focus { outline: none; }
+@keyframes kgo-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@keyframes kgo-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { dialog.kgo[open] { animation: none; } }
+
+dialog.kgo *, dialog.kgo *::before, dialog.kgo *::after { box-sizing: border-box; }
+dialog.kgo .dlg { padding: 0 18px 18px; margin: 0; }
+
+/* The title row stays put while the rows scroll under it. */
+dialog.kgo .dlg-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 -18px; padding: 12px 10px 10px 18px;
+  background: var(--mini-bg, #fff); border-bottom: 1px solid var(--mini-line);
+}
+dialog.kgo .dlg-head h2 { margin: 0; font: 700 17px/1.3 var(--mini-font); color: var(--mini-text); }
+dialog.kgo .dlg-head .icon-btn {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 9px; background: none; color: var(--mini-muted); cursor: pointer;
+}
+dialog.kgo .dlg-head .icon-btn:hover { background: var(--mini-surface); color: var(--mini-text); }
+dialog.kgo .dlg-head .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+dialog.kgo .kgo-grip { display: none; }
+
+dialog.kgo h3 {
+  margin: 18px 0 2px; padding: 0; font: 700 11.5px/1.4 var(--mini-font);
+  text-transform: uppercase; letter-spacing: .07em; color: var(--mini-muted);
+}
+dialog.kgo .dlg > h3:first-of-type, dialog.kgo .dlg-head + .kgo-section > h3:first-child { margin-top: 14px; }
+dialog.kgo .dlg p { line-height: 1.45; }
+
+/* Rows: label and hint on the left, the control on the right. A control too
+   wide for the row drops under the label instead of squashing it. */
+dialog.kgo .setting {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 16px; padding: 11px 0; margin: 0;
+  border-top: 1px solid var(--mini-line); cursor: default;
+}
+dialog.kgo label.setting { cursor: pointer; }
+dialog.kgo h3 + .setting { border-top: 0; }
+dialog.kgo .setting[hidden] { display: none; }
+dialog.kgo .setting > span:first-child { flex: 1 1 150px; min-width: 0; }
+dialog.kgo .setting b { display: block; font: 600 15px/1.3 var(--mini-font); color: var(--mini-text); }
+dialog.kgo .setting small { display: block; margin-top: 2px; font: 400 13px/1.35 var(--mini-font); color: var(--mini-muted); }
+dialog.kgo .setting > :last-child:not(:first-child) { flex: none; margin-left: auto; }
+dialog.kgo .setting > .kgo-copy { margin-left: auto; margin-right: -10px; }
+dialog.kgo .kgo-ctl { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+dialog.kgo .setting input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; margin: 0;
+  width: 44px; height: 26px; border-radius: 999px; background: var(--mini-line); cursor: pointer;
+  transition: background .2s; border: 0;
+}
+dialog.kgo .setting input[type="checkbox"]::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .2s;
+}
+dialog.kgo .setting input[type="checkbox"]:checked { background: var(--mini-accent); }
+dialog.kgo .setting input[type="checkbox"]:checked::after { transform: translateX(18px); }
+dialog.kgo .setting input[type="checkbox"]:disabled { opacity: .5; cursor: not-allowed; }
+dialog.kgo input:focus-visible, dialog.kgo select:focus-visible, dialog.kgo .btn:focus-visible, dialog.kgo .icon-btn:focus-visible {
+  outline: 2px solid var(--mini-accent); outline-offset: 2px;
+}
+
+dialog.kgo .seg {
+  display: inline-flex; flex-wrap: wrap; flex: none; gap: 2px; padding: 3px;
+  border: 1px solid var(--mini-line); border-radius: 10px; background: var(--mini-surface);
+}
+dialog.kgo .seg label { position: relative; margin: 0; }
+dialog.kgo .seg input { position: absolute; opacity: 0; pointer-events: none; margin: 0; }
+dialog.kgo .seg span {
+  display: block; padding: 5px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+  font: 600 13.5px/1.4 var(--mini-font); color: var(--mini-muted);
+}
+dialog.kgo .seg span:hover { color: var(--mini-text); }
+dialog.kgo .seg input:checked + span { background: var(--mini-accent); color: var(--mini-accent-text); }
+dialog.kgo .seg input:focus-visible + span { outline: 2px solid var(--mini-accent); outline-offset: 1px; }
+dialog.kgo .kgo-swatches { gap: 6px; padding: 4px; }
+dialog.kgo .kgo-swatches span { width: 26px; height: 26px; padding: 0; border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+dialog.kgo .kgo-swatches input:checked + span { box-shadow: 0 0 0 2px var(--mini-bg, #fff), 0 0 0 4px var(--mini-text); }
+
+dialog.kgo .btn, dialog.kgo select.btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; margin: 0;
+  min-height: 34px; padding: 6px 14px; border: 1px solid var(--mini-line); border-radius: 9px;
+  background: var(--mini-surface); color: var(--mini-text); cursor: pointer; text-decoration: none;
+  font: 600 14px/1.3 var(--mini-font); width: auto;
+}
+dialog.kgo .btn:hover { border-color: var(--mini-accent); }
+dialog.kgo select.btn { padding-right: 10px; max-width: 220px; }
+dialog.kgo .btn.kgo-danger { color: #c62828; }
+@media (prefers-color-scheme: dark) { dialog.kgo .btn.kgo-danger { color: #ff8a80; } }
+:root[data-theme="dark"] dialog.kgo .btn.kgo-danger { color: #ff8a80; }
+:root[data-theme="light"] dialog.kgo .btn.kgo-danger { color: #c62828; }
+
+/* Phones: a bottom sheet with a grab handle, swiped down to close. */
+@media (max-width: 640px) {
+  dialog.kgo {
+    top: auto; right: 0; bottom: 0; left: 0; width: 100%;
+    max-height: min(88dvh, calc(100dvh - 48px));
+    border-width: 1px 0 0; border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -10px 40px rgb(15 23 42 / .25);
+    scrollbar-gutter: auto;
+  }
+  dialog.kgo[open] { animation: kgo-up .22s cubic-bezier(.2, .8, .2, 1); }
+  dialog.kgo.kgo-dragging { transition: none; }
+  dialog.kgo:not(.kgo-dragging) { transition: transform .18s ease-out; }
+  dialog.kgo::backdrop { background: rgb(15 23 42 / .4); }
+  dialog.kgo .dlg { padding: 0 16px 20px; }
+  dialog.kgo .dlg-head { margin: 0 -16px; padding: 18px 8px 8px 16px; touch-action: none; }
+  dialog.kgo .kgo-grip {
+    display: block; position: sticky; top: 0; z-index: 3; height: 0; width: 100%;
+    margin: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none;
+  }
+  dialog.kgo .kgo-grip::before {
+    content: ""; position: absolute; left: 50%; top: 7px; width: 40px; height: 5px; margin-left: -20px;
+    border-radius: 3px; background: var(--mini-line);
+  }
+  dialog.kgo .setting { padding: 12px 0; }
+}

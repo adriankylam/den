@@ -1,0 +1,29 @@
+{
+ "url": "/18f/accessibility/landmarks/",
+ "guide": "accessibility",
+ "title": "Landmarks",
+ "headings": [
+  {
+   "id": "testing",
+   "level": 2,
+   "text": "Testing"
+  },
+  {
+   "id": "examples",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "html5",
+   "level": 3,
+   "text": "HTML5"
+  },
+  {
+   "id": "html4",
+   "level": 3,
+   "text": "HTML4"
+  }
+ ],
+ "text": "All elements on a page should be contained in a landmark element. This helps users of AT quickly navigate a page. HTML5 provides built in landmark elements such as main, nav, aside, header, footer. When using HTML5 elements, don't define role. When using HTML4 use ARIA role on divs to define landmark elements such as role=\"main\". Testing Identify content in the source code Check that all rendered content is contained by a landmark element Examples HTML5 <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <title>Sample page</title> </head> <body> <header> <h1>Site Name</h1> </header> <nav> <ul> <li>Home</li> <li><a href=\"./otherpage/\">Other Page</a></li> </ul> </nav> <main> <article>Here's an article</article> </main> <footer>Footer</footer> </body> </html> HTML4 <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\"> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <title>Sample page</title> </head> <body> <div role='banner' id='header'> <h1>Site Name</h1> </div> <div role='navigation' id='main-nav'> <ul> <li>Home</li> <li><a href=\"./otherpage/\">Other Page</a></li> </ul> </div> <div role=\"main\"> <div>Here's an article</div> </div> <div role='contentinfo'>Footer</div> </body> </html>",
+ "html": "<p>All elements on a page should be contained in a landmark element. This helps users of AT quickly navigate a page. HTML5 provides built in landmark elements such as <code>main</code>, <code>nav</code>, <code>aside</code>, <code>header</code>, <code>footer</code>. When using HTML5 elements, don't define role.</p>\n<p>When using HTML4 use ARIA role on divs to define landmark elements such as <code>role=\"main\"</code>.</p>\n<h2 id=\"testing\">Testing\n</h2>\n<ol>\n<li>Identify content in the source code</li>\n<li>Check that all rendered content is contained by a landmark element</li>\n</ol>\n<h2 id=\"examples\">Examples\n</h2>\n<h3 id=\"html5\">HTML5\n</h3>\n<pre><code>&lt;!DOCTYPE html&gt;\n&lt;html lang=\"en\"&gt;\n  &lt;head&gt;\n    &lt;meta charset=\"UTF-8\"&gt;\n    &lt;title&gt;Sample page&lt;/title&gt;\n  &lt;/head&gt;\n  &lt;body&gt;\n    &lt;header&gt;\n      &lt;h1&gt;Site Name&lt;/h1&gt;\n    &lt;/header&gt;\n    &lt;nav&gt;\n      &lt;ul&gt;\n        &lt;li&gt;Home&lt;/li&gt;\n        &lt;li&gt;&lt;a href=\"./otherpage/\"&gt;Other Page&lt;/a&gt;&lt;/li&gt;\n      &lt;/ul&gt;\n    &lt;/nav&gt;\n    &lt;main&gt;\n      &lt;article&gt;Here's an article&lt;/article&gt;\n    &lt;/main&gt;\n    &lt;footer&gt;Footer&lt;/footer&gt;\n  &lt;/body&gt;\n&lt;/html&gt;</code></pre>\n<h3 id=\"html4\">HTML4\n</h3>\n<pre><code>&lt;!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\n        \"http://www.w3.org/TR/html4/strict.dtd\"&gt;\n&lt;html lang=\"en\"&gt;\n  &lt;head&gt;\n    &lt;meta charset=\"UTF-8\"&gt;\n    &lt;title&gt;Sample page&lt;/title&gt;\n  &lt;/head&gt;\n  &lt;body&gt;\n    &lt;div role='banner' id='header'&gt;\n      &lt;h1&gt;Site Name&lt;/h1&gt;\n    &lt;/div&gt;\n    &lt;div role='navigation' id='main-nav'&gt;\n      &lt;ul&gt;\n        &lt;li&gt;Home&lt;/li&gt;\n        &lt;li&gt;&lt;a href=\"./otherpage/\"&gt;Other Page&lt;/a&gt;&lt;/li&gt;\n      &lt;/ul&gt;\n    &lt;/div&gt;\n    &lt;div role=\"main\"&gt;\n      &lt;div&gt;Here's an article&lt;/div&gt;\n    &lt;/div&gt;\n    &lt;div role='contentinfo'&gt;Footer&lt;/div&gt;\n  &lt;/body&gt;\n&lt;/html&gt;</code></pre>"
+}

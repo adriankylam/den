@@ -1,0 +1,29 @@
+{
+ "url": "/18f/methods/discover/five-whys/",
+ "guide": "methods",
+ "title": "Five whys",
+ "headings": [
+  {
+   "id": "what-five-whys",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-five-whys",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-five-whys",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-five-whys",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Discover Build a greater understanding of your problem and the people it impacts. What An iterative process for identifying the root cause of a problem by posing the question “Why?” at least five times to help separate symptoms from causes. Why To identify the root cause(s) of an issue or problem. Phase Discover How to do it Select a particular issue or problem from your user research to investigate further. This could be the most commonly occurring problem or a problem that has been prioritized by the team. Ask why the problem occurred and write down an answer. Repeat this process another four times, building off of the previous response each time to drill down to a root cause. As you probe, make sure you remain sensistive to the emotional response of the interviewee. Sometimes asking why multiple times can cause the interviewee to feel frustrated or defensive if they don’t feel as if they are being heard. See example below: Starting problem: “We didn’t meet our goal for public feedback during the open comment period.” Why? “Not enough people submitted comments.” Why? “Not enough people made it to the comment submission form.” Why? “The comment submission form was hard to find.” Why? “The link to the comment submission form was buried on the page.” Why? “We didn’t formulate and publish a call to action to submit comments.” After getting to a root cause, frame or reframe your problem solving approach to address it (e.g., “how might we create a call to action for comment submission?”). Note: You may ask “why” more or less than five times during this process. The purpose of this exercise is to help identify what is the root cause. Ask “why” as many times as needed to get to what you think the root cause is, while keeping the mental cost of the interviewee in mind. Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Discover\n      <p>Build a greater understanding of your problem and the people it impacts.</p>\n<a id=\"five-whys\"></a>\n      <h2 id=\"what-five-whys\">What\n</h2>\n      <p>An iterative process for identifying the root cause of a problem by posing the question “Why?” at least five times to help separate symptoms from causes.</p>\n      <h2 id=\"why-five-whys\">Why\n</h2>\n      <p>To identify the root cause(s) of an issue or problem.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-five-whys\">How to do it\n</h2>\n<p>Select a particular issue or problem from your user research to investigate further. This could be the most commonly occurring problem or a problem that has been prioritized by the team.\nAsk why the problem occurred and write down an answer. Repeat this process another four times, building off of the previous response each time to drill down to a root cause. As you probe, make sure you remain sensistive to the emotional response of the interviewee. Sometimes asking why multiple times can cause the interviewee to feel frustrated or defensive if they don’t feel as if they are being heard. See example below:</p>\n<p>Starting problem: “We didn’t meet our goal for public feedback during the open comment period.”</p>\n<ol>\n<li><em>Why?</em><br>\n“Not enough people submitted comments.”</li>\n<li><em>Why?</em><br>\n“Not enough people made it to the comment submission form.”</li>\n<li><em>Why?</em><br>\n“The comment submission form was hard to find.”</li>\n<li><em>Why?</em><br>\n“The link to the comment submission form was buried on the page.”</li>\n<li><em>Why?</em><br>\n“We didn’t formulate and publish a call to action to submit comments.”</li>\n</ol>\n<p>After getting to a root cause, frame or reframe your problem solving approach to address it (e.g., “how might we create a call to action for comment submission?”).</p>\n<p><em>Note: You may ask “why” more or less than five times during this process. The purpose of this exercise is to help identify what is the root cause.  Ask “why” as many times as needed to get to what you think the root cause is, while keeping the mental cost of the interviewee in mind.</em></p>\n<h2 id=\"con-five-whys\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

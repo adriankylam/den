@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/discover/system-map/",
+ "guide": "methods",
+ "title": "System map",
+ "headings": [
+  {
+   "id": "what-system-map",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-system-map",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-system-map",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-system-map",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-system-map",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Discover Build a greater understanding of your problem and the people it impacts. What A diagram that shows how different factors and forces affect a given system. This is unlike journey maps or service blueprints, which visualize specific services. Why Mapping complex patterns can help us build consensus and identify opportunities. Maps can also be used to onboard new team members and inform product decisions. Phase Discover How to do it Choose a sketching app or gather pen and paper. Identify the problem you want to focus on and the specific questions you want to visualize in a system. For example, what health food options currently exist in a community? Identify the people affected by this problem. Invite them to engage in the following steps. Identify data sources to create your system map. Your sources may come from engaging with people most affected by the problem, looking at secondary data, or conducting other qualitative research. Draw arrows between the different parts of your system to identify how they’re connected. Reflect on specific areas to examine more closely. What questions come up? What gaps do you see? Share the map with others and invite them to add to it. Include people affected by the problem, key stakeholders, and subject matter experts. Update the map as you learn more about the problem. Additional resources The VA Community Playbook, pages 12 and 13, The Department of Veterans Affairs Example systems map, gov.uk An introductory systems thinking toolkit for civil servants, gov.uk A brief overview of systems mapping, gov.uk Government considerations No PRA implications. Even when users are present, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. If you are not working with federal government employees, you will need to observe standard precautions for archiving personally identifiable information. Return to top",
+ "html": "Discover\n      <p>Build a greater understanding of your problem and the people it impacts.</p>\n<a id=\"system-map\"></a>\n      <h2 id=\"what-system-map\">What\n</h2>\n      <p>A diagram that shows how different factors and forces affect a given system. This is unlike journey maps or service blueprints, which visualize specific services.</p>\n      <h2 id=\"why-system-map\">Why\n</h2>\n      <p>Mapping complex patterns can help us build consensus and identify opportunities. Maps can also be used to onboard new team members and inform product decisions.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-system-map\">How to do it\n</h2>\n<ol>\n<li>Choose a sketching app or gather pen and paper.</li>\n<li>Identify the problem you want to focus on and the specific questions you want to visualize in a system. For example, what health food options currently exist in a community?</li>\n<li>Identify the people affected by this problem. Invite them to engage in the following steps.</li>\n<li>Identify data sources to create your system map. Your sources may come from engaging with people most affected by the problem, looking at secondary data, or conducting other qualitative research.</li>\n<li>Draw arrows between the different parts of your system to identify how they’re connected.</li>\n<li>Reflect on specific areas to examine more closely. What questions come up? What gaps do you see?</li>\n<li>Share the map with others and invite them to add to it. Include people affected by the problem, key stakeholders, and subject matter experts.</li>\n<li>Update the map as you learn more about the problem.</li>\n</ol>\n<h2 id=\"add-system-map\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://department.va.gov/veterans-experience/wp-content/uploads/sites/2/2024/06/Community-Playbook_update_508_FINAL.pdf\" target=\"_blank\" rel=\"noopener\">The VA Community Playbook</a>, pages 12 and 13, The Department of Veterans Affairs</li>\n<li><a href=\"https://www.gov.uk/government/publications/systems-thinking-for-civil-servants/toolkit#iterative-and-cyclical-flow-of-the-toolkit\" target=\"_blank\" rel=\"noopener\">Example systems map</a>, gov.uk</li>\n<li><a href=\"https://www.gov.uk/government/publications/systems-thinking-for-civil-servants/toolkit#introduction-to-systems-thinking\" target=\"_blank\" rel=\"noopener\">An introductory systems thinking toolkit for civil servants</a>, gov.uk</li>\n<li><a href=\"https://mojdigital.blog.gov.uk/2020/06/02/systems-mapping-a-brief-overview-of-what-why-and-how-part-1/\" target=\"_blank\" rel=\"noopener\">A brief overview of systems mapping</a>, gov.uk</li>\n</ul>\n<h2 id=\"con-system-map\">Government considerations\n</h2>\n<p>No PRA implications. Even when users are present, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3.\nIf you are not working with federal government employees, you will need to observe standard precautions for archiving personally identifiable information.</p>\n  <a href=\"#\">Return to top</a>"
+}

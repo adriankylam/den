@@ -1,0 +1,7 @@
+.wrangler/
+node_modules/
+.dev.vars*
+.DS_Store
+# Put here by npm run web, from packages/web
+public/shared/
+.github/mini-shared.sha256

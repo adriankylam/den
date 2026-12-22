@@ -1,0 +1,39 @@
+{
+ "url": "/18f/methods/decide/personas/",
+ "guide": "methods",
+ "title": "Personas",
+ "headings": [
+  {
+   "id": "what-personas",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-personas",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-personas",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-personas",
+   "level": 2,
+   "text": "Example"
+  },
+  {
+   "id": "add-personas",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What User archetypes based on conversations with real people. Why To ground design in reality by forcing us to consider the goals, behaviors, and pain points of the people affected by our design decisions. Unlike marketing personas based on demographics or marketability, design personas describe how someone accomplishes goals. Phase Decide How to do it Gather research from earlier activities like contextual inquiry or stakeholder interviews in a way that’s easy to review. You can create placeholder personas without research to teach user-centered thinking, but because they’re effectively stereotypes, avoid using them for implementable design decisions. Create a set of user archetypes based on how you believe people will use your solution. These typically get titles (for example, “data administrators” rather than “those who submit data”). Review the archetypes with “who questions:” Who is included? Who is being overlooked? Who is deciding whom to include? Analyze your records for patterns as they relate to user archetypes. Specifically note frequently observed goals, motivations, behaviors, and pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized). Pair recurring goals, behaviors, pain points, and potential harms with archetypes. Give each archetype a name and a fictional account of their day. Add a photo of someone who fits the description, but ideally not an image of someone you’ve actually interviewed and who may be recognized. Link your personas to the research that inspired them. This is useful when researchers are interested in challenging the way a persona stereotypes a user. Example Personas for Cloud.gov — 18F GitHub Additional resources Improving customer experience with digital personas — Digital.gov Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"personas\"></a>\n      <h2 id=\"what-personas\">What\n</h2>\n      <p>User archetypes based on conversations with real people.</p>\n      <h2 id=\"why-personas\">Why\n</h2>\n      <p>To ground design in reality by forcing us to consider the goals, behaviors, and pain points of the people affected by our design decisions. Unlike marketing personas based on demographics or marketability, design personas describe how someone accomplishes goals.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-personas\">How to do it\n</h2>\n<ol>\n<li>Gather research from earlier activities like <a href=\"/18f/methods/discover/contextual-inquiry/\">contextual inquiry</a> or <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">stakeholder interviews</a> in a way that’s easy to review. You can create placeholder personas without research to teach user-centered thinking, but because they’re effectively stereotypes, avoid using them for implementable design decisions.</li>\n<li>Create a set of user archetypes based on how you believe people will use your solution. These typically get titles (for example, “data administrators” rather than “those who submit data”). Review the archetypes with “who questions:” Who is included? Who is being overlooked? Who is deciding whom to include?</li>\n<li>Analyze your records for patterns as they relate to user archetypes. Specifically note frequently observed goals, motivations, behaviors, and pain points, and potential harms (e.g. lack of consent, physical danger, being retraumatized).</li>\n<li>Pair recurring goals, behaviors, pain points, and potential harms with archetypes. Give each archetype a name and a fictional account of their day. Add a photo of someone who fits the description, but ideally not an image of someone you’ve actually interviewed and who may be recognized.</li>\n<li>Link your personas to the research that inspired them. This is useful when researchers are interested in challenging the way a persona stereotypes a user.</li>\n</ol>\n<h2 id=\"ex-personas\">Example\n</h2>\n<ul>\n<li><a href=\"https://github.com/18F/federalist-design/wiki/Personas\" target=\"_blank\" rel=\"noopener\">Personas for Cloud.gov — 18F GitHub</a></li>\n</ul>\n<h2 id=\"add-personas\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://digital.gov/2017/06/20/improving-customer-experience-with-digital-personas/\" target=\"_blank\" rel=\"noopener\">Improving customer experience with digital personas — Digital.gov</a></li>\n</ul>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

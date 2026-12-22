@@ -1,0 +1,29 @@
+{
+ "url": "/18f/methods/decide/storyboarding/",
+ "guide": "methods",
+ "title": "Storyboarding",
+ "headings": [
+  {
+   "id": "what-storyboarding",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-storyboarding",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-storyboard",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-storyboard",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A visual sequence of a specific use case or scenario, coupled with a narrative. Why To visualize interactions and relationships that might exist between a user and a solution in the context of the user’s full experience. Phase Decide How to do it Gather any documents that describe the different use cases or scenarios in which users will interact with your service. Sketch scenes that visually depict a user interacting with the service, including as much context as possible. For example: Are they on the move? Where are they? What else is in their environment? Annotate each scene with a description of what the user is attempting to do. Describe what general feeling or experience the team wants the user to have. Review this storyboard with the product team and stakeholders for feedback. Iterate until the storyboard represents a shared vision of the scenario and progression of scenes. Create a polished version of the storyboard if you plan to use it for future work or in other external contexts. Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"storyboarding\"></a>\n      <h2 id=\"what-storyboarding\">What\n</h2>\n      <p>A visual sequence of a specific use case or scenario, coupled with a narrative.</p>\n      <h2 id=\"why-storyboarding\">Why\n</h2>\n      <p>To visualize interactions and relationships that might exist between a user and a solution in the context of the user’s full experience.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-storyboard\">How to do it\n</h2>\n<ol>\n<li>Gather any documents that describe the different use cases or <a href=\"/18f/methods/decide/user-scenarios/\">scenarios</a> in which users will interact with your service.</li>\n<li>Sketch scenes that visually depict a user interacting with the service, including as much context as possible. For example: Are they on the move? Where are they? What else is in their environment?</li>\n<li>Annotate each scene with a description of what the user is attempting to do. Describe what general feeling or experience the team wants the user to have.</li>\n<li>Review this storyboard with the product team and stakeholders for feedback. Iterate until the storyboard represents a shared vision of the scenario and progression of scenes.</li>\n<li>Create a polished version of the storyboard if you plan to use it for future work or in other external contexts.</li>\n</ol>\n<h2 id=\"con-storyboard\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

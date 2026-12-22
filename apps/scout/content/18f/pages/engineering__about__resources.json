@@ -1,0 +1,14 @@
+{
+ "url": "/18f/engineering/about/resources/",
+ "guide": "engineering",
+ "title": "Resources",
+ "headings": [
+  {
+   "id": "related-links",
+   "level": 2,
+   "text": "Related links"
+  }
+ ],
+ "text": "This guide evolved from work spearheaded by the 18F Engineering Chapter and the 18F Front-End Guild, with additional content adapted from the Consumer Financial Protection Bureau (CFPB). Related links Launching software at TTS 18F De-risking Government Technology Guide Agile Principles and 18F Practices 18F guide to Consulting Engineering 18F Engineering Field Guide U.S. Web Design System Cloud.gov Production-ready guide Login.gov Identity Playbook Digital.gov Guides and Resources GSA Tech Guides",
+ "html": "<p>This guide evolved from work spearheaded by the 18F Engineering Chapter and the 18F Front-End Guild, with additional content adapted from the <a href=\"https://github.com/cfpb/development/\" target=\"_blank\" rel=\"noopener\">Consumer Financial Protection Bureau (CFPB)</a>.</p>\n<h2 id=\"related-links\">Related links\n</h2>\n<ul>\n<li><a href=\"https://handbook.tts.gsa.gov/#launching-software\" target=\"_blank\" rel=\"noopener\">Launching software at TTS</a></li>\n<li><a href=\"/18f/derisking-government-tech/\">18F De-risking Government Technology Guide</a></li>\n<li><a href=\"/18f/agile/\">Agile Principles and 18F Practices</a></li>\n<li><a href=\"https://handbook.tts.gsa.gov/18f/projects-partners/consulting-engineering-guide/\" target=\"_blank\" rel=\"noopener\">18F guide to Consulting Engineering</a></li>\n<li><a href=\"https://docs.google.com/document/d/1ipYaMx2oyuI4RUMdiDgIG1Q4BiiWZn6cVXp6-RcMFjI\" target=\"_blank\" rel=\"noopener\">18F Engineering Field Guide</a></li>\n<li><a href=\"https://designsystem.digital.gov/\" target=\"_blank\" rel=\"noopener\">U.S. Web Design System</a></li>\n<li><a href=\"https://cloud.gov/docs/deployment/production-ready/\" target=\"_blank\" rel=\"noopener\">Cloud.gov Production-ready guide</a></li>\n<li><a href=\"https://login.gov/playbook/\" target=\"_blank\" rel=\"noopener\">Login.gov Identity Playbook</a></li>\n<li><a href=\"https://digital.gov/resources/\" target=\"_blank\" rel=\"noopener\">Digital.gov Guides and Resources</a></li>\n<li><a href=\"https://tech.gsa.gov/guides\" target=\"_blank\" rel=\"noopener\">GSA Tech Guides</a></li>\n</ul>"
+}

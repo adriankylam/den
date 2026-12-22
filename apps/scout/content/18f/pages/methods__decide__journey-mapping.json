@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/decide/journey-mapping/",
+ "guide": "methods",
+ "title": "Journey mapping",
+ "headings": [
+  {
+   "id": "what-journey-mapping",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-journey-mapping",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-journey-mapping",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-journey-mapping",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-journey-mapping",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A visualization of the major interactions shaping a user’s experience of a product or service. Why To provide design teams with a bird’s-eye view of a service that helps them see the sequence of interactions that make up a user’s experience including the complexity, successes, pain points, and emotions users experience from the earliest phases of researching a product or service all the way through adoption. Phase Decide How to do it Document the elements of the project’s design context. This includes: People involved and their related goals Their behaviors in pursuit of their goals Information, devices, and services that support their behaviors Important moments in how they experience a service or major decisions they make The emotions associated with these moments or decisions Potential harms (e.g. financial penalties, anxiety, damaged reputation) associated with these moments or decisions Visualize the order in which people exhibit behaviors, use information, make decisions, and feel emotions. Group elements into a table of “phases” related to the personal narrative of each persona. Identify where personas share contextual components. Discuss the map with stakeholders. Point out insights it offers. Use these insights to establish design principles. Think about how to collapse or accelerate a customer’s journey through the various phases. Incorporate this information into the project’s scope. Additional resources 3-part series on the what, why, and how of journey mapping — GSA Customer Experience Center of Excellence Government considerations No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"journey-mapping\"></a>\n      <h2 id=\"what-journey-mapping\">What\n</h2>\n      <p>A visualization of the major interactions shaping a user’s experience of a product or service.</p>\n      <h2 id=\"why-journey-mapping\">Why\n</h2>\n      <p>To provide design teams with a bird’s-eye view of a service that helps them see the sequence of interactions that make up a user’s experience including the complexity, successes, pain points, and emotions users experience from the earliest phases of researching a product or service all the way through adoption.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-journey-mapping\">How to do it\n</h2>\n<ol>\n<li>Document the elements of the project’s design context. This includes:\n<ul>\n<li>People involved and their related goals</li>\n<li>Their behaviors in pursuit of their goals</li>\n<li>Information, devices, and services that support their behaviors</li>\n<li>Important moments in how they experience a service or major decisions they make</li>\n<li>The emotions associated with these moments or decisions</li>\n<li>Potential harms (e.g. financial penalties, anxiety, damaged reputation) associated with these moments or decisions</li>\n</ul>\n</li>\n<li>Visualize the order in which people exhibit behaviors, use information, make decisions, and feel emotions. Group elements into a table of “phases” related to the personal narrative of each <a href=\"/18f/methods/decide/personas/\">persona</a>. Identify where personas share contextual components.</li>\n<li>Discuss the map with stakeholders. Point out insights it offers. Use these insights to establish <a href=\"/18f/methods/decide/design-principles/\">design principles</a>. Think about how to collapse or accelerate a customer’s journey through the various phases. Incorporate this information into the project’s scope.</li>\n</ol>\n<h2 id=\"add-journey-mapping\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://coe.gsa.gov/2019/04/17/cx-update-9.html\" target=\"_blank\" rel=\"noopener\">3-part series on the what, why, and how of journey mapping  — GSA Customer Experience Center of Excellence</a></li>\n</ul>\n<h2 id=\"con-journey-mapping\">Government considerations\n</h2>\n<p>No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

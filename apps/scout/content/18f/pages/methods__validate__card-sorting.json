@@ -1,0 +1,49 @@
+{
+ "url": "/18f/methods/validate/card-sorting/",
+ "guide": "methods",
+ "title": "Card sorting",
+ "headings": [
+  {
+   "id": "what-card-sorting",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-card-sorting",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-card-sort",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "open-card-sort",
+   "level": 3,
+   "text": "Open card sort"
+  },
+  {
+   "id": "closed-card-sort",
+   "level": 3,
+   "text": "Closed card sort"
+  },
+  {
+   "id": "ex-card-sort",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "additional-resources",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-card-sort",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Validate Test a design hypothesis. What A categorization exercise in which participants divide concepts into different groups based on their understanding of those concepts. Why To gain insights from users about how to organize content in an intuitive way. Phase Validate How to do it There are two types of card sorting: open and closed. Most card sorts are performed with one user at a time, but you can also do the exercise with groups of two to three people. Open card sort Give users a collection of content represented on cards. Ask users to separate the cards into whatever categories make sense to them. Ask users to label those categories. Ask users to tell you why they grouped the cards and labeled the categories as they did. Closed card sort Give users a collection of content represented on cards. Ask users to separate the cards into a list of categories you have predefined. Ask users to tell you why they assigned cards to the categories they did. Example from 18F Research plan including card sorting from 18F’s C2 project — 18F GitHub Additional resources 18F card sort template (Figma) Government considerations No PRA implications if done as directly moderated sessions. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. Return to top",
+ "html": "Validate\n      <p>Test a design hypothesis.</p>\n<a id=\"card-sorting\"></a>\n      <h2 id=\"what-card-sorting\">What\n</h2>\n      <p>A categorization exercise in which participants divide concepts into different groups based on their understanding of those concepts.</p>\n      <h2 id=\"why-card-sorting\">Why\n</h2>\n      <p>To gain insights from users about how to organize content in an intuitive way.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-to-card-sort\">How to do it\n</h2>\n<p>There are two types of card sorting: open and closed. Most card sorts are performed with one user at a time, but you can also do the exercise with groups of two to three people.</p>\n<h3 id=\"open-card-sort\">Open card sort\n</h3>\n<ol>\n<li>Give users a collection of content represented on cards.</li>\n<li>Ask users to separate the cards into whatever categories make sense to them.</li>\n<li>Ask users to label those categories.</li>\n<li>Ask users to tell you why they grouped the cards and labeled the categories as they did.</li>\n</ol>\n<h3 id=\"closed-card-sort\">Closed card sort\n</h3>\n<ol>\n<li>Give users a collection of content represented on cards.</li>\n<li>Ask users to separate the cards into a list of categories you have predefined.</li>\n<li>Ask users to tell you why they assigned cards to the categories they did.</li>\n</ol>\n<h2 id=\"ex-card-sort\">Example from 18F\n</h2>\n<ul>\n<li><a href=\"https://github.com/18F/C2/wiki/Sprint-5:-Interaction-model-June-2016\" target=\"_blank\" rel=\"noopener\">Research plan including card sorting from 18F’s C2 project — 18F GitHub</a></li>\n</ul>\n<h2 id=\"additional-resources\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.figma.com/board/jhPXgKic2ory6wWu27XcDj/18F-Card-Sort-Template\" target=\"_blank\" rel=\"noopener\">18F card sort template (Figma)</a></li>\n</ul>\n<h2 id=\"con-card-sort\">Government considerations\n</h2>\n<p>No PRA implications if done as directly moderated sessions. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3.</p>\n  <a href=\"#\">Return to top</a>"
+}

@@ -1,0 +1,14 @@
+{
+ "url": "/18f/accessibility/css/",
+ "guide": "accessibility",
+ "title": "CSS dependence",
+ "headings": [
+  {
+   "id": "testing",
+   "level": 2,
+   "text": "Testing"
+  }
+ ],
+ "text": "Cascading style sheets (CSS) allow us to add and manage styles (e.g., fonts, colors, size, spacing) on web pages. CSS dependence refers to sites that rely on CSS to be functional or understandable. This is a concern for accessibility because most assistive technology ignores CSS. For example, images displayed through CSS are completely ignored by assistive technology. Images loaded by CSS do not have alt attributes and would require the images content to be displayed in some other manner on the page. It is recommended that all CSS images be decorative and content images be on the page with <img> tags. Another common CSS dependence issue is content order. Content can be reordered with CSS. This can be an issue because assistive technology will read the content in a different order. Content should be ordered without CSS. Testing Disable CSS Check for missing information (images, text, etc) Check for code or other items the developer doesn't want you to see Confusing elements shouldn't be present such as CSS, JavaScript, or other code, etc Check for overlapping text Check that the content order makes sense with and without CSS",
+ "html": "<p>Cascading style sheets (<a href=\"https://www.section508.gov/content/glossary/#sectionC\" target=\"_blank\" rel=\"noopener\">CSS</a>) allow us to add and manage styles (e.g., fonts, colors, size, spacing) on web pages. CSS dependence refers to sites that rely on CSS to be functional or understandable. This is a concern for accessibility because most assistive technology ignores CSS.</p>\n<p>For example, images displayed through CSS are completely ignored by assistive technology. Images loaded by CSS do not have alt attributes and would require the images content to be displayed in some other manner on the page. It is recommended that all CSS images be decorative and content images be on the page with <code>&lt;img&gt;</code> tags.</p>\n<p>Another common CSS dependence issue is content order. Content can be reordered with CSS. This can be an issue because assistive technology will read the content in a different order. Content should be ordered without CSS.</p>\n<h2 id=\"testing\">Testing\n</h2>\n<ol>\n<li>Disable CSS</li>\n<li>Check for missing information (images, text, etc)</li>\n<li>Check for code or other items the developer doesn't want you to see\n<ul>\n<li>Confusing elements shouldn't be present such as CSS, JavaScript, or other code, etc</li>\n</ul>\n</li>\n<li>Check for overlapping text</li>\n<li>Check that the content order makes sense with and without CSS</li>\n</ol>"
+}

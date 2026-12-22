@@ -1,0 +1,135 @@
+:root {
+  --ink: var(--mini-text);
+  --muted: var(--mini-muted);
+  --line: #cbd2d9;
+  --bg: var(--mini-bg);
+  --surface: var(--mini-surface);
+  --accent: var(--mini-accent);
+  --peer: #eef2f8;
+  --same: #d6e2fb;
+  --error: #d64545;
+  --solved: #edf8ef;
+  --success: #2f8132;
+  --size: min(92vw, 450px);
+}
+
+/* Dark board colours. The tokens switch on their own; these are sudoku's. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #d7dce3; --line: #343b46; --peer: #1f2631; --same: #26385a;
+    --error: #f07171; --solved: #183024; --success: #5fcf7d;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #d7dce3; --line: #343b46; --peer: #1f2631; --same: #26385a;
+  --error: #f07171; --solved: #183024; --success: #5fcf7d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mini-font);
+}
+
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px 0 1.5rem;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+[hidden] { display: none !important; }
+
+/* Game header */
+#game > header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: var(--size);
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+}
+#timer { font-variant-numeric: tabular-nums; margin-left: auto; }
+
+.sd-btn, .pad button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 12px; border: 1px solid var(--mini-line); border-radius: var(--mini-radius);
+  background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px;
+}
+.sd-btn:hover, .pad button:hover { border-color: var(--accent); }
+.sd-btn:disabled { opacity: .45; cursor: default; }
+.sd-btn svg, .pad svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Number pad (option) */
+.pad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; width: var(--size); margin-top: 12px; }
+.pad button { padding: 0; aspect-ratio: 1 / 1.15; font-size: calc(var(--size) / 20); color: var(--accent); touch-action: manipulation; }
+.pad button[data-digit="0"] { color: var(--muted); }
+@media (max-width: 420px) { .pad { grid-template-columns: repeat(5, 1fr); } .pad button { aspect-ratio: 1.6 / 1; } }
+
+/* Board */
+#board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: var(--size);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--mini-shadow);
+}
+#board input {
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: calc(var(--size) / 16);
+  text-align: center;
+  caret-color: transparent;
+  outline: none;
+}
+#board input:nth-child(9n) { border-right: 0; }
+#board input.box-right { border-right: 2px solid var(--ink); }
+#board input.box-bottom { border-bottom: 2px solid var(--ink); }
+#board input:nth-last-child(-n + 9) { border-bottom: 0; }
+#board input.given { color: var(--ink); font-weight: 600; }
+#board input.peer { background: var(--peer); }
+#board input.same { background: var(--same); }
+#board input:focus { background: var(--same); box-shadow: inset 0 0 0 2px var(--accent); }
+#board input.conflict { color: var(--error); }
+#board.solved input { background: var(--solved); box-shadow: none; }
+#board input.hinted { animation: sd-hint .9s ease-out; }
+@keyframes sd-hint { from { background: color-mix(in srgb, var(--accent) 35%, var(--surface)); } }
+
+/* Options */
+.sd-ink #board input { color: var(--ink); }
+.sd-ink #board input.given { font-weight: 700; }
+.sd-big #board input { font-size: calc(var(--size) / 12.5); }
+#board input.conflict, .sd-ink #board input.conflict { color: var(--error); }
+
+#message {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--success);
+}

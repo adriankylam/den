@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/discover/lean-coffee/",
+ "guide": "methods",
+ "title": "Lean coffee",
+ "headings": [
+  {
+   "id": "what-lean-coffee",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-lean-coffee",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-lean-coffee",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-lean-coffee",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "con-lean-coffee",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Discover Build a greater understanding of your problem and the people it impacts. What A format for running a meeting without a predefined agenda Why To give everyone equal opportunity to surface ideas and vote on agenda topics, allowing meeting attendees to be co-owners in the meeting agenda. Phase Discover How to do it Give meeting participants two minutes to write what they would like to talk about on sticky notes (one idea per sticky note) Have meeting participants review the topics generated and dot vote on the topics they are most interested in Decide how much time will be spent talking about each topic Start with the topic that got the most votes At the end of the allotted time, have meeting participants vote: Thumbs up: Continue talking about the topic for a shorter set amount of time Thumbs down: Move to the next topic Example from 18F At 18F, Lean coffee is often used to facilitate community of practice meetings and team meetings when the objective is to provide a forum for the meeting attendees to raise issues that are of interest to them. This method provides structure to these meetings and ensures topics are democratically selected for conversation. Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Discover\n      <p>Build a greater understanding of your problem and the people it impacts.</p>\n<a id=\"lean-coffee\"></a>\n      <h2 id=\"what-lean-coffee\">What\n</h2>\n      <p>A format for running a meeting without a predefined agenda</p>\n      <h2 id=\"why-lean-coffee\">Why\n</h2>\n      <p>To give everyone equal opportunity to surface ideas and vote on agenda topics,  allowing meeting attendees to be co-owners in the meeting agenda.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-lean-coffee\">How to do it\n</h2>\n<ol>\n<li>Give meeting participants two minutes to write what they would like to talk about on sticky notes (one idea per sticky note)</li>\n<li>Have meeting participants review the topics generated and <a href=\"/18f/methods/discover/dot-voting/\">dot vote</a> on the topics they are most interested in</li>\n<li>Decide how much time will be spent talking about each topic</li>\n<li>Start with the topic that got the most votes</li>\n<li>At the end of the allotted time, have meeting participants vote:\n<ul>\n<li>Thumbs up: Continue talking about the topic for a shorter set amount of time</li>\n<li>Thumbs down: Move to the next topic</li>\n</ul>\n</li>\n</ol>\n<h2 id=\"ex-lean-coffee\">Example from 18F\n</h2>\n<p>At 18F, Lean coffee is often used to facilitate community of practice meetings and team meetings when the objective is to provide a forum for the meeting attendees to raise issues that are of interest to them. This method provides structure to these meetings and ensures topics are democratically selected for conversation.</p>\n<h2 id=\"con-lean-coffee\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

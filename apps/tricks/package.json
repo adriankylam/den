@@ -5,7 +5,7 @@
     "web": "node ../../packages/web/copy.mjs shared",
     "test": "node tools/run-tests.js && node tools/check-lessons.js && node tools/markdown-tests.js && node tools/shell-tests.js && node tools/yaml-tests.js && node tools/dos-tests.js && node tools/docker-tests.js && node --test tools/study-tests.js",
     "dev": "npm run --silent web && npx --yes wrangler@4 dev",
-    "smoke": "npm run --silent web && node tests/smoke.mjs public tests/smoke-extra.mjs && node tests/smoke-study.mjs && node tests/smoke-typing.mjs",
+    "smoke": "npm run --silent web && node ../../packages/testing/site-smoke.mjs public tests/smoke-extra.mjs && node tests/smoke-study.mjs && node tests/smoke-typing.mjs",
     "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/tricks-dry",
     "rev": "node ../../tools/rev.cjs"
   },

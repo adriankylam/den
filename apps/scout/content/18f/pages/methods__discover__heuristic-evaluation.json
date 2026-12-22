@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/discover/heuristic-evaluation/",
+ "guide": "methods",
+ "title": "Heuristic evaluation",
+ "headings": [
+  {
+   "id": "what-heuristic-evaluation",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-heuristic-evaluation",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-heuristic-eval",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-heuristic-eval",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-heuristic-eval",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Discover Build a greater understanding of your problem and the people it impacts. What A quick way to find common, large usability problems on a website. Why To quickly identify common design problems that make websites hard to use without conducting more involved user research. Phase Discover How to do it Recruit a group of three to five people familiar with evaluation methods. These people are not necessarily designers, but are familiar with common usability best practices. They are usually not users. Ask each person to individually create a list of “heuristics” or general usability best practices. Examples of heuristics from Nielsen’s “10 Usability Heuristics for User Interface Design” include: The website should keep users informed about what is going on, through appropriate feedback within reasonable time. The system should speak the user’s language, with words, phrases and concepts familiar to the user, rather than system-oriented terms. Consider what hazards the service or product might hold for its users, and include heuristics to evaluate whether the site protects against possible harms. Ask each person to evaluate the website against their list and write down possible problems. After individual evaluations, gather people to discuss what they found and prioritize potential problems. Additional resources 10 usability heuristics for user interface design — Nielsen Norman Group USDA Digital Strategy tools — Research — Heuristic review template 18F accessibility checklist Government considerations No PRA implications, as heuristic evaluations usually include a small number of evaluators. If conducted with nine or fewer members of the public, the PRA does not apply, 5 CFR 1320.5(c)4. If participants are federal employees, the PRA does not apply. See the methods for Recruiting and Privacy for more tips on taking input from the public. Return to top",
+ "html": "Discover\n      <p>Build a greater understanding of your problem and the people it impacts.</p>\n<a id=\"heuristic-evaluation\"></a>\n      <h2 id=\"what-heuristic-evaluation\">What\n</h2>\n      <p>A quick way to find common, large usability problems on a website.</p>\n      <h2 id=\"why-heuristic-evaluation\">Why\n</h2>\n      <p>To quickly identify common design problems that make websites hard to use without conducting more involved user research.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-heuristic-eval\">How to do it\n</h2>\n<ol>\n<li>Recruit a group of three to five people familiar with evaluation methods. These people are not necessarily designers, but are familiar with common usability best practices. They are usually not users.</li>\n<li>Ask each person to individually create a list of “heuristics” or general usability best practices. Examples of heuristics from Nielsen’s “10 Usability Heuristics for User Interface Design” include:\n<ol>\n<li>The website should keep users informed about what is going on, through appropriate feedback within reasonable time.</li>\n<li>The system should speak the user’s language, with words, phrases and concepts familiar to the user, rather than system-oriented terms.</li>\n</ol>\n</li>\n<li>Consider what hazards the service or product might hold for its users, and include heuristics to evaluate whether the site protects against possible harms.</li>\n<li>Ask each person to evaluate the website against their list and write down possible problems.</li>\n<li>After individual evaluations, gather people to discuss what they found and prioritize potential problems.</li>\n</ol>\n<h2 id=\"add-heuristic-eval\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.nngroup.com/articles/ten-usability-heuristics/\" target=\"_blank\" rel=\"noopener\">10 usability heuristics for user interface design — Nielsen Norman Group</a></li>\n<li><a href=\"https://www.usda.gov/digital-strategy/tools\" target=\"_blank\" rel=\"noopener\">USDA Digital Strategy tools — Research — Heuristic review template</a></li>\n<li><a href=\"/18f/accessibility/checklist/\">18F accessibility checklist</a></li>\n</ul>\n<h2 id=\"con-heuristic-eval\">Government considerations\n</h2>\n<p>No PRA implications, as heuristic evaluations usually include a small number of evaluators. If conducted with nine or fewer members of the public, the PRA does not apply, 5 CFR 1320.5(c)4. If participants are federal employees, the PRA does not apply. See the methods for <a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

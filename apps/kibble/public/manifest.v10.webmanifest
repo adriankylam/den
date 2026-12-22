@@ -1,0 +1,67 @@
+{
+  "name": "Kibble",
+  "short_name": "Kibble",
+  "description": "Small daily games: Fetch (a five-letter word game), Letters, Sudoku, Nonograms, Mines and 2048.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#f5f7fa",
+  "icons": [
+    {
+      "src": "/icons/icon.v8.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icons/icon-192.v8.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.v8.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/maskable-512.v8.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Fetch",
+      "url": "/"
+    },
+    {
+      "name": "Letters",
+      "url": "/letters/"
+    },
+    {
+      "name": "Sudoku",
+      "url": "/sudoku/"
+    },
+    {
+      "name": "Nonograms",
+      "url": "/nonograms/"
+    },
+    {
+      "name": "Mines",
+      "url": "/minesweeper/"
+    },
+    {
+      "name": "Solitaire",
+      "url": "/solitaire/"
+    },
+    {
+      "name": "Mahjong",
+      "url": "/mahjong/"
+    },
+    {
+      "name": "2048",
+      "url": "/2048/"
+    }
+  ]
+}
