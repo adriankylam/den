@@ -301,3 +301,20 @@ test('photo ideas: other recipe sites and open photos, closest first; preview pa
     assert.equal(saved.status, 200);
   } finally { globalThis.fetch = real; }
 });
+
+test('webhooks: a redirect is reported, not followed', async () => {
+  const { api } = await setup();
+  const made = await api('POST', '/api/v1/webhooks', { household: 'home', url: 'https://hook.example/a', name: 'Lights' });
+  assert.equal(made.status, 201);
+  const real = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), redirect: init.redirect });
+    return new Response(null, { status: 302, headers: { location: 'https://elsewhere.example/' } });
+  };
+  try {
+    const r = await api('POST', `/api/v1/webhooks/${made.data.id}/test`, {});
+    assert.equal(r.data.status, 302);
+  } finally { globalThis.fetch = real; }
+  assert.deepEqual(calls, [{ url: 'https://hook.example/a', redirect: 'manual' }]);
+});

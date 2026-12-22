@@ -5,5 +5,8 @@
   "scripts": {
     "test": "node --import ../../packages/testing/cf-shim.mjs --test --no-warnings tests/*.test.js",
     "check": "npx --yes wrangler@4 deploy --dry-run --outdir /tmp/collar-dry"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
   }
 }

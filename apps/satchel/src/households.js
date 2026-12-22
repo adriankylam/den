@@ -265,7 +265,8 @@ export async function sendWebhook(env, w, now = Date.now()) {
   const h = (await households(env)).find((x) => x.id === w.household);
   const day = localDay(tz(h), now);
   try {
-    const res = await fetch(w.url, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'Satchel webhook' }, body: JSON.stringify(await webhookPayload(env, w.household, day)) });
+    // A redirect isn't followed: the owner agreed to this address, not to wherever it points.
+    const res = await fetch(w.url, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', 'user-agent': 'Satchel webhook' }, body: JSON.stringify(await webhookPayload(env, w.household, day)) });
     return res.status;
   } catch { return 0; }
 }
