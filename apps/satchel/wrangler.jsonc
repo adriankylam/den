@@ -37,11 +37,12 @@
   ],
   // COLLAR: who may sign in and their role in each household (apps/collar).
   // GUARD: Kennel's cost guard (pauses URL import, uploads or photo reading near a free limit).
-  // DOGEAR: "Add prep task" puts a task in Adrian's Dogear.
+  // DOGEAR: "Add prep task" puts a task in Adrian's Dogear, through the small
+  // dogear-tasks Worker (not Dogear itself, which depends on Satchel).
   "services": [
     { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "chow" } },
     { "binding": "GUARD", "service": "collar", "entrypoint": "CollarGuard" },
-    { "binding": "DOGEAR", "service": "dogear", "entrypoint": "DogearTasks" },
+    { "binding": "DOGEAR", "service": "dogear-tasks", "entrypoint": "DogearTasks" },
     // Alerts to Adrian's phone: Maps "Send to iPhone", flight-day and leave-now alerts.
     { "binding": "HOWL", "service": "howl", "entrypoint": "HowlSend" }
   ],
