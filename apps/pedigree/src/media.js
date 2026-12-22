@@ -3,7 +3,7 @@
 // "1 FILE <path>". Files are only ever served through their media record, after the same
 // privacy check as the record itself.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { can, visibility, treeSettings } from './privacy.js';
 import { getGraph } from './graph.js';
 import { parse, all } from '../public/assets/gedcom.js';

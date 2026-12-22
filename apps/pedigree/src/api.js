@@ -2,7 +2,7 @@
 // ctx.user there; routes under /api/v1/trees/:t also get ctx.tree and ctx.member (see
 // withTree below), so every handler knows the person's role in that tree.
 
-import { router, json, error } from './lib/http.js';
+import { router, json, error } from '../../../packages/kit/http.js';
 import { getGraph, dropGraph } from './graph.js';
 import { visibility, stub, redact, can, treeSettings, DEFAULT_SETTINGS, HISTORIC_LISTS, cleanBlocks, cleanFactRules, cleanDisplay, SURNAME_TRADITIONS } from './privacy.js';
 import { columns } from './records.js';

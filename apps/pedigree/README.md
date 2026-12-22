@@ -45,7 +45,7 @@ Tree data never goes in this repository.
 
 ```sh
 npm test
-node .github/serve.mjs   # http://localhost:8787, signed in as owner@example.com
+npm run dev              # http://localhost:8787, signed in as owner@example.com
 ```
 
 ## Setup (Adrian)
@@ -53,7 +53,7 @@ node .github/serve.mjs   # http://localhost:8787, signed in as owner@example.com
 1. D1 database `pedigree`: put its id in `wrangler.jsonc`.
 2. R2 bucket `pedigree-files` (pictures and documents).
 3. Rate limit namespace 4701 is in `wrangler.jsonc`.
-4. Worker `pedigree` from this repo with Workers Builds, custom domain
+4. Worker `pedigree` from this folder with Workers Builds (settings: the repository's README), custom domain
    `pedigree.adrianlam.com`.
 5. Cloudflare Access application for the domain: your own login plus the `collar-members`
    group, One-time PIN (and Google/Apple) allowed. Bypass `/api/app/*` (the iPhone app uses

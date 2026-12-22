@@ -39,7 +39,7 @@ export const MIGRATIONS = [
     // Records deleted, so other browsers drop them on their next sync.
     `CREATE TABLE IF NOT EXISTS gone (tree TEXT NOT NULL, xref TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (tree, xref))`,
     `CREATE INDEX IF NOT EXISTS gone_rev ON gone(tree, rev)`,
-    // Who may sign in and their roles live in Collar (src/lib/collar.js). Here: each person's
+    // Who may sign in and their roles live in Collar (packages/kit/collar.js). Here: each person's
     // own settings (display name, notification choices), made on first sign-in.
     `CREATE TABLE IF NOT EXISTS users (
       email TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', prefs TEXT NOT NULL DEFAULT '{}',

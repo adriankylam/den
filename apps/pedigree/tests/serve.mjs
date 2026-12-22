@@ -1,17 +1,17 @@
 // Local server for trying Pedigree and for the smoke test: public/ as static files and the
 // real Worker (src/worker.js) on an in-memory database and file store. No outside network.
-//   node .github/serve.mjs            -> http://localhost:8787 (signed in as owner@example.com;
+//   npm run dev                      -> http://localhost:8787 (signed in as owner@example.com;
 //                                        send an x-dev-email header to be someone else)
-//   SIGNED_OUT=1 node .github/serve.mjs
+//   SIGNED_OUT=1 npm run dev
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from '../src/worker.js';
 import { resetSchemaCache } from '../src/db.js';
-import { FakeD1 } from '../tests/d1.js';
-import { fakeR2 } from '../tests/helpers.js';
-import { fakeCollar } from '../tests/fake-collar.js';
+import { FakeD1 } from '../../../packages/testing/d1.js';
+import { fakeR2 } from './helpers.js';
+import { fakeCollar } from './fake-collar.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.txt': 'text/plain' };

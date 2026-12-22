@@ -4,7 +4,7 @@
 // "Authorization: Bearer cl1_..." to /api/app/v1/*, which the Worker maps to the same /api/v1
 // routes as that person. Pausing or removing someone in Collar ends their tokens too.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 
 const BEARER = /^Bearer\s+(cl1_[A-Za-z0-9_-]{20,100})$/i;
 export const MAX_DEVICES = 10; // per person

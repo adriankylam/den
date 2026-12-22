@@ -2,9 +2,9 @@
 // turned that on (prefs.push, default on). Email only reaches addresses verified in Cloudflare
 // Email Routing, so it is used for the owner alone (prefs.email).
 
-import { json } from './lib/http.js';
+import { json } from '../../../packages/kit/http.js';
 import { pushTo } from './push.js';
-import { emailReady, sendEmail } from './lib/notify.js';
+import { emailReady, sendEmail } from '../../../packages/kit/notify.js';
 
 const KEEP = 200; // per person
 

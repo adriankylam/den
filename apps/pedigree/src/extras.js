@@ -5,7 +5,7 @@
 // and the browser shows the name from its own copy of the tree (so a private person stays
 // "Private"). Stories are only sent with records the reader may fully see.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { can, visibility, treeSettings } from './privacy.js';
 import { getGraph } from './graph.js';
 import { notify } from './inbox.js';

@@ -7,7 +7,7 @@
 // New records use placeholder ids NEW1, NEW2, ... in the request; the server swaps in real
 // ids (I123, F45, ...) so two people adding at once never clash.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { columns, pointers } from './records.js';
 import { PREFIX } from '../public/assets/gedcom.js';
 import { getGraph } from './graph.js';

@@ -24,20 +24,20 @@ cd ios && xcodegen generate     # makes Pedigree.xcodeproj
 xcodebuild test -project Pedigree.xcodeproj -scheme Pedigree -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
-`.github/workflows/ios.yml` builds and tests on every PR that touches `ios/` or `public/`
+`.github/workflows/pedigree-ios.yml` builds and tests on every PR that touches `ios/`, `public/` or `packages/web/`
 (free macOS minutes: the repo is public), and after each merge to main signs and uploads to
 TestFlight. That needs the same four secrets as Dogear (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`) and an App
 Store Connect app record with the bundle id `com.adrianlam.pedigree`.
 
 Repository secrets (not environment secrets). The API key needs the Admin role, because the
 upload signs with Apple's cloud-managed distribution certificate. Build numbers are the
-workflow run number. Each build shows in TestFlight once Apple has processed it; add yourself to an
+workflow run number plus 100, to stay above the builds from Pedigree's old repository. Each build shows in TestFlight once Apple has processed it; add yourself to an
 Internal Testing group to install it.
 
-**New-build alerts (Howl).** After each upload, the `howl` job in `ios.yml` asks App Store
+**New-build alerts (Howl).** After each upload, the `howl` job in `pedigree-ios.yml` asks App Store
 Connect every 30 s until the build can be installed from TestFlight (usually 5-15 minutes),
 then sends one Howl alert with what changed since the last build and a link that opens
 TestFlight. A failed build, upload or Apple processing sends a high-priority alert instead.
 It needs one more repository secret, `HOWL_TOKEN` = a Howl app token (howl.adrianlam.com ›
 Apps › New app, e.g. "TestFlight"); without it the job only logs. Script:
-`.github/testflight-howl.mjs` (the same file in Dogear, Satchel and Pedigree).
+`tools/testflight-howl.mjs` (Dogear and Satchel have the same file).

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshEnv, client, sampleTree } from './helpers.js';
-import { clearCollarCache } from '../src/lib/collar.js';
+import { clearCollarCache } from '../../../packages/kit/collar.js';
 
 const byX = (records) => Object.fromEntries(records.map((r) => [r.xref, r]));
 

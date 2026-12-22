@@ -6,14 +6,14 @@
 // No cron and no queues.
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import { error } from './lib/http.js';
+import { error } from '../../../packages/kit/http.js';
 import { ensureSchema } from './db.js';
 import { makeApi } from './api.js';
 import { signedIn, loadUser, cleanEmail, CollarUnavailable } from './roles.js';
 import { deviceFromRequest } from './devices.js';
-import { isLocal, ownPage, limited, limitedByAddress } from './lib/web.js';
+import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
 import { pedigreeToday } from './today.js';
-import { recordTime } from './lib/timespent.js';
+import { recordTime } from '../../../packages/kit/timespent.js';
 
 const api = makeApi();
 const SERVICE_READS = /^\/api\/v1\/health\/?$/;

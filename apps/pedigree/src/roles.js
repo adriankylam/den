@@ -8,8 +8,8 @@
 // reached by the COLLAR service binding). Collar admins and the owner manage every tree and
 // can make new ones. Pedigree keeps only its own extras (src/db.js members, users).
 
-import { verifyAccess, verifyAccessUser, signinReason, reasonCode } from './lib/access.js';
-import { collarUser, collarRole, CollarUnavailable } from './lib/collar.js';
+import { verifyAccess, verifyAccessUser, signinReason, reasonCode } from '../../../packages/kit/access.js';
+import { collarUser, collarRole, CollarUnavailable } from '../../../packages/kit/collar.js';
 
 export { CollarUnavailable };
 

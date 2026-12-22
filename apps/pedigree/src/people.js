@@ -4,7 +4,7 @@
 // invited and their role in each tree, and puts invited emails in the Access group, so nobody
 // edits Access by hand. Pausing or removing someone everywhere is done in Kennel's People tab.
 
-import { json, error } from './lib/http.js';
+import { json, error } from '../../../packages/kit/http.js';
 import { ROLES, rank, cleanEmail, validEmail, treePeople } from './roles.js';
 import { can, visibility, treeSettings } from './privacy.js';
 import { getGraph } from './graph.js';
