@@ -46,8 +46,10 @@ const app = (ask, args = () => []) => async (request, env, _ctx, _params, url) =
 
 const api = router({
   'POST /api/home/report': async (request, env) => {
-    if (env.HOME_LIMIT && !(await env.HOME_LIMIT.limit({ key: 'home' })).success) return error(429, 'slow_down', 'Too many requests');
+    // The key first (one hash, no storage): strangers must not use up the reporter's allowance,
+    // because missed reports raise a "Home is offline" alert.
     if (!(await isReporter(request, env))) return error(401, 'bad_key', 'Unknown reporter key');
+    if (env.HOME_LIMIT && !(await env.HOME_LIMIT.limit({ key: 'home' })).success) return error(429, 'slow_down', 'Too many requests');
     const body = await request.text();
     if (body.length > MAX_BODY) return error(413, 'too_large', 'Report too large');
     let report = null;

@@ -136,6 +136,11 @@ test('only the right key can report', async () => {
   assert.equal((await post(KEY, '{')).status, 400);
   assert.equal((await post(KEY, 'x'.repeat(300_000))).status, 413);
   assert.equal((await post(KEY, body, envFor({ HOME_LIMIT: { limit: async () => ({ success: false }) } }))).status, 429);
+  // A wrong key never touches the reporter's allowance.
+  let counted = 0;
+  const wrong = await post('x'.repeat(43), body, envFor({ HOME_LIMIT: { limit: async () => { counted++; return { success: true }; } } }));
+  assert.equal(wrong.status, 401);
+  assert.equal(counted, 0);
 });
 
 test('the reporter key cannot read, and nobody reads without Access', async () => {
