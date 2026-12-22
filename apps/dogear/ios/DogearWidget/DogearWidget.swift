@@ -165,5 +165,6 @@ struct DogearWidgets: WidgetBundle {
         DogearTasksWidget()
         HowlGlanceWidget()
         TrainWeatherWidget()
+        CalendarWidget()
     }
 }
