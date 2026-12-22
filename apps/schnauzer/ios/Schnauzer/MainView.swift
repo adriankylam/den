@@ -41,6 +41,12 @@ struct Page<Content: View>: View {
             Group {
                 if let status = model.status, status.report != nil {
                     List {
+                        if model.demo {
+                            Section {
+                                Label("Sample data, not real servers", systemImage: "eye")
+                                Button("Leave the sample") { model.leaveSample() }
+                            }
+                        }
                         content(status)
                         Section {} footer: { Freshness(status: status, failed: model.failed) }
                     }
@@ -85,7 +91,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let link = model.link {
+                if let link = model.link, !model.demo {
                     Section {
                         LabeledContent("Server", value: link.server.host ?? "")
                         LabeledContent("Linked as", value: link.name)
@@ -93,7 +99,11 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    Button("Unlink this iPhone", role: .destructive) { sure = true }
+                    if model.demo {
+                        Button("Leave the sample") { model.leaveSample() }
+                    } else {
+                        Button("Unlink this iPhone", role: .destructive) { sure = true }
+                    }
                 } footer: {
                     Text("Schnauzer is view only. Alerts come through Howl, in the Dogear app.")
                 }

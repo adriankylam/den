@@ -52,6 +52,24 @@ final class SchnauzerTests: XCTestCase {
         XCTAssertEqual(box("restarting").look, .bad)
     }
 
+    @MainActor
+    func testSampleOpensAndCloses() async throws {
+        let model = Model()
+        try XCTSkipIf(model.link != nil, "this simulator is linked")
+        model.showSample()
+        XCTAssertTrue(model.demo)
+        XCTAssertNotNil(model.status?.report)
+        XCTAssertNil(Keychain.load(), "the sample is never saved as a link")
+        let points = try await model.history(host: "Server A", hours: 24)
+        XCTAssertFalse(points.isEmpty)
+        await model.unlink()
+        XCTAssertTrue(model.demo, "unlinking does nothing to the sample")
+        model.leaveSample()
+        XCTAssertFalse(model.demo)
+        XCTAssertNil(model.link)
+        XCTAssertNil(model.status)
+    }
+
     func testFigures() {
         XCTAssertEqual(Words.bytes(5.2e12), "5.2 TB")
         XCTAssertEqual(Words.bytes(999), "999 B")
