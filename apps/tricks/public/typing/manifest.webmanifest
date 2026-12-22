@@ -1,0 +1,17 @@
+{
+  "name": "Tricks Typing",
+  "short_name": "Typing",
+  "description": "Typing speed test, touch-typing lessons and a word survival game",
+  "id": "/typing/",
+  "start_url": "/typing/",
+  "scope": "/typing/",
+  "display": "standalone",
+  "background_color": "#111418",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon.v7.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icons/icon-192.v7.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.v7.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.v7.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

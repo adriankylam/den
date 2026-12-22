@@ -1,0 +1,58 @@
+# Pages keep Cache-Control no-transform (11 Dec 2026): without it Cloudflare's Bot
+# Fight Mode injects an inline JavaScript-detections script that the CSP blocks
+# (console error). Web Analytics is off, but Bot Fight Mode can't drop that script.
+# Asset file names carry a content hash (see tools/rev.js), so they can be cached forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The shared mini-apps files and the icons carry a version in their names.
+/shared/*
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+/study/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/typing/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+# The cheat sheet translations carry a version in their folder name (tools/build-vim-sheet.js).
+/vim-sheet/*
+  Cache-Control: public, max-age=31536000, immutable
+# So do the Docker reference pages (tools/build-docker-ref.js).
+/docker-ref/v*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The lessons' policy. Scripts only from this site; inline style attributes are allowed
+# because lesson pages build their layout with them; Markdown lessons may preview images
+# from any https address. The only other host is adrianlam.com (shared stylesheet, app
+# switcher, page-view stats): the shared beacon is the only analytics.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://adrianlam.com; img-src 'self' data: blob: https:; frame-src https://adrianlam.com; connect-src 'self' https://adrianlam.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Study (was Cramble) keeps its own stricter policy on top of the one above (both
+# apply): decks and progress stay in localStorage; the only other host is
+# adrianlam.com (shared stylesheet, app switcher, page-view stats).
+/study/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://adrianlam.com; frame-src https://adrianlam.com; img-src 'self' data: blob:; connect-src 'self' https://adrianlam.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Typing (was Typefall): the same strict policy. Results and settings stay in
+# localStorage.
+/typing/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://adrianlam.com; frame-src https://adrianlam.com; img-src 'self' data: blob:; connect-src 'self' https://adrianlam.com; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Pages: always revalidated, and no-transform so Cloudflare doesn't inject its own Web
+# Analytics script (the CSP would block it).
+/
+  Cache-Control: no-cache, no-transform
+/index.html
+  Cache-Control: no-cache, no-transform
+/study/
+  Cache-Control: no-cache, no-transform
+/typing/
+  Cache-Control: no-cache, no-transform
+/sheets/
+  Cache-Control: no-cache, no-transform
+/sheets/index.html
+  Cache-Control: no-cache, no-transform
