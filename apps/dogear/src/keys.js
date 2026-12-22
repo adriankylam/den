@@ -5,7 +5,7 @@
 // Checking a key reads one indexed row.
 
 import { json, error } from '../../../packages/kit/http.js';
-import { hashToken } from './devices.js';
+import { sha256hex } from '../../../packages/kit/owner-devices.js';
 
 export const MAX_KEYS = 20;
 const KEY_RE = /^dgk_[A-Za-z0-9]{40}$/;
@@ -24,7 +24,7 @@ function random62(n) {
 export async function keyFromRequest(request, env, ctx, now = Date.now()) {
   const m = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') || '');
   if (!m || !KEY_RE.test(m[1])) return null;
-  const row = await env.DB.prepare('SELECT id, name, last_used_at FROM api_keys WHERE hash = ?').bind(await hashToken(m[1])).first();
+  const row = await env.DB.prepare('SELECT id, name, last_used_at FROM api_keys WHERE hash = ?').bind(await sha256hex(m[1])).first();
   if (!row) return null;
   if (!row.last_used_at || now - row.last_used_at > SEEN_EVERY) {
     const seen = env.DB.prepare('UPDATE api_keys SET last_used_at = ? WHERE id = ?').bind(now, row.id).run();
@@ -49,7 +49,7 @@ export const keyRoutes = {
     const key = `dgk_${random62(40)}`;
     const row = { id: random62(16), name, created_at: Date.now(), last_used_at: null };
     await env.DB.prepare('INSERT INTO api_keys (id, name, hash, created_at) VALUES (?, ?, ?, ?)')
-      .bind(row.id, row.name, await hashToken(key), row.created_at).run();
+      .bind(row.id, row.name, await sha256hex(key), row.created_at).run();
     return json({ key: row, secret: key, base: `${new URL(req.url).origin}/api/ext/v1` }, { status: 201 });
   },
   'DELETE /api/v1/keys/:id': async (req, env, ctx, { id }) => {

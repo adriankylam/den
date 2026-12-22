@@ -1,6 +1,6 @@
 // The reminder clock: one Durable Object with one alarm set for the next reminder due.
 // When tasks change, the Worker "kicks" it to look again. When the alarm rings it sends the
-// reminders that are due (Web Push, src/push.js) and sets the alarm for the next one.
+// reminders that are due (browser alerts, src/push.js) and sets the alarm for the next one.
 // Each look is one indexed query; there is no polling and no cron.
 
 import { sendToAll } from './push.js';

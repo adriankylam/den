@@ -64,6 +64,8 @@
     { "binding": "CHOW", "service": "satchel", "entrypoint": "ChowShop" },
     // Alerts: Howl's owner API (src/alerts.js; howl must be deployed first).
     { "binding": "HOWL", "service": "howl", "entrypoint": "HowlApp" },
+    // Browser alerts for reminders are sent by Howl too (src/push.js, packages/kit/push.js).
+    { "binding": "PUSH", "service": "howl", "entrypoint": "HowlSend" },
     // Home: next trains, trams and buses near home and PTV disruptions, from adrianlam.com's
     // HomeDepartures entrypoint (the PTV key and the stop list live there; adrianlam-com must
     // have that entrypoint deployed first).

@@ -18,14 +18,8 @@ export class Flock extends DurableObject {
   history(host, hours) { return this.store.history(host, hours); }
   alarm() { return this.store.alarm(); }
 
-  devices() { return this.store.devices(); }
-  addDevice(row) { return this.store.addDevice(row); }
-  removeDevice(id) { return this.store.removeDevice(id); }
-  // One call for the app: checks the key and answers in the same trip. null = not linked.
-  forDevice(hash, ask, ...args) {
-    const device = this.store.device(hash);
-    if (!device) return null;
-    if (ask === 'unlink') return { ok: this.store.removeDevice(device.id) };
-    return ask === 'history' ? this.store.history(...args) : this.store.status();
-  }
+  // iPhones linked before Collar kept them (devices.js).
+  oldDevice(hash) { return this.store.oldDevice(hash); }
+  oldDevices() { return this.store.oldDevices(); }
+  removeOldDevice(id) { return this.store.removeOldDevice(id); }
 }

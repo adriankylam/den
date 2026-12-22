@@ -33,7 +33,9 @@
   // Per-person API limit. Namespace ids are unique across Adrian's apps (47xx = Pedigree).
   // Collar: who may sign in and their role in each tree (apps/collar).
   "services": [
-    { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "pedigree" } }
+    { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "pedigree" } },
+    // Browser alerts are sent by Howl (src/push.js, packages/kit/push.js).
+    { "binding": "PUSH", "service": "howl", "entrypoint": "HowlSend" }
   ],
   // Time spent per person (packages/kit/timespent.js), read by Kennel. Created on first write.
   "analytics_engine_datasets": [{ "binding": "TIME", "dataset": "app_time" }],

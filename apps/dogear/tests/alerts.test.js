@@ -45,7 +45,7 @@ test('the Alerts screen reaches Howl over the binding', async () => {
 
 test('the iPhone signs up for push with its device token', async () => {
   const HOWL = fakeHowl();
-  const env = freshEnv({ HOWL });
+  const env = freshEnv({ HOWL, COLLAR: fakeCollar() });
   const { data } = await client(env)('POST', '/api/v1/devices', { name: 'iPhone' });
   const r = await app(env, data.token)('POST', '/api/app/v1/alerts/devices/ios', { token: 'ab'.repeat(32), name: 'iPhone', env: 'production' });
   assert.equal(r.status, 200);

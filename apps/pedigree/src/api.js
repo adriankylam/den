@@ -8,7 +8,7 @@ import { visibility, stub, redact, can, treeSettings, DEFAULT_SETTINGS, HISTORIC
 import { columns } from './records.js';
 import { changeRoutes, userNames } from './changes.js';
 import { inboxRoutes, notify, unread } from './inbox.js';
-import { pushRoutes, vapidKeys } from './push.js';
+import { pushRoutes } from './push.js';
 import { peopleRoutes } from './people.js';
 import { mediaRoutes } from './media.js';
 import { deviceRoutes } from './devices.js';
@@ -381,4 +381,4 @@ export function makeApi() {
   }));
 }
 
-export { notify, userNames, vapidKeys };
+export { notify, userNames };

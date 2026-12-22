@@ -7,7 +7,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import worker from '../src/worker.js';
 import { Flock } from '../src/flock.js';
-import { sha256 } from '../src/devices.js';
+import { sha256hex } from '../../../packages/kit/owner-devices.js';
+import { CollarApp } from '../../collar/src/worker.js';
+import { FakeD1 } from '../../../packages/testing/d1.js';
 import { site } from '../../../packages/testing/serve.mjs';
 
 const { assets, serve } = site(import.meta.url, worker.fetch);
@@ -25,9 +27,10 @@ function storage() {
 
 // -> { env, headers }: headers carry the sign-in; leave them out to be signed out.
 export async function makeEnv() {
-  const env = { ASSETS: assets, ACCESS_TEAM: 'test', ACCESS_AUD: 'aud', ALLOWED_EMAIL: 'me@example.com', REPORTER_KEY_HASH: await sha256(REPORTER_KEY) };
+  const env = { ASSETS: assets, ACCESS_TEAM: 'test', ACCESS_AUD: 'aud', ALLOWED_EMAIL: 'me@example.com', REPORTER_KEY_HASH: await sha256hex(REPORTER_KEY) };
   const alerts = [];
   const flock = new Flock({ storage: storage() }, { HOWL: { send: async (a) => { alerts.push(a); return { status: 1 }; } } });
+  env.COLLAR = new CollarApp({ props: { app: 'schnauzer' } }, { DB: new FakeD1(), OWNER_EMAIL: 'me@example.com' });
   env.FLOCK = { idFromName: () => 'home', get: () => flock };
 
   const pair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);

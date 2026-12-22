@@ -1,6 +1,7 @@
 // Storage and timing, kept apart from Flock so tests can run it on Node's SQLite.
 import { problems, compare, OFFLINE_AFTER, MINUTE } from './rules.js';
-import { IDLE_MS, MAX_DEVICES, SEEN_EVERY } from './devices.js';
+
+const IDLE_MS = 90 * 86400_000; // as in Collar
 
 const POINT_EVERY = 5 * MINUTE;
 const KEEP_POINTS = 30 * 24 * 60 * MINUTE;
@@ -110,31 +111,15 @@ export class Store {
     };
   }
 
-  // ---------- Linked iPhones ----------
+  // ---------- iPhones linked before Collar kept them (devices.js moves them there) ----------
 
-  devices() { return this.sql.exec('SELECT id, name, created, seen FROM devices ORDER BY created DESC').toArray(); }
-
-  addDevice({ id, name, hash }) {
-    if (this.devices().length >= MAX_DEVICES) return false;
-    this.sql.exec('INSERT INTO devices (id, name, hash, created) VALUES (?, ?, ?, ?)', id, name, hash, this.clock());
-    return true;
+  oldDevices() {
+    return this.sql.exec('SELECT id, name, hash, created, seen AS used FROM devices WHERE COALESCE(seen, created) > ?', this.clock() - IDLE_MS).toArray();
   }
 
-  removeDevice(id) {
-    const known = this.sql.exec('SELECT id FROM devices WHERE id = ?', id).toArray().length > 0;
-    if (known) this.sql.exec('DELETE FROM devices WHERE id = ?', id);
-    return known;
-  }
+  oldDevice(hash) { return this.oldDevices().find((d) => d.hash === hash) || null; }
 
-  // The device a key belongs to, or null. At most MAX_DEVICES rows are read.
-  device(hash) {
-    const row = this.sql.exec('SELECT id, name, created, seen FROM devices WHERE hash = ?', hash).toArray()[0];
-    if (!row) return null;
-    const now = this.clock();
-    if (now - (row.seen || row.created) > IDLE_MS) { this.removeDevice(row.id); return null; }
-    if (!row.seen || now - row.seen > SEEN_EVERY) this.sql.exec('UPDATE devices SET seen = ? WHERE id = ?', now, row.id);
-    return { id: row.id, name: row.name };
-  }
+  removeOldDevice(id) { this.sql.exec('DELETE FROM devices WHERE id = ?', id); }
 
   // At most about 300 points, whatever the period.
   history(host, hours) {

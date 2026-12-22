@@ -36,12 +36,26 @@ export function fakeCollar() {
     async verifyDeviceToken(token) {
       const d = c.devices.get(token);
       const u = d && [...users.values()].find((x) => x.userId === d.userId);
+      if (d) d.usedAt = new Date().toISOString();
+      if (d && d.userId === 'u_owner') return { ok: true, user: { userId: 'u_owner', owner: true, deviceId: d.id, label: d.label } };
       return { ok: true, user: u ? { ...u, deviceId: d.id, label: d.label } : null };
     },
     async listDevices(userId) { return { ok: true, devices: [...c.devices.values()].filter((d) => d.userId === userId) }; },
     async revokeDevice({ id, userId }) {
       for (const [t, d] of c.devices) if (d.id === id && d.userId === userId) c.devices.delete(t);
       return { ok: true };
+    },
+    // The owner's phones. The real ones are tested in apps/collar/tests/owner-devices.test.js.
+    async ownerDevices() { return c.listDevices('u_owner'); },
+    async issueOwnerDevice({ label }) {
+      const token = 'dg1_' + String(++n).padStart(40, 'x');
+      const d = { id: `d_test${n}`, userId: 'u_owner', label, createdAt: new Date().toISOString(), usedAt: null };
+      c.devices.set(token, d);
+      return { ok: true, device: { id: d.id, token, label, createdAt: d.createdAt } };
+    },
+    async revokeOwnerDevice({ id }) {
+      if (![...c.devices.values()].some((d) => d.id === id)) return { ok: false, status: 404, code: 'not_found', error: 'No such device' };
+      return c.revokeDevice({ id, userId: 'u_owner' });
     },
   };
   return c;

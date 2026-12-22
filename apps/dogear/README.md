@@ -54,7 +54,7 @@ iPhone app (`ios/`).
   come from a one-row `totals` table kept by triggers; public links read one indexed row.
 - Signed in through Cloudflare Access (same policy as Kennel and Paws). Phones and tablets use a
   per-device key instead (`/api/app/v1/*`, `src/devices.js`), made in Settings and shown as a QR
-  code; only its SHA-256 hash is stored.
+  code. Collar keeps its SHA-256 hash, and Kennel lists every linked phone under People.
 
 ### Limits
 

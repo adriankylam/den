@@ -21,7 +21,9 @@
   "durable_objects": { "bindings": [{ "name": "FLOCK", "class_name": "Flock" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Flock"] }],
   // Alerts go to the phone through Howl (deploy howl first).
-  "services": [{ "binding": "HOWL", "service": "howl", "entrypoint": "HowlSend" }],
+  // COLLAR keeps the linked iPhones (Kennel > People lists them).
+  "services": [{ "binding": "HOWL", "service": "howl", "entrypoint": "HowlSend" },
+    { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "schnauzer" } }],
   // Namespace ids are unique across Adrian's apps (54xx = Schnauzer).
   "ratelimits": [{ "name": "HOME_LIMIT", "namespace_id": "5401", "simple": { "limit": 30, "period": 60 } },
     { "name": "APP_LIMIT", "namespace_id": "5402", "simple": { "limit": 60, "period": 60 } }],
