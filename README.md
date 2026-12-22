@@ -10,7 +10,7 @@ every app here.
 | `packages/kit/` | Server code shared by the apps |
 | `packages/web/` | Browser files shared by the apps, copied into an app's `public/` when it deploys |
 | `packages/checks/` | The shared look and setup checks |
-| `packages/testing/` | Test helpers: a D1 stand-in and a `cloudflare:workers` shim |
+| `packages/testing/` | Test helpers: a D1 stand-in, a `cloudflare:workers` shim, and the local server and browser steps the smoke tests share |
 
 Collar, Stash, Howl, Pedigree, Satchel and Schnauzer are here so far. The other apps are still in their own repositories.
 
@@ -20,6 +20,7 @@ Collar, Stash, Howl, Pedigree, Satchel and Schnauzer are here so far. The other 
 npm test                 # every app's tests
 npm test -- collar       # one app
 npm run check            # a trial build of every app (wrangler deploy --dry-run)
+npm run smoke            # every app in headless Chrome (needs: npm install --no-save --no-package-lock playwright-core@1)
 ```
 
 An app imports shared code by relative path, for example `../../../packages/kit/http.js`, and
