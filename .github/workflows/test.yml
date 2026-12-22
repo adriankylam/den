@@ -56,4 +56,6 @@ jobs:
       - name: Wrangler dry run
         env:
           WRANGLER_SEND_METRICS: "false"
-        run: npx --yes --prefer-offline wrangler@4 deploy --dry-run --outdir /tmp/wrangler-out
+        run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          npx wrangler deploy --dry-run --outdir /tmp/wrangler-out
