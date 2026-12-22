@@ -45,7 +45,11 @@ export default async function (page, { name, colorScheme, pagePath, fail }) {
 // The shared Options panel: under the gear on desktop, a bottom sheet on a
 // phone, with the This game section; Esc closes it and focus goes back.
 async function checkOptions(page, name, fail) {
-  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  // Wait for each close event: the game takes focus away then, and Enter would miss the gear.
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('dialog[open]')].map((d) => new Promise((done) => {
+    d.addEventListener('close', done, { once: true });
+    d.close();
+  }))));
   const gear = page.locator('.kg-head [data-kg-options]').locator('visible=true').first();
   if (!(await gear.count())) { fail('no Options gear in the game head'); return; }
   await gear.focus();

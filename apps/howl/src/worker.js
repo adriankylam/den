@@ -8,7 +8,8 @@
 // Also:
 //   email()     Email Routing: mail to the Howl address becomes an alert (src/email.js)
 //   HowlApp     service binding entrypoint for Dogear: the owner's API without Access
-//   HowlSend    service binding entrypoint for Kennel and other Workers: send(alert), watching(kind)
+//   HowlSend    service binding entrypoint for Kennel and other Workers: send(alert), watching(kind),
+//               and push() for other apps' own browser alerts
 //   Pager       Durable Object: emergency repeats and the daily clean-up
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { error } from '../../../packages/kit/http.js';
@@ -19,6 +20,7 @@ import { publicApi } from './papi.js';
 import { makeOwnerApi, attachmentResponse, appIconResponse, systemApp } from './owner.js';
 import { createMessage, readAttachment } from './send.js';
 import { watching } from './watch.js';
+import { makeKeys, pushForApp } from './webpush.js';
 import { handleEmail } from './email.js';
 import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
 
@@ -157,6 +159,12 @@ export class HowlSend extends WorkerEntrypoint {
     await ensureSchema(this.env.DB);
     return watching(this.env, String(kind));
   }
+
+  // Browser alerts for Dogear's reminders, Pedigree and Paws' parcels, which show as their own
+  // app's alert, not in Howl's history. Each keeps its browsers and keys; Howl only sends.
+  // pushKeys() makes a key pair for an app that has none yet. (packages/kit/push.js)
+  async push(input) { return pushForApp(input); }
+  async pushKeys() { return makeKeys(); }
 
   async fetch() { return error(404, 'not_found', 'Use send() over RPC'); }
 }
