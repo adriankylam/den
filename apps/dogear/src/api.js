@@ -17,6 +17,8 @@ import { vikunjaRoutes } from './vikunja.js';
 import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
 import { access, inSpaces } from './roles.js';
 import { spaceRoutes } from './spaces.js';
+import { calendarRoutes } from './calendar.js';
+import { feedRoutes } from './calics.js';
 
 export const LIMITS = {
   pages: 20000,                    // pages and database rows together
@@ -201,6 +203,8 @@ export function makeApi() {
     ...bookRoutes,
     ...alertRoutes,
     ...spaceRoutes,
+    ...feedRoutes,
+    ...calendarRoutes,
     ...deviceRoutes,
     ...taskRoutes,
     ...quickRoutes,

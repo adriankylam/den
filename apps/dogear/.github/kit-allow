@@ -1,1 +1,2 @@
 ci-dry-run the workflow at the top of this repository runs it for every app
+run-worker-first /cal/* serves the read-only calendar subscribe feed (Apple and Google Calendar fetch /cal/<token>.ics; src/calics.js)

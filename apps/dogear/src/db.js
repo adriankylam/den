@@ -242,6 +242,35 @@ export const MIGRATIONS = [
       updated_at INTEGER NOT NULL
     )`,
   ],
+  // 13: the family calendar (src/calendar.js). A calendar belongs to a space, so who can see
+  // and change it comes from the space's roles (Collar for shared spaces). Events keep their
+  // repeat rule and skipped days; occurrences are worked out when read (src/calrules.js).
+  // next_remind_at is the next reminder moment (ms) for the CalendarClock's alarm.
+  // cal_feeds: one private subscribe link per person (only the SHA-256 of the token is kept).
+  // cal_prefs: each person's own view (hidden calendars, holidays and terms on or off).
+  // The owner's choices for trips, birthdays and parcels live in meta key 'calendar'.
+  [
+    `CREATE TABLE IF NOT EXISTS calendars (
+      id TEXT PRIMARY KEY, space_id TEXT NOT NULL, name TEXT NOT NULL, color TEXT NOT NULL DEFAULT 'blue',
+      pos TEXT NOT NULL DEFAULT 'm', created_by TEXT NOT NULL DEFAULT 'owner',
+      created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS calendars_space ON calendars(space_id)`,
+    `CREATE TABLE IF NOT EXISTS events (
+      id TEXT PRIMARY KEY, calendar_id TEXT NOT NULL, title TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '',
+      place TEXT NOT NULL DEFAULT '', all_day INTEGER NOT NULL DEFAULT 1,
+      start_day TEXT NOT NULL, end_day TEXT NOT NULL, start_time TEXT, end_time TEXT,
+      repeat TEXT, last_day TEXT, skip TEXT NOT NULL DEFAULT '[]', people TEXT NOT NULL DEFAULT '[]',
+      reminders TEXT NOT NULL DEFAULT '[]', next_remind_at INTEGER,
+      created_by TEXT NOT NULL DEFAULT 'owner', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+    // A range read: events starting before the range's end whose last day is on or after its
+    // start (last_day = end of the last repeat, or '9999-12-31' for repeats with no end).
+    `CREATE INDEX IF NOT EXISTS events_cal ON events(calendar_id, start_day)`,
+    `CREATE INDEX IF NOT EXISTS events_remind ON events(next_remind_at) WHERE next_remind_at IS NOT NULL`,
+    `CREATE TABLE IF NOT EXISTS cal_feeds (
+      user_id TEXT PRIMARY KEY, email TEXT, token_hash TEXT NOT NULL, created_at INTEGER NOT NULL, used_at INTEGER)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS cal_feeds_token ON cal_feeds(token_hash)`,
+    `CREATE TABLE IF NOT EXISTS cal_prefs (user_id TEXT PRIMARY KEY, prefs TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
+  ],
 ];
 
 let ready = null; // per isolate: the schema check runs once

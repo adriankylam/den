@@ -13,6 +13,7 @@ import { signedIn, loadUser, cleanEmail, CollarUnavailable } from './roles.js';
 import { deviceFromRequest } from './devices.js';
 import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
 import { pedigreeToday } from './today.js';
+import { calendarBirthdays, calendarPeople } from './calendar.js';
 import { recordTime } from '../../../packages/kit/timespent.js';
 
 const api = makeApi();
@@ -99,6 +100,15 @@ async function handleApp(request, env, ctx, url, apiImpl) {
 // homepage's Pedigree card.
 export class PedigreeHome extends WorkerEntrypoint {
   async today() { await ensureSchema(this.env.DB); return pedigreeToday(this.env.DB); }
+  async fetch() { return error(404, 'not_found', 'Use the RPC methods'); }
+}
+
+// For Dogear's family calendar only (its PEDIGREE service binding): birthdays of the people
+// chosen in Dogear (immediate family plus picked people, living only), and a name search for
+// picking them. Read only; see src/calendar.js.
+export class PedigreeCalendar extends WorkerEntrypoint {
+  async birthdays(opts = {}) { await ensureSchema(this.env.DB); return calendarBirthdays(this.env, opts, this.ctx); }
+  async people(opts = {}) { await ensureSchema(this.env.DB); return calendarPeople(this.env, opts, this.ctx); }
   async fetch() { return error(404, 'not_found', 'Use the RPC methods'); }
 }
 

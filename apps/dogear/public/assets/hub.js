@@ -130,7 +130,7 @@ export function localHtml(h) {
 }
 
 // No feed card here: articles live in the Feeds tab (Adrian, 13 Dec).
-export function mountHome(el, { tasksCard, alertsCard } = {}) {
+export function mountHome(el, { tasksCard, alertsCard, calendarCard } = {}) {
   let alive = true;
   const needs = new Map();
   el.innerHTML = `${pageBar('🏠 Home')}<div class="hb-home"><header class="hb-top"><span class="hb-wxline"></span><span class="hb-dotslot"></span></header><div class="hb-body"><div class="hb-loading muted">Loading…</div></div></div>`;
@@ -174,6 +174,7 @@ export function mountHome(el, { tasksCard, alertsCard } = {}) {
         ${minor.length ? `<p class="muted small hb-minor">${minor.map((n) => esc(n.title || n.text || '')).join(' · ')}</p>` : ''}</section>` : ''}
       <div class="hb-grid">
         <section class="hb-card hb-tasks"><h2><a href="#/tasks">Tasks</a></h2><div class="hb-tasks-host"></div></section>
+        ${calendarCard ? '<section class="hb-card hb-cal"><h2><a href="#/calendar">This week</a></h2><div class="hb-cal-host"></div></section>' : ''}
         ${alertsCard ? '<section class="hb-card hb-alerts"><h2><a href="#/alerts">Alerts</a></h2><div class="hb-alerts-host"></div></section>' : ''}
         ${w.now ? `<section class="hb-card hb-weather"><h2>Weather <span class="muted small">${esc(w.place || '')}</span></h2>
           <p class="hb-wx-line"><span class="hb-wx-big">${WX(w.now.code, w.now.day)}</span><b>${w.now.temp}°</b> <span class="muted">${esc(w.now.text || '')}${w.now.feels != null ? `, feels ${w.now.feels}°` : ''}</span></p>
@@ -191,6 +192,7 @@ export function mountHome(el, { tasksCard, alertsCard } = {}) {
       <p class="muted tiny hb-updated">Updated ${relTime(Date.parse(d.updated) || Date.now())} · <button type="button" class="linkish" data-act="hb-refresh">Refresh</button></p>`;
     if (tasksCard) tasksCard($('.hb-tasks-host', body));
     if (alertsCard) alertsCard($('.hb-alerts-host', body));
+    if (calendarCard) calendarCard($('.hb-cal-host', body));
   };
   let last = null;
   let deps = null;
