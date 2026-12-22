@@ -8,6 +8,8 @@
   "name": "sheepdog",
   "main": "src/index.js",
   "compatibility_date": "2026-12-09",
+  // Shared browser files (packages/web) go into public/ before every deploy.
+  "build": { "command": "npm run --silent web" },
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "schnauzer.adrianlam.com", "custom_domain": true }],

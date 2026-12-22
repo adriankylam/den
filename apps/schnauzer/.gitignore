@@ -3,3 +3,6 @@ node_modules/
 .env
 .wrangler/
 ios/build/
+# Put here by npm run web, from packages/web
+public/shared/
+.github/mini-shared.sha256

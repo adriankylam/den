@@ -1,26 +1,30 @@
-name: iOS app
+name: Schnauzer iOS app
 
 # Builds the iPhone app and runs its tests on a simulator, then (main only) signs it and sends
 # it to TestFlight. The repo is public, so the macOS runner minutes are free.
 on:
   push:
     branches: [main]
-    paths: ['ios/**', '.github/workflows/ios.yml']
+    paths: ['apps/schnauzer/ios/**', '.github/workflows/schnauzer-ios.yml']
   pull_request:
-    paths: ['ios/**', '.github/workflows/ios.yml']
+    paths: ['apps/schnauzer/ios/**', '.github/workflows/schnauzer-ios.yml']
   workflow_dispatch:
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: schnauzer-ios-${{ github.ref }}
   # Never stop a TestFlight upload part way; superseded PR runs can go.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: apps/schnauzer
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -32,10 +36,10 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Make the Xcode project
-        working-directory: ios
+        working-directory: apps/schnauzer/ios
         run: xcodegen generate
       - name: Build and test on an iPhone simulator
-        working-directory: ios
+        working-directory: apps/schnauzer/ios
         run: |
           SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
           echo "Simulator $SIM"
@@ -71,17 +75,17 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ios-screenshots
-          path: ios/build/shots
+          path: apps/schnauzer/ios/build/shots
           retention-days: 7
       - name: Keep the test results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: ios-test-results
-          path: ios/build/tests.xcresult
+          path: apps/schnauzer/ios/build/tests.xcresult
           retention-days: 7
 
-  # A copy of the screenshots on the ios-screenshots branch, replaced each time (easier to look
+  # A copy of the screenshots on the schnauzer-screenshots branch, replaced each time (easier to look
   # at than the artifact zip). Its own job, so the build never has write access.
   shots:
     needs: build
@@ -95,28 +99,30 @@ jobs:
         with:
           name: ios-screenshots
           path: shots
-      - name: Replace the ios-screenshots branch
+      - name: Replace the schnauzer-screenshots branch
+        working-directory: .
         env:
           TOKEN: ${{ github.token }}
         run: |
           cd shots
-          git init -q -b ios-screenshots
+          git init -q -b schnauzer-screenshots
           git config user.name "github-actions[bot]"
           git config user.email "41898231+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Screenshots from run ${{ github.run_number }}"
-          git push -fq "https://x-access-token:$TOKEN@github.com/${{ github.repository }}.git" ios-screenshots
+          git push -fq "https://x-access-token:$TOKEN@github.com/${{ github.repository }}.git" schnauzer-screenshots
 
   # Signs the app and sends it to TestFlight, after every merge to main (or by hand from the
   # Actions tab). Runs only once the four App Store Connect secrets are set.
   # The archive is built unsigned; the export step signs it for the App Store with Xcode's
   # cloud-managed distribution signing through the API key. (Signing the archive itself would
   # need a development profile, which Apple only makes once an iPhone is registered.) No
-  # certificate or profile files are kept anywhere. The build number is the run number.
+  # certificate or profile files are kept anywhere. The build number is the run
+  # number plus 100: Apple wants it to keep rising, and the old repository had its own count.
   testflight:
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 40
     outputs:
       uploaded: ${{ steps.upload.outputs.uploaded }}
@@ -128,6 +134,7 @@ jobs:
     steps:
       - name: Check the secrets are set
         id: ready
+        working-directory: . # the code isn't checked out yet
         run: |
           if [ -n "$APPLE_TEAM_ID" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -150,7 +157,7 @@ jobs:
       - name: Archive, sign and upload to TestFlight
         id: upload
         if: steps.ready.outputs.ok == 'true'
-        working-directory: ios
+        working-directory: apps/schnauzer/ios
         run: |
           set -o pipefail
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
@@ -159,7 +166,7 @@ jobs:
           xcodebuild archive -project Schnauzer.xcodeproj -scheme Schnauzer -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Schnauzer.xcarchive "${AUTH[@]}" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -40
+            CURRENT_PROJECT_VERSION="$((GITHUB_RUN_NUMBER + 100))" | tail -40
           # The archive is unsigned, so it carries no entitlements. Give the app and its widget
           # theirs (the Keychain group they share the device link through) with a stand-in signature; the export below signs them properly and keeps these.
           APP=build/Schnauzer.xcarchive/Products/Applications/Schnauzer.app
@@ -181,7 +188,7 @@ jobs:
             -exportPath build/export "${AUTH[@]}" | tail -40
           rm -f "$KEY"
           echo "uploaded=true" >> "$GITHUB_OUTPUT"
-          echo "::notice::Build ${{ github.run_number }} sent to TestFlight. It shows in TestFlight on your iPhone once Apple has processed it (usually 5-15 minutes)."
+          echo "::notice::Build $((GITHUB_RUN_NUMBER + 100)) sent to TestFlight. It shows in TestFlight on your iPhone once Apple has processed it (usually 5-15 minutes)."
 
   # Sends a Howl alert once Apple has processed the build and it can be installed from
   # TestFlight (5-15 minutes after the upload), with what changed since the last build; or a
@@ -205,12 +212,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PREV=$(gh api "repos/${{ github.repository }}/actions/workflows/ios.yml/runs?branch=main&event=push&status=success&per_page=20" \
+          PREV=$(gh api "repos/${{ github.repository }}/actions/workflows/schnauzer-ios.yml/runs?branch=main&event=push&status=success&per_page=20" \
             --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }})][0].head_sha // empty' || true)
           if [ -n "$PREV" ] && git cat-file -e "$PREV^{commit}" 2>/dev/null; then
-            git log --no-merges --format=%s "$PREV..HEAD" > "$RUNNER_TEMP/changes.txt"
+            git log --no-merges --format=%s "$PREV..HEAD" -- . > "$RUNNER_TEMP/changes.txt"
           else
-            git log --no-merges --format=%s -1 > "$RUNNER_TEMP/changes.txt"
+            git log --no-merges --format=%s -1 -- . > "$RUNNER_TEMP/changes.txt"
           fi
           cat "$RUNNER_TEMP/changes.txt"
           { echo 'CHANGES<<CHANGES_END'; cat "$RUNNER_TEMP/changes.txt"; echo 'CHANGES_END'; } >> "$GITHUB_ENV"
@@ -220,10 +227,9 @@ jobs:
           APP_NAME: Schnauzer
           BUNDLE_ID: com.adrianlam.schnauzer
           HOWL_URL: https://howl.lamaservers.com
-          BUILD: ${{ github.run_number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           HOWL_TOKEN: ${{ secrets.HOWL_TOKEN }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: node .github/testflight-howl.mjs
+        run: BUILD=$((GITHUB_RUN_NUMBER + 100)) node ../../tools/testflight-howl.mjs

@@ -5,8 +5,8 @@
 //   GET  /api/v1/history?host=&hours=   CPU, memory and fullest disk over time
 //   GET, POST, DELETE /api/v1/devices   linked iPhones (see devices.js)
 //   /api/app/v1/*                the iPhone app (its own key; Access Bypass on /api/app)
-import { router, json, error } from './lib/http.js';
-import { verifyAccess, signinReason } from './lib/access.js';
+import { router, json, error } from '../../../packages/kit/http.js';
+import { verifyAccess, signinReason } from '../../../packages/kit/access.js';
 import { shapeReport, MAX_BODY } from './shape.js';
 import { deviceHash, newDevice, pairLink, sha256, MAX_DEVICES } from './devices.js';
 
