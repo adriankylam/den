@@ -18,5 +18,7 @@
   "packages/kit/net.js": "kit/net.js",
   "packages/kit/mailauth.js": "kit/mailauth.js",
   "packages/web/public/assets/alerts.js": "kit/client/alerts.js",
-  "packages/web/public/assets/alerts.css": "kit/client/alerts.css"
+  "packages/web/public/assets/alerts.css": "kit/client/alerts.css",
+  "packages/kit/guard.js": "kit/guard.js",
+  "packages/kit/notify.js": "kit/notify.js"
 }

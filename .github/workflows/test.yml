@@ -5,9 +5,9 @@ on:
   # licence, Dependabot's config) skip the run: nothing in them is tested.
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
+    paths-ignore: ['**.md', 'docs/**', 'apps/*/ios/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
+    paths-ignore: ['**.md', 'docs/**', 'apps/*/ios/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
   workflow_dispatch:
 
 # A newer push to the same PR (or to main) cancels the run still going for

@@ -1,0 +1,44 @@
+// Pedigree: the family tree (people, families, sources, pictures) for Adrian's family. A Worker
+// with static assets, behind Cloudflare Access (email code sign-in). public/ is an empty shell
+// with nothing private in it; all data goes through /api/v1, which the Worker refuses unless
+// Access signed the person in AND they were invited (src/roles.js), so the data stays closed
+// even if the Access policy is wrong. What each person is sent depends on their role
+// (src/privacy.js).
+{
+  "name": "pedigree",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-09",
+  // Shared browser files (packages/web) are copied into public/ before every deploy.
+  "build": { "command": "npm run --silent web" },
+  // Serve only on the custom domain (added in the dashboard, not here; see the routes
+  // gotcha in the app kit README): no *.workers.dev or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Secrets (ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL = the owner, optional SERVICE_TOKEN_ID for
+  // Kennel, optional CF_API_TOKEN + CF_ACCOUNT_ID + ACCESS_GROUP_ID to keep the Access group in
+  // step with invitations) are set in the Cloudflare dashboard, never in this repo.
+  "keep_vars": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pedigree", "database_id": "54680ced-ed4d-437f-973c-88aff99ed267" }
+  ],
+  // Pictures and documents, plus the cached privacy graph (g/<tree>.json).
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "pedigree-files" }
+  ],
+  // Per-person API limit. Namespace ids are unique across Adrian's apps (47xx = Pedigree).
+  // Collar: who may sign in and their role in each tree (apps/collar).
+  "services": [
+    { "binding": "COLLAR", "service": "collar", "entrypoint": "CollarApp", "props": { "app": "pedigree" } }
+  ],
+  // Time spent per person (packages/kit/timespent.js), read by Kennel. Created on first write.
+  "analytics_engine_datasets": [{ "binding": "TIME", "dataset": "app_time" }],
+  "ratelimits": [
+    { "name": "API_LIMIT", "namespace_id": "4701", "simple": { "limit": 600, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

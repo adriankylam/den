@@ -1,0 +1,5 @@
+Web/
+Pedigree.xcodeproj/
+Pedigree/Info.plist
+build/
+*.xcresult
