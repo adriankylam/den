@@ -1,0 +1,34 @@
+{
+ "url": "/18f/content-guide/our-approach/",
+ "guide": "content-guide",
+ "title": "Our approach",
+ "headings": [
+  {
+   "id": "start-with-user-needs",
+   "level": 2,
+   "text": "Start with user needs"
+  },
+  {
+   "id": "do-the-hard-work-to-make-it-simple",
+   "level": 2,
+   "text": "Do the hard work to make it simple"
+  },
+  {
+   "id": "write-for-everyone",
+   "level": 2,
+   "text": "Write for everyone"
+  },
+  {
+   "id": "build-trust",
+   "level": 2,
+   "text": "Build trust"
+  },
+  {
+   "id": "start-small-and-iterate",
+   "level": 2,
+   "text": "Start small and iterate"
+  }
+ ],
+ "text": "Here at 18F, we take an approach that is based on user-centered principles, acknowledging the broad audience that government content is often addressing. The pages in this section expand on the principles below. Start with user needs Write in a way that suits the situation. Ask yourself: Who is going to read this? What do they need to know? How might they be feeling? Help people find the information they need quickly and easily. Guide them through the process. Do the hard work to make it simple Use plain language and simple sentences. Choose clarity over cleverness. Write for everyone Respect the complexity of our users’ experiences. Be willing to be surprised about who’s reading your work. Build trust Talk like a person. Tell the truth. Use positive language and concrete examples. Start small and iterate Make sure your content works for users. Don’t be afraid to scrap what’s there and start over. Write a draft, test it out, gather feedback, and keep refining. We drew from multiple sources to develop this. Thanks to GDS, MailChimp, and Facebook for inspiration.",
+ "html": "<p>Here at 18F, we take an approach that is based on user-centered principles, acknowledging the broad audience that government content is often addressing. The pages in this section expand on the principles below.</p>\n<h2 id=\"start-with-user-needs\">Start with user needs\n</h2>\n<p>Write in a way that suits the situation. Ask yourself: Who is going to read this? What do they need to know? How might they be feeling?</p>\n<p>Help people find the information they need quickly and easily. Guide them through the process.</p>\n<h2 id=\"do-the-hard-work-to-make-it-simple\">Do the hard work to make it simple\n</h2>\n<p>Use plain language and simple sentences.</p>\n<p>Choose clarity over cleverness.</p>\n<h2 id=\"write-for-everyone\">Write for everyone\n</h2>\n<p>Respect the complexity of our users’ experiences.</p>\n<p>Be willing to be surprised about who’s reading your work.</p>\n<h2 id=\"build-trust\">Build trust\n</h2>\n<p>Talk like a person.</p>\n<p>Tell the truth.</p>\n<p>Use positive language and concrete examples.</p>\n<h2 id=\"start-small-and-iterate\">Start small and iterate\n</h2>\n<p>Make sure your content works for users. Don’t be afraid to scrap what’s there and start over.</p>\n<p>Write a draft, test it out, gather feedback, and keep refining.</p>\n<hr>\n<p><em>We drew from multiple sources to develop this. Thanks to <a href=\"https://www.gov.uk/design-principles\" target=\"_blank\" rel=\"noopener\">GDS</a>, <a href=\"http://styleguide.mailchimp.com/\" target=\"_blank\" rel=\"noopener\">MailChimp</a>, and <a href=\"https://www.facebook.com/design/\" target=\"_blank\" rel=\"noopener\">Facebook</a> for inspiration.</em></p>"
+}

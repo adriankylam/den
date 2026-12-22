@@ -1,0 +1,1437 @@
+{
+ "id": "18f",
+ "name": "18F Guides",
+ "publisher": "18F, part of the US General Services Administration",
+ "summary": "Handbooks from 18F, the digital services team inside the US government, on accessibility, plain-language content, user research, product, engineering and buying software.",
+ "upstream": "https://github.com/18F/guides",
+ "commit": "debc24b34f23686194d9fe42e391859d569bd39a",
+ "licence": "Public domain in the US (a work of the US government) and CC0 1.0 worldwide.",
+ "licenceUrl": "https://github.com/18F/guides/blob/main/LICENSE.md",
+ "guides": [
+  {
+   "id": "accessibility",
+   "title": "Accessibility",
+   "summary": "How to build websites and apps that everyone can use, with testing tools and checklists.",
+   "url": "/18f/accessibility/",
+   "pages": 23,
+   "nav": [
+    {
+     "title": "Introduction",
+     "url": "/18f/accessibility/",
+     "children": []
+    },
+    {
+     "title": "Checklist",
+     "url": "/18f/accessibility/checklist/",
+     "children": []
+    },
+    {
+     "title": "Tools",
+     "url": "/18f/accessibility/tools/",
+     "children": []
+    },
+    {
+     "title": "Keyboard access",
+     "url": "/18f/accessibility/keyboard/",
+     "children": []
+    },
+    {
+     "title": "Images",
+     "url": "/18f/accessibility/images/",
+     "children": []
+    },
+    {
+     "title": "Color and contrast",
+     "url": "/18f/accessibility/color/",
+     "children": []
+    },
+    {
+     "title": "Forms",
+     "url": "/18f/accessibility/forms/",
+     "children": []
+    },
+    {
+     "title": "Flashing",
+     "url": "/18f/accessibility/flashing/",
+     "children": []
+    },
+    {
+     "title": "Page titles",
+     "url": "/18f/accessibility/page-titles/",
+     "children": []
+    },
+    {
+     "title": "Headings",
+     "url": "/18f/accessibility/headings/",
+     "children": []
+    },
+    {
+     "title": "Hidden content",
+     "url": "/18f/accessibility/hidden-content/",
+     "children": []
+    },
+    {
+     "title": "Landmarks",
+     "url": "/18f/accessibility/landmarks/",
+     "children": []
+    },
+    {
+     "title": "Multimedia",
+     "url": "/18f/accessibility/multimedia/",
+     "children": []
+    },
+    {
+     "title": "Timeouts",
+     "url": "/18f/accessibility/timeouts/",
+     "children": []
+    },
+    {
+     "title": "Language",
+     "url": "/18f/accessibility/language/",
+     "children": []
+    },
+    {
+     "title": "Tables",
+     "url": "/18f/accessibility/tables/",
+     "children": []
+    },
+    {
+     "title": "CSS dependence",
+     "url": "/18f/accessibility/css/",
+     "children": []
+    },
+    {
+     "title": "Inline frames",
+     "url": "/18f/accessibility/iframes/",
+     "children": []
+    },
+    {
+     "title": "Links and repetitive content",
+     "url": "/18f/accessibility/links/",
+     "children": []
+    },
+    {
+     "title": "Alternative versions",
+     "url": "/18f/accessibility/alternative-versions/",
+     "children": []
+    },
+    {
+     "title": "Writing guide",
+     "url": "/18f/accessibility/writing-guide/",
+     "children": []
+    },
+    {
+     "title": "Trainings and videos",
+     "url": "/18f/accessibility/training-videos/",
+     "children": []
+    },
+    {
+     "title": "Other .Gov Accessibility Sites",
+     "url": "/18f/accessibility/gov-resources/",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "content-guide",
+   "title": "Content guide",
+   "summary": "Writing for the web in plain language: voice, tone, structure and style.",
+   "url": "/18f/content-guide/",
+   "pages": 26,
+   "nav": [
+    {
+     "title": "About this guide",
+     "url": "/18f/content-guide/",
+     "children": []
+    },
+    {
+     "title": "Our approach",
+     "url": "/18f/content-guide/our-approach/",
+     "children": [
+      {
+       "title": "Address the user",
+       "url": "/18f/content-guide/our-approach/address-the-user/",
+       "children": []
+      },
+      {
+       "title": "Avoid duplication",
+       "url": "/18f/content-guide/our-approach/avoid-duplication/",
+       "children": []
+      },
+      {
+       "title": "Be concise",
+       "url": "/18f/content-guide/our-approach/be-concise/",
+       "children": []
+      },
+      {
+       "title": "Gather feedback",
+       "url": "/18f/content-guide/our-approach/gather-feedback/",
+       "children": []
+      },
+      {
+       "title": "Keep refining",
+       "url": "/18f/content-guide/our-approach/keep-refining/",
+       "children": []
+      },
+      {
+       "title": "Make content web-friendly",
+       "url": "/18f/content-guide/our-approach/make-content-web-friendly/",
+       "children": []
+      },
+      {
+       "title": "Use plain language",
+       "url": "/18f/content-guide/our-approach/plain-language/",
+       "children": []
+      },
+      {
+       "title": "Structure the content",
+       "url": "/18f/content-guide/our-approach/structure-the-content/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Our style",
+     "url": "/18f/content-guide/our-style/",
+     "children": [
+      {
+       "title": "Abbreviations and acronyms",
+       "url": "/18f/content-guide/our-style/abbreviations-and-acronyms/",
+       "children": []
+      },
+      {
+       "title": "Active voice",
+       "url": "/18f/content-guide/our-style/active-voice/",
+       "children": []
+      },
+      {
+       "title": "Capitalization",
+       "url": "/18f/content-guide/our-style/capitalization/",
+       "children": []
+      },
+      {
+       "title": "Inclusive language",
+       "url": "/18f/content-guide/our-style/inclusive-language/",
+       "children": []
+      },
+      {
+       "title": "Names",
+       "url": "/18f/content-guide/our-style/names/",
+       "children": []
+      },
+      {
+       "title": "Numbers, percentages, and dates",
+       "url": "/18f/content-guide/our-style/numbers-and-percentages/",
+       "children": []
+      },
+      {
+       "title": "Punctuation",
+       "url": "/18f/content-guide/our-style/punctuation/",
+       "children": []
+      },
+      {
+       "title": "Specific words and phrases",
+       "url": "/18f/content-guide/our-style/specific-words-and-phrases/",
+       "children": []
+      },
+      {
+       "title": "Style guides",
+       "url": "/18f/content-guide/our-style/style-guides/",
+       "children": []
+      },
+      {
+       "title": "Technical and interface writing",
+       "url": "/18f/content-guide/our-style/technical-and-interface-writing/",
+       "children": []
+      },
+      {
+       "title": "Trademarks and brands",
+       "url": "/18f/content-guide/our-style/trademarks-and-brands/",
+       "children": []
+      },
+      {
+       "title": "URLs and filenames",
+       "url": "/18f/content-guide/our-style/urls-and-filenames/",
+       "children": []
+      },
+      {
+       "title": "Voice and tone",
+       "url": "/18f/content-guide/our-style/voice-and-tone/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "License",
+     "url": "/18f/content-guide/license/",
+     "children": []
+    },
+    {
+     "title": "Resources",
+     "url": "/18f/content-guide/resources/",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "ux-guide",
+   "title": "User experience guide",
+   "summary": "Doing user research and design in government: research, ethics, testing and tools.",
+   "url": "/18f/ux-guide/",
+   "pages": 36,
+   "nav": [
+    {
+     "title": "About this guide",
+     "url": "/18f/ux-guide/",
+     "children": []
+    },
+    {
+     "title": "Design",
+     "url": "/18f/ux-guide/design/",
+     "children": [
+      {
+       "title": "Build a prototype",
+       "url": "/18f/ux-guide/design/build-a-prototype/",
+       "children": []
+      },
+      {
+       "title": "Use a design system",
+       "url": "/18f/ux-guide/design/use-a-design-system/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Interview guide",
+     "url": "/18f/ux-guide/interview-script/",
+     "children": []
+    },
+    {
+     "title": "Our approach",
+     "url": "/18f/ux-guide/our-approach/",
+     "children": [
+      {
+       "title": "Values and principles",
+       "url": "/18f/ux-guide/our-approach/values-and-principles/",
+       "children": []
+      },
+      {
+       "title": "Defining design",
+       "url": "/18f/ux-guide/our-approach/defining-design/",
+       "children": []
+      },
+      {
+       "title": "Stay lean",
+       "url": "/18f/ux-guide/our-approach/stay-lean/",
+       "children": []
+      },
+      {
+       "title": "Meet partners where they are",
+       "url": "/18f/ux-guide/our-approach/meet-partners-where-they-are/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Research",
+     "url": "/18f/ux-guide/research/",
+     "children": [
+      {
+       "title": "Clarify the basics",
+       "url": "/18f/ux-guide/research/clarify-the-basics/",
+       "children": []
+      },
+      {
+       "title": "Plan",
+       "url": "/18f/ux-guide/research/plan/",
+       "children": []
+      },
+      {
+       "title": "Do",
+       "url": "/18f/ux-guide/research/do/",
+       "children": []
+      },
+      {
+       "title": "Make research actionable",
+       "url": "/18f/ux-guide/research/make-research-actionable/",
+       "children": []
+      },
+      {
+       "title": "Legal",
+       "url": "/18f/ux-guide/research/legal/",
+       "children": []
+      },
+      {
+       "title": "Accessibility",
+       "url": "/18f/ux-guide/research/accessibility/",
+       "children": []
+      },
+      {
+       "title": "Privacy",
+       "url": "/18f/ux-guide/research/privacy/",
+       "children": []
+      },
+      {
+       "title": "Bias",
+       "url": "/18f/ux-guide/research/bias/",
+       "children": []
+      },
+      {
+       "title": "Ethics",
+       "url": "/18f/ux-guide/research/ethics/",
+       "children": []
+      },
+      {
+       "title": "Power dynamics in research",
+       "url": "/18f/ux-guide/research/share-power/",
+       "children": []
+      },
+      {
+       "title": "Assisting in research",
+       "url": "/18f/ux-guide/research/assist/",
+       "children": []
+      },
+      {
+       "title": "Research lead (role description)",
+       "url": "/18f/ux-guide/research/lead/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "More pages",
+     "url": null,
+     "children": [
+      {
+       "title": "Resource: Design research participant agreement",
+       "url": "/18f/ux-guide/participant-agreement/",
+       "children": []
+      },
+      {
+       "title": "Resource: Design research participant agreement in Spanish",
+       "url": "/18f/ux-guide/participant-agreement-spanish/",
+       "children": []
+      },
+      {
+       "title": "Resource: Interview checklist",
+       "url": "/18f/ux-guide/interview-checklist/",
+       "children": []
+      },
+      {
+       "title": "Resource: Interview debrief guide",
+       "url": "/18f/ux-guide/interview-debrief/",
+       "children": []
+      },
+      {
+       "title": "Resource: Usability Test Quality Heuristics",
+       "url": "/18f/ux-guide/usability-test-quality-heuristics/",
+       "children": []
+      },
+      {
+       "title": "Resource: Usability test script",
+       "url": "/18f/ux-guide/usability-test-script/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "License",
+     "url": "/18f/ux-guide/license/",
+     "children": []
+    },
+    {
+     "title": "Resources",
+     "url": "/18f/ux-guide/resources/",
+     "children": [
+      {
+       "title": "Resource: Participant agreement email",
+       "url": "/18f/ux-guide/resources/email-templates/researcher-sends-agreement/",
+       "children": []
+      },
+      {
+       "title": "Resource: Privacy Act Notice example",
+       "url": "/18f/ux-guide/resources/privacy-act-notice/",
+       "children": []
+      },
+      {
+       "title": "Resource: Research plan",
+       "url": "/18f/ux-guide/resources/research-plan/",
+       "children": []
+      },
+      {
+       "title": "Resource: Researcher introduction email",
+       "url": "/18f/ux-guide/resources/email-templates/researcher-introduces-themselves/",
+       "children": []
+      },
+      {
+       "title": "Resource: Researcher introduction email from stakeholder",
+       "url": "/18f/ux-guide/resources/email-templates/stakeholder-introduces-researcher/",
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "methods",
+   "title": "Methods",
+   "summary": "Over 50 human-centred design methods, from interviews and journey maps to usability testing.",
+   "url": "/18f/methods/",
+   "pages": 50,
+   "nav": [
+    {
+     "title": "Introduction",
+     "url": "/18f/methods/",
+     "children": []
+    },
+    {
+     "title": "Discover",
+     "url": null,
+     "children": [
+      {
+       "title": "Cognitive walkthrough",
+       "url": "/18f/methods/discover/cognitive-walkthrough/",
+       "children": []
+      },
+      {
+       "title": "Contextual inquiry",
+       "url": "/18f/methods/discover/contextual-inquiry/",
+       "children": []
+      },
+      {
+       "title": "Design studio",
+       "url": "/18f/methods/discover/design-studio/",
+       "children": []
+      },
+      {
+       "title": "Dot voting",
+       "url": "/18f/methods/discover/dot-voting/",
+       "children": []
+      },
+      {
+       "title": "Five whys",
+       "url": "/18f/methods/discover/five-whys/",
+       "children": []
+      },
+      {
+       "title": "Heuristic evaluation",
+       "url": "/18f/methods/discover/heuristic-evaluation/",
+       "children": []
+      },
+      {
+       "title": "Hopes and fears",
+       "url": "/18f/methods/discover/hopes-and-fears/",
+       "children": []
+      },
+      {
+       "title": "KJ method",
+       "url": "/18f/methods/discover/kj-method/",
+       "children": []
+      },
+      {
+       "title": "Lean coffee",
+       "url": "/18f/methods/discover/lean-coffee/",
+       "children": []
+      },
+      {
+       "title": "Stakeholder and user interviews",
+       "url": "/18f/methods/discover/stakeholder-and-user-interviews/",
+       "children": []
+      },
+      {
+       "title": "Stakeholder influence mapping",
+       "url": "/18f/methods/discover/stakeholder-influence-mapping/",
+       "children": []
+      },
+      {
+       "title": "See all Discover cards",
+       "url": "/18f/methods/discover/",
+       "children": [
+        {
+         "title": "System map",
+         "url": "/18f/methods/discover/system-map/",
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Decide",
+     "url": "/18f/methods/decide/",
+     "children": [
+      {
+       "title": "Archetypes",
+       "url": "/18f/methods/decide/archetypes/",
+       "children": []
+      },
+      {
+       "title": "Affinity mapping",
+       "url": "/18f/methods/decide/affinity-mapping/",
+       "children": []
+      },
+      {
+       "title": "Coding qualitative data",
+       "url": "/18f/methods/decide/qualitative-data-analysis/",
+       "children": []
+      },
+      {
+       "title": "Comparative analysis",
+       "url": "/18f/methods/decide/comparative-analysis/",
+       "children": []
+      },
+      {
+       "title": "Content audit",
+       "url": "/18f/methods/decide/content-audit/",
+       "children": []
+      },
+      {
+       "title": "Design hypothesis",
+       "url": "/18f/methods/decide/design-hypothesis/",
+       "children": []
+      },
+      {
+       "title": "Design principles",
+       "url": "/18f/methods/decide/design-principles/",
+       "children": []
+      },
+      {
+       "title": "Interface audit",
+       "url": "/18f/methods/decide/interface-audit/",
+       "children": []
+      },
+      {
+       "title": "Journey mapping",
+       "url": "/18f/methods/decide/journey-mapping/",
+       "children": []
+      },
+      {
+       "title": "Mental modeling",
+       "url": "/18f/methods/decide/mental-modeling/",
+       "children": []
+      },
+      {
+       "title": "Service blueprint",
+       "url": "/18f/methods/decide/service-blueprint/",
+       "children": []
+      },
+      {
+       "title": "Site mapping",
+       "url": "/18f/methods/decide/site-mapping/",
+       "children": []
+      },
+      {
+       "title": "Storyboarding",
+       "url": "/18f/methods/decide/storyboarding/",
+       "children": []
+      },
+      {
+       "title": "Style tiles",
+       "url": "/18f/methods/decide/style-tiles/",
+       "children": []
+      },
+      {
+       "title": "Task flow analysis",
+       "url": "/18f/methods/decide/task-flow-analysis/",
+       "children": []
+      },
+      {
+       "title": "User scenarios",
+       "url": "/18f/methods/decide/user-scenarios/",
+       "children": []
+      },
+      {
+       "title": "User stories",
+       "url": "/18f/methods/decide/user-stories/",
+       "children": []
+      },
+      {
+       "title": "Personas",
+       "url": "/18f/methods/decide/personas/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Make",
+     "url": "/18f/methods/make/",
+     "children": [
+      {
+       "title": "Design pattern library",
+       "url": "/18f/methods/make/design-pattern-library/",
+       "children": []
+      },
+      {
+       "title": "Prototyping",
+       "url": "/18f/methods/make/prototyping/",
+       "children": []
+      },
+      {
+       "title": "Wireframing",
+       "url": "/18f/methods/make/wireframing/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Validate",
+     "url": "/18f/methods/validate/",
+     "children": [
+      {
+       "title": "Card sorting",
+       "url": "/18f/methods/validate/card-sorting/",
+       "children": []
+      },
+      {
+       "title": "Multivariate testing",
+       "url": "/18f/methods/validate/multivariate-testing/",
+       "children": []
+      },
+      {
+       "title": "Success metrics",
+       "url": "/18f/methods/validate/metrics/",
+       "children": []
+      },
+      {
+       "title": "Usability testing",
+       "url": "/18f/methods/validate/usability-testing/",
+       "children": []
+      },
+      {
+       "title": "Visual preference testing",
+       "url": "/18f/methods/validate/visual-preference-testing/",
+       "children": []
+      },
+      {
+       "title": "Content highlighter testing",
+       "url": "/18f/methods/validate/content-highlighter-testing/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Fundamentals",
+     "url": "/18f/methods/fundamentals/",
+     "children": [
+      {
+       "title": "Compensation",
+       "url": "/18f/methods/fundamentals/compensation/",
+       "children": []
+      },
+      {
+       "title": "Privacy",
+       "url": "/18f/methods/fundamentals/privacy/",
+       "children": []
+      },
+      {
+       "title": "Recruiting",
+       "url": "/18f/methods/fundamentals/recruiting/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "More pages",
+     "url": null,
+     "children": [
+      {
+       "title": "Service blueprint example",
+       "url": "/18f/methods/service-blueprint-example/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "About",
+     "url": "/18f/methods/about/",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "product",
+   "title": "Product guide",
+   "summary": "Running a product team: vision, roadmaps, metrics, and working with stakeholders.",
+   "url": "/18f/product/",
+   "pages": 22,
+   "nav": [
+    {
+     "title": "About this guide",
+     "url": "/18f/product/",
+     "children": []
+    },
+    {
+     "title": "Define the future state",
+     "url": "/18f/product/define/",
+     "children": [
+      {
+       "title": "Define the problem",
+       "url": "/18f/product/define/problem/",
+       "children": []
+      },
+      {
+       "title": "Create a vision",
+       "url": "/18f/product/define/vision/",
+       "children": []
+      },
+      {
+       "title": "Develop a strategy",
+       "url": "/18f/product/define/strategy/",
+       "children": []
+      },
+      {
+       "title": "Craft a roadmap",
+       "url": "/18f/product/define/roadmap/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Deliver incremental value",
+     "url": "/18f/product/deliver/",
+     "children": [
+      {
+       "title": "Build the product",
+       "url": "/18f/product/deliver/build/",
+       "children": []
+      },
+      {
+       "title": "Collaborate and communicate",
+       "url": "/18f/product/deliver/collaborate/",
+       "children": []
+      },
+      {
+       "title": "Measure success",
+       "url": "/18f/product/deliver/measure/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Discover the current state",
+     "url": "/18f/product/discover/",
+     "children": [
+      {
+       "title": "Understand users and their ‘as-is’ process",
+       "url": "/18f/product/discover/users/",
+       "children": []
+      },
+      {
+       "title": "Understand your key stakeholders",
+       "url": "/18f/product/discover/stakeholders/",
+       "children": []
+      },
+      {
+       "title": "Understand the technical landscape",
+       "url": "/18f/product/discover/technical/",
+       "children": []
+      },
+      {
+       "title": "Understand the regulatory landscape",
+       "url": "/18f/product/discover/compliance/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Enable partners",
+     "url": "/18f/product/partners/",
+     "children": [
+      {
+       "title": "Develop product leadership capacity",
+       "url": "/18f/product/partners/capacity/",
+       "children": []
+      },
+      {
+       "title": "Coach the product owner",
+       "url": "/18f/product/partners/coach/",
+       "children": []
+      },
+      {
+       "title": "Work with the vendor",
+       "url": "/18f/product/partners/vendor/",
+       "children": []
+      },
+      {
+       "title": "Plan for the transition",
+       "url": "/18f/product/partners/transition/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "License",
+     "url": "/18f/product/license/",
+     "children": []
+    },
+    {
+     "title": "Resources",
+     "url": "/18f/product/resources/",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "engineering",
+   "title": "Engineering",
+   "summary": "How 18F engineers approach code review, security, testing, languages and tools.",
+   "url": "/18f/engineering/",
+   "pages": 43,
+   "nav": [
+    {
+     "title": "About this guide",
+     "url": "/18f/engineering/",
+     "children": []
+    },
+    {
+     "title": "Languages & runtimes",
+     "url": "/18f/engineering/languages-runtimes/",
+     "children": [
+      {
+       "title": "JavaScript",
+       "url": "/18f/engineering/languages-runtimes/javascript/",
+       "children": []
+      },
+      {
+       "title": "Markdown",
+       "url": "/18f/engineering/languages-runtimes/markdown/",
+       "children": []
+      },
+      {
+       "title": "Node.js",
+       "url": "/18f/engineering/languages-runtimes/nodejs/",
+       "children": []
+      },
+      {
+       "title": "Python",
+       "url": "/18f/engineering/languages-runtimes/python/",
+       "children": []
+      },
+      {
+       "title": "Ruby",
+       "url": "/18f/engineering/languages-runtimes/ruby/",
+       "children": []
+      },
+      {
+       "title": "CSS",
+       "url": "/18f/engineering/languages-runtimes/css/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Our approach",
+     "url": "/18f/engineering/our-approach/",
+     "children": [
+      {
+       "title": "Feedback guide",
+       "url": "/18f/engineering/our-approach/people/",
+       "children": [
+        {
+         "title": "Assessment guide",
+         "url": "/18f/engineering/our-approach/people/assessment/",
+         "children": []
+        }
+       ]
+      },
+      {
+       "title": "Code review",
+       "url": "/18f/engineering/our-approach/code-review/",
+       "children": []
+      },
+      {
+       "title": "Development environments",
+       "url": "/18f/engineering/our-approach/development-environments/",
+       "children": []
+      },
+      {
+       "title": "On-call recommendations",
+       "url": "/18f/engineering/our-approach/on-call/",
+       "children": []
+      },
+      {
+       "title": "Incident reports",
+       "url": "/18f/engineering/our-approach/incident-reports/",
+       "children": []
+      },
+      {
+       "title": "Architecture reviews",
+       "url": "/18f/engineering/our-approach/architecture-reviews/",
+       "children": []
+      },
+      {
+       "title": "Front-end disciplines",
+       "url": "/18f/engineering/our-approach/frontend/",
+       "children": []
+      },
+      {
+       "title": "APIs",
+       "url": "/18f/engineering/our-approach/apis/",
+       "children": []
+      },
+      {
+       "title": "Software launch checklist",
+       "url": "/18f/engineering/our-approach/software-launch-checklist/",
+       "children": []
+      },
+      {
+       "title": "Releasing software",
+       "url": "/18f/engineering/our-approach/release-strategies/",
+       "children": []
+      },
+      {
+       "title": "Example workflows",
+       "url": "/18f/engineering/our-approach/example-workflows/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Security",
+     "url": "/18f/engineering/security/",
+     "children": [
+      {
+       "title": "Content Security Policy (CSP)",
+       "url": "/18f/engineering/security/content-security-policy/",
+       "children": []
+      },
+      {
+       "title": "Output encoding",
+       "url": "/18f/engineering/security/output-encoding/",
+       "children": []
+      },
+      {
+       "title": "Vulnerable dependency remediation",
+       "url": "/18f/engineering/security/dependency-remediation/",
+       "children": []
+      },
+      {
+       "title": "Cloud services",
+       "url": "/18f/engineering/security/cloud-services/",
+       "children": []
+      },
+      {
+       "title": "Incident response drills",
+       "url": "/18f/engineering/security/incident-response-drills/",
+       "children": []
+      },
+      {
+       "title": "Managing keys and secrets",
+       "url": "/18f/engineering/security/secrets/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Tools",
+     "url": "/18f/engineering/tools/",
+     "children": [
+      {
+       "title": "Laptop setup",
+       "url": "/18f/engineering/tools/laptop-setup/",
+       "children": []
+      },
+      {
+       "title": "Project setup",
+       "url": "/18f/engineering/tools/project-setup/",
+       "children": []
+      },
+      {
+       "title": "Docker for development",
+       "url": "/18f/engineering/tools/docker/",
+       "children": []
+      },
+      {
+       "title": "Browser testing",
+       "url": "/18f/engineering/tools/browser-testing/",
+       "children": []
+      },
+      {
+       "title": "Automated testing",
+       "url": "/18f/engineering/tools/tests/",
+       "children": []
+      },
+      {
+       "title": "Accessibility scanning",
+       "url": "/18f/engineering/tools/accessibility-scanning/",
+       "children": []
+      },
+      {
+       "title": "Diagramming",
+       "url": "/18f/engineering/tools/diagramming/",
+       "children": []
+      },
+      {
+       "title": "Continuous deployment",
+       "url": "/18f/engineering/tools/continuous-deployment/",
+       "children": []
+      },
+      {
+       "title": "Datastore selection",
+       "url": "/18f/engineering/tools/datastore-selection/",
+       "children": []
+      },
+      {
+       "title": "Choosing a web app architecture",
+       "url": "/18f/engineering/tools/web-architecture/",
+       "children": []
+      },
+      {
+       "title": "SharePoint primer",
+       "url": "/18f/engineering/tools/sharepoint/",
+       "children": []
+      },
+      {
+       "title": "Books we've read",
+       "url": "/18f/engineering/tools/books-we-have-read/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "License",
+     "url": "/18f/engineering/about/license/",
+     "children": []
+    },
+    {
+     "title": "Resources",
+     "url": "/18f/engineering/about/resources/",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "agile",
+   "title": "Agile",
+   "summary": "An introduction to agile principles and how to work in short, user-centred cycles.",
+   "url": "/18f/agile/",
+   "pages": 7,
+   "nav": [
+    {
+     "title": "Introduction",
+     "url": "/18f/agile/",
+     "children": []
+    },
+    {
+     "title": "Modern software product development",
+     "url": "/18f/agile/modern-software-product-development/",
+     "children": []
+    },
+    {
+     "title": "Agile is a thing already",
+     "url": "/18f/agile/agile-is-a-thing-already/",
+     "children": []
+    },
+    {
+     "title": "Agile is something you are, not something you do",
+     "url": "/18f/agile/agile-is-something-you-are/",
+     "children": []
+    },
+    {
+     "title": "18F Agile based project approach",
+     "url": "/18f/agile/18f-agile-approach/",
+     "children": []
+    },
+    {
+     "title": "Agile fundamentals",
+     "url": "/18f/agile/agile-fundamentals/",
+     "children": []
+    },
+    {
+     "title": "Agile lexicon",
+     "url": "/18f/agile/agile-lexicon/",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "derisking-government-tech",
+   "title": "De-risking guide",
+   "summary": "Buying and overseeing custom software so government technology projects succeed.",
+   "url": "/18f/derisking-government-tech/",
+   "pages": 15,
+   "nav": [
+    {
+     "title": "Introduction",
+     "url": "/18f/derisking-government-tech/",
+     "children": []
+    },
+    {
+     "title": "Choosing a software solution",
+     "url": "/18f/derisking-government-tech/software-solutions/",
+     "children": []
+    },
+    {
+     "title": "Key principles",
+     "url": "/18f/derisking-government-tech/principles/",
+     "children": []
+    },
+    {
+     "title": "Buying custom software",
+     "url": "/18f/derisking-government-tech/buying-development-services/",
+     "children": []
+    },
+    {
+     "title": "Vendor management",
+     "url": "/18f/derisking-government-tech/vendor-management/",
+     "children": []
+    },
+    {
+     "title": "Conclusion",
+     "url": "/18f/derisking-government-tech/conclusion/",
+     "children": []
+    },
+    {
+     "title": "Kick-off agenda",
+     "url": "/18f/derisking-government-tech/resources/kickoff/",
+     "children": []
+    },
+    {
+     "title": "How to conduct market research",
+     "url": "/18f/derisking-government-tech/resources/market-research/",
+     "children": []
+    },
+    {
+     "title": "Open source security",
+     "url": "/18f/derisking-government-tech/resources/open-source-security/",
+     "children": []
+    },
+    {
+     "title": "Sample verbal interview questions",
+     "url": "/18f/derisking-government-tech/resources/verbal-interview-questions/",
+     "children": []
+    },
+    {
+     "title": "Read the guide",
+     "url": null,
+     "children": [
+      {
+       "title": "Introduction",
+       "url": "/18f/derisking-government-tech/",
+       "children": []
+      },
+      {
+       "title": "Choosing a software solution",
+       "url": "/18f/derisking-government-tech/software-solutions/",
+       "children": []
+      },
+      {
+       "title": "Key principles",
+       "url": "/18f/derisking-government-tech/principles/",
+       "children": []
+      },
+      {
+       "title": "Buying custom software",
+       "url": "/18f/derisking-government-tech/buying-development-services/",
+       "children": []
+      },
+      {
+       "title": "Vendor management",
+       "url": "/18f/derisking-government-tech/vendor-management/",
+       "children": []
+      },
+      {
+       "title": "Conclusion",
+       "url": "/18f/derisking-government-tech/conclusion/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "About",
+     "url": "/18f/derisking-government-tech/about/",
+     "children": []
+    },
+    {
+     "title": "Resources",
+     "url": "/18f/derisking-government-tech/resources/",
+     "children": [
+      {
+       "title": "Evaluator worksheet",
+       "url": "/18f/derisking-government-tech/resources/evaluator-worksheet/",
+       "children": []
+      },
+      {
+       "title": "How to evaluate bids and proposals",
+       "url": "/18f/derisking-government-tech/resources/evaluate-bids/",
+       "children": []
+      },
+      {
+       "title": "Sample Quality Assurance Surveillance Plan (QASP)",
+       "url": "/18f/derisking-government-tech/resources/quality-indicators/",
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "derisking",
+   "title": "De-risking field guides",
+   "summary": "Shorter field guides on state and federal software budgeting and oversight.",
+   "url": "/18f/derisking/",
+   "pages": 12,
+   "nav": [
+    {
+     "title": "Introduction",
+     "url": "/18f/derisking/federal-field-guide/",
+     "children": [
+      {
+       "title": "Basic principles",
+       "url": "/18f/derisking/federal-field-guide/basic-principles/",
+       "children": []
+      },
+      {
+       "title": "Planning",
+       "url": "/18f/derisking/federal-field-guide/planning/",
+       "children": []
+      },
+      {
+       "title": "Deciding what to buy",
+       "url": "/18f/derisking/federal-field-guide/deciding-what-to-buy/",
+       "children": []
+      },
+      {
+       "title": "Doing the work",
+       "url": "/18f/derisking/federal-field-guide/doing-the-work/",
+       "children": []
+      },
+      {
+       "title": "Appendix",
+       "url": "/18f/derisking/federal-field-guide/appendix/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Introduction",
+     "url": "/18f/derisking/state-field-guide/",
+     "children": [
+      {
+       "title": "Basic principles of modern software design",
+       "url": "/18f/derisking/state-field-guide/basic-principles/",
+       "children": []
+      },
+      {
+       "title": "Budgeting and overseeing tech projects",
+       "url": "/18f/derisking/state-field-guide/budgeting-tech/",
+       "children": []
+      },
+      {
+       "title": "Questions to ask",
+       "url": "/18f/derisking/state-field-guide/questions-to-ask/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Home",
+     "url": "/18f/derisking/",
+     "children": []
+    },
+    {
+     "title": "QASP",
+     "url": "/18f/derisking/qasp/",
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "eng-hiring",
+   "title": "Engineering hiring guide",
+   "summary": "Running a fair, consistent hiring process for engineers.",
+   "url": "/18f/eng-hiring/",
+   "pages": 11,
+   "nav": [
+    {
+     "title": "Overview",
+     "url": "/18f/eng-hiring/",
+     "children": []
+    },
+    {
+     "title": "Debrief meeting guide",
+     "url": "/18f/eng-hiring/debrief/",
+     "children": []
+    },
+    {
+     "title": "Overview of interviews",
+     "url": "/18f/eng-hiring/interviews/",
+     "children": [
+      {
+       "title": "Core values interview",
+       "url": "/18f/eng-hiring/interviews/core-values/",
+       "children": []
+      },
+      {
+       "title": "Technical interview",
+       "url": "/18f/eng-hiring/interviews/technical/",
+       "children": []
+      },
+      {
+       "title": "Code review interview guide",
+       "url": "/18f/eng-hiring/interviews/code-review/",
+       "children": []
+      },
+      {
+       "title": "Wrap-up interview",
+       "url": "/18f/eng-hiring/interviews/wrap-up/",
+       "children": []
+      }
+     ]
+    },
+    {
+     "title": "Phone screen guide",
+     "url": "/18f/eng-hiring/phone-screens/",
+     "children": []
+    },
+    {
+     "title": "Code review pre-work",
+     "url": "/18f/eng-hiring/pre-work/",
+     "children": []
+    },
+    {
+     "title": "Resume review guide",
+     "url": "/18f/eng-hiring/resume-review/",
+     "children": []
+    },
+    {
+     "title": "Final selection meeting guide",
+     "url": "/18f/eng-hiring/selection/",
+     "children": []
+    },
+    {
+     "title": "4. Interviews",
+     "url": null,
+     "children": [
+      {
+       "title": "Overview",
+       "url": "/18f/eng-hiring/interviews/",
+       "children": [
+        {
+         "title": "Core values interview",
+         "url": "/18f/eng-hiring/interviews/core-values/",
+         "children": []
+        },
+        {
+         "title": "Technical interview",
+         "url": "/18f/eng-hiring/interviews/technical/",
+         "children": []
+        },
+        {
+         "title": "Code review interview",
+         "url": "/18f/eng-hiring/interviews/code-review/",
+         "children": []
+        },
+        {
+         "title": "Wrap-up interview",
+         "url": "/18f/eng-hiring/interviews/wrap-up/",
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

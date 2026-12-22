@@ -1,0 +1,19 @@
+{
+ "url": "/18f/content-guide/our-style/names/",
+ "guide": "content-guide",
+ "title": "Names",
+ "headings": [
+  {
+   "id": "personal-names",
+   "level": 2,
+   "text": "Personal names"
+  },
+  {
+   "id": "state-names",
+   "level": 2,
+   "text": "State names"
+  }
+ ],
+ "text": "Personal names Use full names on first reference. On second reference, use first names when writing about our teams or our work, and otherwise follow AP style (which is to mostly use last names on second reference). If the context means that there’s a chance of confusion on second reference when using only first or last names, use full names. State names Spell out state names, such as Mississippi. When referring to a number of states, “state” should be lowercase. For example, All 50 states responded. When used with a city, spell out the name of the state. For example, Atlanta, Georgia.",
+ "html": "<h2 id=\"personal-names\">Personal names\n</h2>\n<p>Use full names on first reference. On second reference, use first names when writing about our teams or our work, and otherwise follow AP style (which is to mostly use last names on second reference).</p>\n<p>If the context means that there’s a chance of confusion on second reference when using only first or last names, use full names.</p>\n<h2 id=\"state-names\">State names\n</h2>\n<ul>\n<li>Spell out state names, such as <em>Mississippi</em>.</li>\n<li>When referring to a number of states, “state” should be lowercase. For example, <em>All 50 states responded.</em></li>\n<li>When used with a city, spell out the name of the state. For example, <em>Atlanta, Georgia</em>.</li>\n</ul>"
+}

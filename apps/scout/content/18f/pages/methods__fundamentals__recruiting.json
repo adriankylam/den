@@ -1,0 +1,44 @@
+{
+ "url": "/18f/methods/fundamentals/recruiting/",
+ "guide": "methods",
+ "title": "Recruiting",
+ "headings": [
+  {
+   "id": "what-recruiting",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-recruiting",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-recruiting",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "seek-recruiting",
+   "level": 3,
+   "text": "Seek out people who"
+  },
+  {
+   "id": "reach-recruiting",
+   "level": 3,
+   "text": "Reach them through"
+  },
+  {
+   "id": "add-usability",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-recruiting",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Fundamentals Foundational methods for practicing design research. What Identifying and gathering people to interview or who will test your product. Why Recruiting people who represent your core user group is a critical and oft-overlooked part of research. Time spent with the right people using the wrong methods is better than time spent with people who aren’t your core users while using the right methods. Phase Fundamentals How to do it Seek out people who Are trying to use the thing you are working on right at that very moment. Recently tried to use the thing you are working on. Used the thing you are working on less recently. Have used something like what you are working on, and are likely to use what you are working on. Reach them through Relevant community organizations. Impromptu requests in or near the relevant environment. Your personal and professional network. The new or existing website. Existing mailing lists. Additional resources Example design research participant agreement / Ejemplo de acuerdo de participante de investigación de diseño Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Fundamentals\n      <p>Foundational methods for practicing design research.</p>\n<a id=\"recruiting\"></a>\n      <h2 id=\"what-recruiting\">What\n</h2>\n      <p>Identifying and gathering people to interview or who will test your product.</p>\n      <h2 id=\"why-recruiting\">Why\n</h2>\n      <p>Recruiting people who represent your core user group is a critical and oft-overlooked part of research. Time spent with the right people using the wrong methods is better than time spent with people who aren’t your core users while using the right methods.</p>\n        <h2>Phase</h2>\n        <p>Fundamentals</p>\n    <h2 id=\"how-recruiting\">How to do it\n</h2>\n<h3 id=\"seek-recruiting\">Seek out people who\n</h3>\n<ul>\n<li>Are trying to use the thing you are working on right at that very moment.</li>\n<li>Recently tried to use the thing you are working on.</li>\n<li>Used the thing you are working on less recently.</li>\n<li>Have used something like what you are working on, and are likely to use what you are working on.</li>\n</ul>\n<h3 id=\"reach-recruiting\">Reach them through\n</h3>\n<ul>\n<li>Relevant community organizations.</li>\n<li>Impromptu requests in or near the relevant environment.</li>\n<li>Your personal and professional network.</li>\n<li>The new or existing website.</li>\n<li>Existing mailing lists.</li>\n</ul>\n<h2 id=\"add-usability\">Additional resources\n</h2>\n<ul>\n<li><a href=\"/18f/ux-guide/participant-agreement/\">Example design research participant agreement</a> / <a href=\"/18f/ux-guide/participant-agreement-spanish/\">Ejemplo de acuerdo de participante de investigación de diseño</a></li>\n</ul>\n<h2 id=\"con-recruiting\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

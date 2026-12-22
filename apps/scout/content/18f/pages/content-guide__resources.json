@@ -1,0 +1,19 @@
+{
+ "url": "/18f/content-guide/resources/",
+ "guide": "content-guide",
+ "title": "Resources",
+ "headings": [
+  {
+   "id": "style-guides",
+   "level": 2,
+   "text": "Style guides"
+  },
+  {
+   "id": "related-links",
+   "level": 2,
+   "text": "Related links"
+  }
+ ],
+ "text": "We adapted this guide from GOV.UK’s work, and we’d like to thank their content team for championing plain language and information accessibility. Style guides We generally follow AP style unless otherwise noted. As we created this guide, we also referred to these resources: The U.S. Government Publishing Office Conscious Style Guide Plain Language Action and Information Network Disability Language Style Guide Diversity Style Guide GLAAD Media Reference Guide MailChimp Content Style Guide Related links 18F Accessibility Guide 18F Visual Identity Guide U.S. Web Design System 18F Blog: Content Design DigitalGov: Style Guides by Government Agencies",
+ "html": "<p>We adapted this guide from <a href=\"https://www.gov.uk/guidance/content-design\" target=\"_blank\" rel=\"noopener\">GOV.UK’s work</a>, and we’d like to thank their content team for championing plain language and information accessibility.</p>\n<h2 id=\"style-guides\">Style guides\n</h2>\n<p>We generally follow <a href=\"https://www.apstylebook.com/\" target=\"_blank\" rel=\"noopener\">AP style</a> unless otherwise noted.</p>\n<p>As we created this guide, we also referred to these resources:</p>\n<ul>\n<li><a href=\"https://www.gpo.gov/\" target=\"_blank\" rel=\"noopener\">The U.S. Government Publishing Office</a></li>\n<li><a href=\"http://consciousstyleguide.com/\" target=\"_blank\" rel=\"noopener\">Conscious Style Guide</a></li>\n<li><a href=\"http://www.plainlanguage.gov/\" target=\"_blank\" rel=\"noopener\">Plain Language Action and Information Network</a></li>\n<li><a href=\"http://ncdj.org/style-guide/\" target=\"_blank\" rel=\"noopener\">Disability Language Style Guide</a></li>\n<li><a href=\"http://www.diversitystyleguide.com/\" target=\"_blank\" rel=\"noopener\">Diversity Style Guide</a></li>\n<li><a href=\"http://www.glaad.org/reference\" target=\"_blank\" rel=\"noopener\">GLAAD Media Reference Guide</a></li>\n<li><a href=\"http://styleguide.mailchimp.com/\" target=\"_blank\" rel=\"noopener\">MailChimp Content Style Guide</a></li>\n</ul>\n<h2 id=\"related-links\">Related links\n</h2>\n<ul>\n<li><a href=\"/18f/accessibility/\">18F Accessibility Guide</a></li>\n<li><a href=\"https://brand.18f.gov/\" target=\"_blank\" rel=\"noopener\">18F Visual Identity Guide</a></li>\n<li><a href=\"https://designsystem.digital.gov/\" target=\"_blank\" rel=\"noopener\">U.S. Web Design System</a></li>\n<li><a href=\"https://18f.gsa.gov/tags/content-design/\" target=\"_blank\" rel=\"noopener\">18F Blog: Content Design</a></li>\n<li><a href=\"https://www.digitalgov.gov/resources/style-guides-by-government-agencies/\" target=\"_blank\" rel=\"noopener\">DigitalGov: Style Guides by Government Agencies</a></li>\n</ul>"
+}

@@ -1,0 +1,24 @@
+{
+ "url": "/18f/accessibility/timeouts/",
+ "guide": "accessibility",
+ "title": "Timeouts",
+ "headings": [
+  {
+   "id": "testing",
+   "level": 2,
+   "text": "Testing"
+  },
+  {
+   "id": "examples",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "passes",
+   "level": 3,
+   "text": "Passes"
+  }
+ ],
+ "text": "If timeouts are used, you must give the user at least 20 seconds to easily request more time. Testing Identify any timeouts on the page. Contact the developer to find these. Trigger the time out. If you're not able to request more time or the request lasts less than 20 seconds, it's a failure. Examples Passes Fill out this form This passes because a timeout does occur, but you are given more than 20 seconds to request more time.",
+ "html": "<p>If timeouts are used, you must give the user at least 20 seconds to easily request more time.</p>\n<h2 id=\"testing\">Testing\n</h2>\n<ol>\n<li>Identify any timeouts on the page.\n<ul>\n<li>Contact the developer to find these.</li>\n</ul>\n</li>\n<li>Trigger the time out.\n<ul>\n<li><strong>If you're not able to request more time or the request lasts less than 20 seconds, it's a failure</strong>.</li>\n</ul>\n</li>\n</ol>\n<h2 id=\"examples\">Examples\n</h2>\n<h3 id=\"passes\">Passes\n</h3>\n<p>Fill out this form</p>\n<blockquote>\n<p>This passes because a timeout does occur, but you are given more than 20 seconds to request more time.</p>\n</blockquote>"
+}

@@ -1,0 +1,19 @@
+{
+ "url": "/18f/product/license/",
+ "guide": "product",
+ "title": "License",
+ "headings": [
+  {
+   "id": "no-copyright",
+   "level": 2,
+   "text": "No copyright"
+  },
+  {
+   "id": "other-information",
+   "level": 2,
+   "text": "Other information"
+  }
+ ],
+ "text": "As a work of the federal government, this project is in the public domain within the United States. Additionally, we waive copyright and related rights in the work worldwide through the CC0 1.0 Universal public domain dedication. No copyright We dedicate this work to the public domain by waiving our rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law. You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission. Other information In no way are the patent or trademark rights of any person affected by CC0, nor are the rights that other persons may have in the work or in how the work is used, such as publicity or privacy rights. Unless expressly stated otherwise, we make no warranties about the work, and disclaim liability for all uses of the work, to the fullest extent permitted by applicable law. When using or citing the work, you should not imply endorsement by the author or the affirmer.",
+ "html": "<p>As a work of the federal government, this project is in the public domain within the United States.</p>\n<p>Additionally, we waive copyright and related rights in the work worldwide through the <a href=\"https://creativecommons.org/publicdomain/zero/1.0/legalcode\" target=\"_blank\" rel=\"noopener\">CC0 1.0 Universal public domain dedication</a>.</p>\n<h2 id=\"no-copyright\">No copyright\n</h2>\n<p>We dedicate this work to the public domain by waiving our rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law. You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.</p>\n<h2 id=\"other-information\">Other information\n</h2>\n<p>In no way are the patent or trademark rights of any person affected by CC0, nor are the rights that other persons may have in the work or in how the work is used, such as publicity or privacy rights.</p>\n<p>Unless expressly stated otherwise, we make no warranties about the work, and disclaim liability for all uses of the work, to the fullest extent permitted by applicable law.</p>\n<p>When using or citing the work, you should not imply endorsement by the author or the affirmer.</p>"
+}

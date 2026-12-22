@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/decide/design-principles/",
+ "guide": "methods",
+ "title": "Design principles",
+ "headings": [
+  {
+   "id": "what-design-principles",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-design-principles",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-design-principals",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-design-principals",
+   "level": 2,
+   "text": "Examples"
+  },
+  {
+   "id": "con-design-principals",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What Written statements, generally in the form of imperatives like “Earn people’s trust,” that serve as guiding lights during decision-making. Why To give the team and the stakeholders a shared point of reference when negotiating next steps. Good design principles are specific to the project, not general truths, and should help teams say “no” to otherwise interesting proposals or generate ideas when they’re stuck. Phase Decide How to do it Using internal documents and kickoff activities, gather terms or concepts that seem significant to project goals and organizational culture. Using existing research, list terms or concepts that seem particularly important to customers or user groups. Cluster similar terms and concepts together on a whiteboard or other writing space open to everyone in the project. Name the clusters. Ask the team and stakeholders if they would like to add, change, or edit any concepts or groups. From the groups on the board, create three to five final principles. Using evidence from partner or user research, write one to two sentences in support of each principle. Share the principles in a place accessible to the team throughout the project, and refer to them often while making decisions. Examples 18F Design Principles Guide — Create, Define, Usage Making more consistent decisions with design principles: A new 18F guide — 18F Blog Government considerations No PRA implications. Generally, no information is collected from members of the public. Even when stakeholders are members of the public, the PRA explicitly exempts direct observation and non-standardized conversation (e.g., not a survey), 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"design-principles\"></a>\n      <h2 id=\"what-design-principles\">What\n</h2>\n      <p>Written statements, generally in the form of imperatives like “Earn people’s trust,” that serve as guiding lights during decision-making.</p>\n      <h2 id=\"why-design-principles\">Why\n</h2>\n      <p>To give the team and the stakeholders a shared point of reference when negotiating next steps. Good design principles are specific to the project, not general truths, and should help teams say “no” to otherwise interesting proposals or generate ideas when they’re stuck.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-design-principals\">How to do it\n</h2>\n<ol>\n<li>Using internal documents and kickoff activities, gather terms or concepts that seem significant to project goals and organizational culture.</li>\n<li>Using existing research, list terms or concepts that seem particularly important to customers or user groups.</li>\n<li>Cluster similar terms and concepts together on a whiteboard or other writing space open to everyone in the project. Name the clusters.</li>\n<li>Ask the team and stakeholders if they would like to add, change, or edit any concepts or groups.</li>\n<li>From the groups on the board, create three to five final principles. Using evidence from partner or user research, write one to two sentences in support of each principle.</li>\n<li>Share the principles in a place accessible to the team throughout the project, and refer to them often while making decisions.</li>\n</ol>\n<h2 id=\"ex-design-principals\">Examples\n</h2>\n<ul>\n<li>18F Design Principles Guide — <a href=\"https://github.com/18F/design-principles-guide/blob/18f-pages/pages/create.md\" target=\"_blank\" rel=\"noopener\">Create</a>, <a href=\"https://github.com/18F/design-principles-guide/blob/18f-pages/pages/define.md\" target=\"_blank\" rel=\"noopener\">Define</a>, <a href=\"https://github.com/18F/design-principles-guide/blob/18f-pages/pages/usage.md\" target=\"_blank\" rel=\"noopener\">Usage</a></li>\n<li><a href=\"https://18f.gsa.gov/2016/04/08/making-more-consistent-decisions-with-design-principles-a-new-18f-guide/\" target=\"_blank\" rel=\"noopener\">Making more consistent decisions with design principles: A new 18F guide — 18F Blog</a></li>\n</ul>\n<h2 id=\"con-design-principals\">Government considerations\n</h2>\n<p>No PRA implications. Generally, no information is collected from members of the public. Even when stakeholders are members of the public, the PRA explicitly exempts direct observation and non-standardized conversation (e.g., not a survey), 5 CFR 1320.3(h)3. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

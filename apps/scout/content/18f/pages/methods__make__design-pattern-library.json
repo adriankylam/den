@@ -1,0 +1,29 @@
+{
+ "url": "/18f/methods/make/design-pattern-library/",
+ "guide": "methods",
+ "title": "Design pattern library",
+ "headings": [
+  {
+   "id": "what-design-pattern-library",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-design-pattern-library",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-design-pat-lib",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-design-pat-lib",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Make Create a testable solution. What A collection of UI elements used frequently across a design system, consisting of the base patterns and helpful information about how to use them. Why To aid in designing a solution that uses UI elements consistently. Maintaining a set of approved, reusable patterns makes it easier to produce new features or make updates to the current solution. Phase Make How to do it Start identifying common components as early as possible, ideally while you and the team are creating new design elements. These common pieces form the patterns that you will create guidelines for. Specify the components that make up each UI pattern and note possible constraints or restrictions. Describe or visualize how someone will use the pattern and how it should respond to the user. (For example: how a button renders on load, hover, and click.) Provide any data as to why it is good for the end user. Include any code or snippets that front end developers can use to implement the pattern. Show examples of how the same pattern could work in different solutions. Publish the design pattern library in an open, accessible space where the product team can use and extend it. (Common implementations of a design pattern library are in a wiki or brand style guide.) Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Make\n      <p>Create a testable solution.</p>\n<a id=\"design-pattern-library\"></a>\n      <h2 id=\"what-design-pattern-library\">What\n</h2>\n      <p>A collection of UI elements used frequently across a design system, consisting of the base patterns and helpful information about how to use them.</p>\n      <h2 id=\"why-design-pattern-library\">Why\n</h2>\n      <p>To aid in designing a solution that uses UI elements consistently. Maintaining a set of approved, reusable patterns makes it easier to produce new features or make updates to the current solution.</p>\n        <h2>Phase</h2>\n        <p>Make</p>\n    <h2 id=\"how-design-pat-lib\">How to do it\n</h2>\n<ol>\n<li>Start identifying common components as early as possible, ideally while you and the team are creating new design elements. These common pieces form the patterns that you will create guidelines for. Specify the components that make up each UI pattern and note possible constraints or restrictions.</li>\n<li>Describe or visualize how someone will use the pattern and how it should respond to the user. (For example: how a button renders on load, hover, and click.) Provide any data as to why it is good for the end user.</li>\n<li>Include any code or snippets that front end developers can use to implement the pattern.</li>\n<li>Show examples of how the same pattern could work in different solutions.</li>\n<li>Publish the design pattern library in an open, accessible space where the product team can use and extend it. (Common implementations of a design pattern library are in a wiki or brand style guide.)</li>\n</ol>\n<h2 id=\"con-design-pat-lib\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

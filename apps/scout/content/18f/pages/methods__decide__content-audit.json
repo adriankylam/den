@@ -1,0 +1,39 @@
+{
+ "url": "/18f/methods/decide/content-audit/",
+ "guide": "methods",
+ "title": "Content audit",
+ "headings": [
+  {
+   "id": "what-content-audit",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-content-audit",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-content-audit",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-content-audit",
+   "level": 2,
+   "text": "Example"
+  },
+  {
+   "id": "add-content-audit",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-content-audit",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What A listing and analysis of all the content on an existing website (including pages, files, videos, audio or other data) that your users might reasonably encounter. Why To identify content that needs to be revised in new versions of a website. Content audits can also help you identify who is responsible for content, how often it should be updated, and what role a particular piece of content plays for users. Phase Decide How to do it Identify a specific user need or user question that you’d like to address. Create an inventory of content on your website. Navigate through the site from the home page and note the following about every piece of content. (For repeated items like blog posts, consider capturing just a sample.) Title used in the site’s navigation for that page Title displayed on the page or item itself URL Parent page Identify the main entry points for the user need you’re addressing. This could be external marketing, the homepage, a microsite, or another page. From each entry point, trace the pages and tasks a user moves through until they address their need. For every piece of content they might come across on that task flow, note: Author(s): who wrote or created the page Content owner(s): who ensures its credibility How often or when it was last updated Comments: qualitative assessment of what to change to better address your identified user need Example Content debt: What it is, where to find it, and how to prevent it in the first place — 18F Blog Additional resources Content plays: Audit your content — USDA Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"content-audit\"></a>\n      <h2 id=\"what-content-audit\">What\n</h2>\n      <p>A listing and analysis of all the content on an existing website (including pages, files, videos, audio or other data) that your users might reasonably encounter.</p>\n      <h2 id=\"why-content-audit\">Why\n</h2>\n      <p>To identify content that needs to be revised in new versions of a website. Content audits can also help you identify who is responsible for content, how often it should be updated, and what role a particular piece of content plays for users.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-content-audit\">How to do it\n</h2>\n<ol>\n<li>\n<p>Identify a specific user need or user question that you’d like to address.</p>\n</li>\n<li>\n<p>Create an inventory of content on your website. Navigate through the site from the home page and note the following about every piece of content. (For repeated items like blog posts, consider capturing just a sample.)</p>\n<ol>\n<li>Title used in the site’s navigation for that page</li>\n<li>Title displayed on the page or item itself</li>\n<li>URL</li>\n<li>Parent page</li>\n</ol>\n</li>\n<li>\n<p>Identify the main entry points for the user need you’re addressing. This could be external marketing, the homepage, a microsite, or another page.</p>\n</li>\n<li>\n<p>From each entry point, trace the pages and tasks a user moves through until they address their need.</p>\n</li>\n<li>\n<p>For every piece of content they might come across on that task flow, note:</p>\n<ol>\n<li>Author(s): who wrote or created the page</li>\n<li>Content owner(s): who ensures its credibility</li>\n<li>How often or when it was last updated</li>\n<li>Comments: qualitative assessment of what to change to better address your identified user need</li>\n</ol>\n</li>\n</ol>\n<h2 id=\"ex-content-audit\">Example\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2016/05/19/content-debt-what-it-is-where-to-find-it-and-how-to-prevent-it-in-the-first-place/\" target=\"_blank\" rel=\"noopener\">Content debt: What it is, where to find it, and how to prevent it in the first place — 18F Blog</a></li>\n</ul>\n<h2 id=\"add-content-audit\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.usda.gov/digital-strategy/content/plays#content3\" target=\"_blank\" rel=\"noopener\">Content plays: Audit your content — USDA</a></li>\n</ul>\n<h2 id=\"con-content-audit\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

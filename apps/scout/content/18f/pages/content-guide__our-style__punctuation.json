@@ -1,0 +1,49 @@
+{
+ "url": "/18f/content-guide/our-style/punctuation/",
+ "guide": "content-guide",
+ "title": "Punctuation",
+ "headings": [
+  {
+   "id": "bulleted-lists",
+   "level": 2,
+   "text": "Bulleted lists"
+  },
+  {
+   "id": "colons",
+   "level": 2,
+   "text": "Colons"
+  },
+  {
+   "id": "commas",
+   "level": 2,
+   "text": "Commas"
+  },
+  {
+   "id": "dashes",
+   "level": 2,
+   "text": "Dashes"
+  },
+  {
+   "id": "quotes",
+   "level": 2,
+   "text": "Quotes"
+  },
+  {
+   "id": "spaces",
+   "level": 2,
+   "text": "Spaces"
+  },
+  {
+   "id": "ampersands-or-plus-signs",
+   "level": 2,
+   "text": "Ampersands or plus signs"
+  },
+  {
+   "id": "slashes",
+   "level": 2,
+   "text": "Slashes"
+  }
+ ],
+ "text": "Bulleted lists Capitalize the first word of every bullet. Don't use semicolons after points in a bulleted list. Include a period at the end of the bullet only if that point is a complete sentence. For example: When you go to the store, please buy: Apples Bananas Naan chips When you leave the house: Please buy apples, bananas, and naan chips. Fill the car with gas. Colons Capitalize the first word after a colon, only if what follows is a complete sentence. For example: I have several favorite foods: apples, bananas, and naan chips. I have several favorite foods: Apples were my first favorite snack, but naan chips are a rising star in my life. Commas We use the serial comma (sometimes called the Oxford comma). In a list of three or more, include a comma before the conjunction. For example: Please buy apples, bananas, and naan chips. Dashes When offsetting a phrase with dashes you should use the longer em dash (—), which is Option + Shift + - on Macs, with a space on either side of the dash. For example: We emphasize open, digital record keeping, and — whenever possible — we illuminate our processes. Although we advocate using words rather than symbols, in some contexts you may use an en dash to convey a range of numbers. For example, both 10–20 students and 10 to 20 students are acceptable options. En dash is Option + - on Macs. We assign 2–3 people to each development team. Quotes These quotations are correctly punctuated: “Would you like a banana?” he asked. “I hate bananas,” she said. “You know I hate bananas.” He paused before saying “bananas are not something people should hate.” Spaces Sentences should always be separated by a single space. Never two spaces. Ampersands or plus signs Use and instead of an ampersand or plus sign, unless they’re part of an official title or company name. For example, D.C. Tech Lady Hackathon + Training Day Slashes Avoid using the slash / symbol. Replace it with words or commas as appropriate.",
+ "html": "<h2 id=\"bulleted-lists\">Bulleted lists\n</h2>\n<p>Capitalize the first word of every bullet. Don't use semicolons after points in a bulleted list. Include a period at the end of the bullet only if that point is a complete sentence. For example:</p>\n<p><em>When you go to the store, please buy:</em></p>\n<ul>\n<li><em>Apples</em></li>\n<li><em>Bananas</em></li>\n<li><em>Naan chips</em></li>\n</ul>\n<p><em>When you leave the house:</em></p>\n<ul>\n<li><em>Please buy apples, bananas, and naan chips.</em></li>\n<li><em>Fill the car with gas.</em></li>\n</ul>\n<h2 id=\"colons\">Colons\n</h2>\n<p>Capitalize the first word after a colon, only if what follows is a complete sentence. For example:</p>\n<blockquote>\n<p>I have several favorite foods: apples, bananas, and naan chips.</p>\n</blockquote>\n<blockquote>\n<p>I have several favorite foods: Apples were my first favorite snack, but naan chips\nare a rising star in my life.</p>\n</blockquote>\n<h2 id=\"commas\">Commas\n</h2>\n<p>We use the serial comma (sometimes called the Oxford comma). In a list of three or more, include a comma before the conjunction. For example: <em>Please buy apples, bananas, and naan chips.</em></p>\n<h2 id=\"dashes\">Dashes\n</h2>\n<p>When offsetting a phrase with dashes you should use the longer em dash (—), which is <code>Option + Shift + -</code> on Macs, with a space on either side of the dash. For example:</p>\n<blockquote>\n<p>We emphasize open, digital record keeping, and — whenever possible — we illuminate our processes.</p>\n</blockquote>\n<p>Although we advocate using words rather than symbols, in some contexts you may use an en dash to convey a range of numbers. For example,  both <em>10–20 students</em> and <em>10 to 20 students</em> are acceptable options.  En dash is <code>Option + -</code> on Macs.</p>\n<blockquote>\n<p>We assign 2–3 people to each development team.</p>\n</blockquote>\n<h2 id=\"quotes\">Quotes\n</h2>\n<p>These quotations are correctly punctuated:</p>\n<blockquote>\n<p>“Would you like a banana?” he asked.</p>\n</blockquote>\n<blockquote>\n<p>“I hate bananas,” she said. “You know I hate bananas.”</p>\n</blockquote>\n<blockquote>\n<p>He paused before saying “bananas are not something people should hate.”</p>\n</blockquote>\n<h2 id=\"spaces\">Spaces\n</h2>\n<p>Sentences should always be separated by a single space. Never two spaces.</p>\n<h2 id=\"ampersands-or-plus-signs\">Ampersands or plus signs\n</h2>\n<p>Use <em>and</em> instead of an ampersand or plus sign, unless they’re part of an official title or company name. For example, <em>D.C. Tech Lady Hackathon + Training Day</em></p>\n<h2 id=\"slashes\">Slashes\n</h2>\n<p>Avoid using the slash <code>/</code> symbol. Replace it with words or commas as appropriate.</p>"
+}

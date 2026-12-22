@@ -1,0 +1,39 @@
+{
+ "url": "/18f/methods/decide/qualitative-data-analysis/",
+ "guide": "methods",
+ "title": "Coding qualitative data",
+ "headings": [
+  {
+   "id": "what-coding-qualitative-data",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-coding-qualitative-data",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-qualitative-data-analysis",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "example-from-18F",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "tips-for-remote-participation",
+   "level": 2,
+   "text": "Tips for remote participation"
+  },
+  {
+   "id": "con-personas",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Decide Elaborate on research from your Discovery phase. What Using flexible coding tools for sorting spreadsheets or databases to analyze qualitative data. Why Quickly organize research to help you see patterns and relationships. To help make qualitative data actionable and to give it an even playing ground with quantitative data. Phase Decide How to do it Gather and organize qualitative data within your tool of choice. Sort or tag the data based on themes and categories. Organizing the content from your research using filters or tags. Analyze the data based on the identified themes. By sorting and resorting your findings, you'll be able to quickly identify patterns, relationships, and insights, which are essential for synthesis. Share your findings with your team(s) to determine the next steps. Example from 18F When doing feedback sessions for a prototype of a new dot gov registrar, we used qualitative data analysis to help sift through the gathered feedback to identify key areas for the next of design and development. Tips for remote participation Common for multiple team members to break off to take a pass at sorting data for themes and come back together to share and discuss findings. Government considerations When using qualitative data, remove any personally identifiable information (PII) from your documents before sharing. Return to top",
+ "html": "Decide\n      <p>Elaborate on research from your Discovery phase.</p>\n<a id=\"coding-qualitative-data\"></a>\n      <h2 id=\"what-coding-qualitative-data\">What\n</h2>\n      <p>Using flexible coding tools for sorting spreadsheets or databases to analyze qualitative data.</p>\n      <h2 id=\"why-coding-qualitative-data\">Why\n</h2>\n      <p>Quickly organize research to help you see patterns and relationships. To help make qualitative data actionable and to give it an even playing ground with quantitative data.</p>\n        <h2>Phase</h2>\n        <p>Decide</p>\n    <h2 id=\"how-to-qualitative-data-analysis\">How to do it\n</h2>\n<ol>\n<li>Gather and organize qualitative data within your tool of choice.</li>\n<li>Sort or tag the data based on themes and categories. Organizing the content from your research using filters or tags.</li>\n<li>Analyze the data based on the identified themes. By sorting and resorting your findings, you'll be able to quickly identify patterns, relationships, and insights, which are essential for synthesis.</li>\n<li>Share your findings with your team(s) to determine the next steps.</li>\n</ol>\n<h2 id=\"example-from-18F\">Example from 18F\n</h2>\n<p>When doing feedback sessions for a prototype of a new dot gov registrar, we used qualitative data analysis to help sift through the gathered feedback to identify key areas for the next of design and development.</p>\n<h2 id=\"tips-for-remote-participation\">Tips for remote participation\n</h2>\n<p>Common for multiple team members to break off to take a pass at sorting data for themes and come back together to share and discuss findings.</p>\n<h2 id=\"con-personas\">Government considerations\n</h2>\n<p>When using qualitative data, remove any personally identifiable information (PII) from your documents before sharing.</p>\n  <a href=\"#\">Return to top</a>"
+}

@@ -1,0 +1,294 @@
+{
+ "url": "/18f/methods/discover/",
+ "guide": "methods",
+ "title": "Discover",
+ "headings": [
+  {
+   "id": "what-cognitive-walkthrough",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-cognitive-walkthrough",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-to-cog-walkthrough",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "considerations-cog-walkthrough",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-contextual-inquiry",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-contextual-inquiry",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-contextual-inquiry",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-contextual-inquiry",
+   "level": 2,
+   "text": "Example"
+  },
+  {
+   "id": "add-contextual-inquiry",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-contextual-inquiry",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-design-studio",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-design-studio",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-design-studio",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-design-studio",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "con-design-studio",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-dot-voting",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-dot-voting",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-dot-voting",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-dot-voting",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-five-whys",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-five-whys",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-five-whys",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-five-whys",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-heuristic-evaluation",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-heuristic-evaluation",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-heuristic-eval",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-heuristic-eval",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-heuristic-eval",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-hopes-and-fears",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-hopes-and-fears",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-hopes-fears",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-hopes-fears",
+   "level": 2,
+   "text": "Example"
+  },
+  {
+   "id": "con-hopes-fears",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-kj-method",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-kj-method",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-kj",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-kj",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "con-kj",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-lean-coffee",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-lean-coffee",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-lean-coffee",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-lean-coffee",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "con-lean-coffee",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-stakeholder-and-user-interviews",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-stakeholder-and-user-interviews",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-stake",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "additional-resources",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-stake",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-stakeholder-influence-mapping",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-stakeholder-influence-mapping",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-stake-i",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-stake-i",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-system-map",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-system-map",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-system-map",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "add-system-map",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "con-system-map",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Build a greater understanding of your problem and the people it impacts. Cognitive walkthrough What An evaluation method in which people work through a set of representative tasks and ask questions about the task as they go. Why To get quick and early feedback on whether a design solution is easy for a new or infrequent user to learn, and why it is or isn’t easy. This method is useful for catching big issues at any stage in the design process when you don’t have access to real users, but it is not a substitute for user evaluation. Phase Discover How to do it Identify specific traits for new or infrequent users of a design solution. Develop a set of representative tasks that emphasize new use or infrequent use. Designate a member of the design team to play the role of a user. That person will use the traits you’ve identified to participate in a moderated usability testing session. (The traits can overlap.) Ask the user to accomplish their goal using a printed or interactive design. As they go, ask what they would attempt to do next or how they would learn. Don’t lead the user through the task, but encourage them to stay focused on what they’re trying to accomplish. Pay attention to expected outcomes and how quickly/easily participants are able to pick up a task. Analyze the walkthrough results to highlight where the user struggled and what needs improvement. Government considerations No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation (e.g., not a survey) that a cognitive walkthrough entails, 5 CFR 1320.3(h)3. If you are not working with government employees, you will need to observe standard precautions for archiving personally identifiable information. Contextual inquiry What The product team unobtrusively observes participants at work, with their permission, then asks questions. Why To learn how and why users do what they do; to discover needs and attitudes that might not emerge in an interview to map how tools, digital and otherwise, interact during complex activities. Phase Discover How to do it With permission from a supervisor and from the participant, schedule a time to watch a typical work activity and record data. While observing, ask the participant to act normally. Pretend you're a student learning how to do the job. Ask questions to help you understand what the person is doing and why. At the end of the session, explain what you have learned and check for errors. Immediately after, write up your notes. Example A pair of 18F team members visited two Department of Labor/Wage Hour Division investigators as they interviewed home health care workers who were subject to unpaid overtime and other infractions. Since it was a sensitive subject, the 18F team did not question the health care workers directly, but instead asked the investigators clarifying questions in private. 18F staff also made sure that photos did not include faces. Additional resources Observational research: 5 tips for improving your approach - GOV.UK Government considerations No PRA implications, if done properly. Contextual interviews should be non-standardized, conversational, and based on observation. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. For internal folks, get permission from the right level of management. If participants could be under union agreements, contact the agency's labor relations team. Design studio What An illustration-based way to facilitate communication (and brainstorming) between a project team and stakeholders. Why To create a shared understanding and appreciation of design problems confronting the project team. Phase Discover How to do it Invite between six and 12 participants: stakeholders, users, and team members who need to build a shared understanding. Before the meeting, share applicable research, user personas (unless users will be present), and the design prompt for the exercise. Bring drawing materials. At the start of the meeting, review the design prompt and research you shared. Distribute drawing materials. Ask participants to individually sketch concepts that address the prompt. Remind them that anyone can draw and artistic accuracy is not the goal of the exercise. 15–20 minutes. Have participants present their ideas to one another in groups of three and solicit critiques. Ask the groups to create a design that combines the best aspects of members’ individual contributions. Regroup as a whole. Have each group of three present their ideas to everyone. Discuss. After the meeting, note areas of consistent agreement or disagreement. Incorporate areas of consensus into design recommendations and areas of contention into a research plan. Example from 18F “User-centered design at 18F: a design studio for natural resource revenues” Chris Cairns , Michelle Hertzfeld , Nick Bristow. Government considerations No PRA implications. If conducted with nine or fewer members of the public, the PRA does not apply, 5 CFR 1320.5(c)4. If participants are employees, the PRA does not apply. Dot voting What A simple voting exercise to identify a group's collective priorities. Why To reach a consensus on priorities of subjective, qualitative data with a group of people. This is especially helpful with larger groups of stakeholders and groups with high risk of disagreement. Phase Discover How to do it Bring plenty of sticky notes and colored stickers to the meeting. Gather everyone on the product team and anyone with a stake in the product. Quickly review the project's goals and the conclusions of any prior user research. Ask team members to take five minutes to write important features or user needs on sticky notes. (One feature per sticky note.) After five minutes, ask participants to put their stickies on a board. If there are many sticky notes, ask participants to put their features next to similar ones. Remove exact duplicates. Give participants three to five colored stickers and instruct them to place their stickers on features they feel are most important to meeting the project's goals and user needs. If the group is recently formed, or for other reasons has a low level of established trust and equity, consider a set-up where people can vote privately, e.g. on paper. You’ll need a few extra minutes to compile and display. Identify the features with the largest number of stickers (votes). Have the team review the voting for whether familiarity bias is resulting in enshrining the status quo. Government considerations No PRA implications: dot voting falls under “direct observation”, which is explicitly exempt from the PRA, 5 CFR 1320(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Five whys What An iterative process for identifying the root cause of a problem by posing the question “Why?” at least five times to help separate symptoms from causes. Why To identify the root cause(s) of an issue or problem. Phase Discover How to do it Select a particular issue or problem from your user research to investigate further. This could be the most commonly occurring problem or a problem that has been prioritized by the team. Ask why the problem occurred and write down an answer. Repeat this process another four times, building off of the previous response each time to drill down to a root cause. As you probe, make sure you remain sensistive to the emotional response of the interviewee. Sometimes asking why multiple times can cause the interviewee to feel frustrated or defensive if they don’t feel as if they are being heard. See example below: Starting problem: “We didn’t meet our goal for public feedback during the open comment period.” Why? “Not enough people submitted comments.” Why? “Not enough people made it to the comment submission form.” Why? “The comment submission form was hard to find.” Why? “The link to the comment submission form was buried on the page.” Why? “We didn’t formulate and publish a call to action to submit comments.” After getting to a root cause, frame or reframe your problem solving approach to address it (e.g., “how might we create a call to action for comment submission?”). Note: You may ask “why” more or less than five times during this process. The purpose of this exercise is to help identify what is the root cause. Ask “why” as many times as needed to get to what you think the root cause is, while keeping the mental cost of the interviewee in mind. Government considerations No PRA implications. No information is collected from members of the public. Heuristic evaluation What A quick way to find common, large usability problems on a website. Why To quickly identify common design problems that make websites hard to use without conducting more involved user research. Phase Discover How to do it Recruit a group of three to five people familiar with evaluation methods. These people are not necessarily designers, but are familiar with common usability best practices. They are usually not users. Ask each person to individually create a list of “heuristics” or general usability best practices. Examples of heuristics from Nielsen’s “10 Usability Heuristics for User Interface Design” include: The website should keep users informed about what is going on, through appropriate feedback within reasonable time. The system should speak the user’s language, with words, phrases and concepts familiar to the user, rather than system-oriented terms. Consider what hazards the service or product might hold for its users, and include heuristics to evaluate whether the site protects against possible harms. Ask each person to evaluate the website against their list and write down possible problems. After individual evaluations, gather people to discuss what they found and prioritize potential problems. Additional resources 10 usability heuristics for user interface design — Nielsen Norman Group USDA Digital Strategy tools — Research — Heuristic review template 18F accessibility checklist Government considerations No PRA implications, as heuristic evaluations usually include a small number of evaluators. If conducted with nine or fewer members of the public, the PRA does not apply, 5 CFR 1320.5(c)4. If participants are federal employees, the PRA does not apply. See the methods for Recruiting and Privacy for more tips on taking input from the public. Hopes and fears What An exercise that quickly surfaces a group’s hopes and fears for the future Why To establish a baseline understanding of a group’s expectations and concerns about a project and to give each person an opportunity to voice their perspective Phase Discover How to do it Ahead of the session, establish what you want to elicit hopes and fears about. For example, you could ask participants to focus on the whole project or that day’s workshop. At the beginning of the session, create two columns labeled “Hopes” and “Fears” on a white board or large sticky pad. (In a remote setting, you can do this online using collaboration software such as Mural or Google Docs) Ask participants to take 1-2 mins to write down their hopes on sticky notes (one hope per sticky note). Invite participants to come up one at a time and add their “hopes” sticky notes to the board and say more about what they wrote. Have participants group their sticky notes as they add them to the board to illustrate emerging themes. Repeat steps 3 and 4 with fears. This format can be adapted to include other categories. For example, asking participants to write down skills and experiences can help contextualize each person’s place in the group. Example Three small steps you can take to reboot agile in your organization — 18F Blog Government considerations No PRA implications. No information is collected from members of the public. KJ method What A facilitated exercise in which participants list their individual priorities onto cards, collect them as a group, organize them by relationship, and establish group priorities through individual voting. Why To reach a consensus on priorities of subjective, qualitative data with a group of people. This is especially helpful with larger groups of stakeholders and groups with high risk of disagreement. Phase Discover How to do it Gather four or more participants for 90 minutes. Provide sticky notes and markers. Create a focused question about the project’s needs and select a facilitator to run the exercise. Give participants five minutes to write at least three responses to the question, each on its own note. Give participants 15 minutes to put their answers on the wall, read everyone else’s, and make additions. Have participants cluster similar answers without discussion. Ask participants to write names for each cluster on their own - this is mandatory. They may also split clusters. Put each name on the wall by its cluster. Exclude word-for-word duplicates. Reiterate the question and have each person rank their three most important clusters. Visually tally points. Combine duplicates and their points if the entire group agrees they’re identical. Three or four groups usually rank higher than the rest - these are the priorities for the question. Example from 18F 18F conducted this exercise with 20 Federal Election Commission staff members to define priorities around conflicting requests. We used this method to get data from staff (not the decision makers) about what they saw as the most pressing needs. We synthesized and presented the data back to the decision makers. Government considerations At 18F, KJ participants are almost always federal employees. If there is any chance your KJ workshop could include participants who are not federal employees, consult OMB guidance on the Paperwork Reduction Act and the Privacy Act. Your agency’s Office of General Counsel, and perhaps OIRA desk officers, also can ensure you are following the laws and regulations applicable to federal agencies. Lean coffee What A format for running a meeting without a predefined agenda Why To give everyone equal opportunity to surface ideas and vote on agenda topics, allowing meeting attendees to be co-owners in the meeting agenda. Phase Discover How to do it Give meeting participants two minutes to write what they would like to talk about on sticky notes (one idea per sticky note) Have meeting participants review the topics generated and dot vote on the topics they are most interested in Decide how much time will be spent talking about each topic Start with the topic that got the most votes At the end of the allotted time, have meeting participants vote: Thumbs up: Continue talking about the topic for a shorter set amount of time Thumbs down: Move to the next topic Example from 18F At 18F, Lean coffee is often used to facilitate community of practice meetings and team meetings when the objective is to provide a forum for the meeting attendees to raise issues that are of interest to them. This method provides structure to these meetings and ensures topics are democratically selected for conversation. Government considerations No PRA implications. No information is collected from members of the public. Stakeholder and user interviews What A wide-spanning set of semi-structured interviews with living experts who have an interest in a project’s success, including stakeholders and users. Why To build consensus about the problem statement and research objectives. Phase Discover How to do it Create a guide for yourself of some topics you’d like to ask about, and some specific questions as a back up. Questions will often concern the individual’s role, the organization, the individuals’ needs, and metrics for success of the project. Consider how the interview could harm the participant, and adjust your questions to avoid those hazards. For example, might your questions trigger thoughts of painful experiences? Sit down one-on-one with the participant, or two-on-one with a note-taker or joint interviewer, in a focused environment. Introduce yourself. Explain the premise for the interview as far as you can without biasing their responses. Follow the conversation where the participant takes it. They will focus on their priorities and interests. Be comfortable with silences, which allow the participant to elaborate. To keep from getting entirely off course, use your interview guide to make sure you cover what you need to. Ask lots of “why is that” and “how do you do that” questions. Consider asking if there are ways the service or product could cause harm to its users if not done carefully, or what assumptions are being made (leaving it ambiguous as to whether we’re referring to our questions or in the service/product). If there are other products they use or your product doesn’t have constraints imposed by prior work, observe the stakeholders using a competing product and consider a comparative analysis. Additional resources Interview checklist Usability test guide template Tips for capturing the best data from user interviews — 18F Blog Build empathy with stakeholder interviews, part 1: Preparation — 18F Blog Build empathy with stakeholder interviews, part 2: Conversation — 18F Blog Government considerations No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Stakeholder influence mapping What A visual representation of stakeholders — the people who are involved — and their potential influence and impact on a project or service system in comparison to one another. Why To uncover and describe power dynamics — the often-unspoken balances of influence and control — that can impact project outcomes. Stakeholder influence mapping also helps us prioritize which stakeholders to engage with and how, and informs our communication and engagement approach. Phase Discover How to do it Gather the team and at least one crucial stakeholder familiar with their organization and how it works from both a technical and an interpersonal point of view. Using a whiteboard (or virtual collaboration tool), divide the board into a grid with 4 sections. Label the x-axis influence and the y-axis interest. List out stakeholders together. Write down names of people, groups, communities, or organizations that your work may impact, and organize them into the four quadrants based on your understanding of their relative influence and interest. Look at each quadrant to sort who to engage with and how. For stakeholders that are both interested and influential, collaborate closely with them. For stakeholders that are either influential or interested, keep them informed. For stakeholders that are neither influential nor interested, allow them to drive their own involvement. If your map reveals power dynamics that route around policy, consider whether the information poses personal or professional risk to any stakeholders. Avoid possible harm by sharing this map with only the people who need to understand it, and consider the consequences of those you do share with — or share an edited version. Be sure to review and update the map as you understand the situation better. Government considerations No PRA implications. No information is collected from members of the public. System map What A diagram that shows how different factors and forces affect a given system. This is unlike journey maps or service blueprints, which visualize specific services. Why Mapping complex patterns can help us build consensus and identify opportunities. Maps can also be used to onboard new team members and inform product decisions. Phase Discover How to do it Choose a sketching app or gather pen and paper. Identify the problem you want to focus on and the specific questions you want to visualize in a system. For example, what health food options currently exist in a community? Identify the people affected by this problem. Invite them to engage in the following steps. Identify data sources to create your system map. Your sources may come from engaging with people most affected by the problem, looking at secondary data, or conducting other qualitative research. Draw arrows between the different parts of your system to identify how they’re connected. Reflect on specific areas to examine more closely. What questions come up? What gaps do you see? Share the map with others and invite them to add to it. Include people affected by the problem, key stakeholders, and subject matter experts. Update the map as you learn more about the problem. Additional resources The VA Community Playbook, pages 12 and 13, The Department of Veterans Affairs Example systems map, gov.uk An introductory systems thinking toolkit for civil servants, gov.uk A brief overview of systems mapping, gov.uk Government considerations No PRA implications. Even when users are present, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. If you are not working with federal government employees, you will need to observe standard precautions for archiving personally identifiable information. Return to top",
+ "html": "<a id=\"discover\"></a>\n      <p>Build a greater understanding of your problem and the people it impacts.</p>\n      <a id=\"cognitive-walkthrough\"></a>\n    <h2><a href=\"/18f/methods/discover/cognitive-walkthrough/\">\n        Cognitive walkthrough\n    </a></h2>\n      <h2 id=\"what-cognitive-walkthrough\">What\n</h2>\n      <p>An evaluation method in which people work through a set of representative tasks and ask questions about the task as they go.</p>\n      <h2 id=\"why-cognitive-walkthrough\">Why\n</h2>\n      <p>To get quick and early feedback on whether a design solution is easy for a new or infrequent user to learn, and why it is or isn’t easy. This method is useful for catching big issues at any stage in the design process when you don’t have access to real users, but it is not a substitute for user evaluation.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-to-cog-walkthrough\">How to do it\n</h2>\n<ol>\n<li>Identify specific traits for new or infrequent users of a design solution.</li>\n<li>Develop a set of representative tasks that emphasize new use or infrequent use.</li>\n<li>Designate a member of the design team to play the role of a user. That person will use the traits you’ve identified to participate in a moderated usability testing session. (The traits can overlap.)</li>\n<li>Ask the user to accomplish their goal using a printed or interactive design. As they go, ask what they would attempt to do next or how they would learn.</li>\n<li>Don’t lead the user through the task, but encourage them to stay focused on what they’re trying to accomplish.</li>\n<li>Pay attention to expected outcomes and how quickly/easily participants are able to pick up a task.</li>\n<li>Analyze the walkthrough results to highlight where the user struggled and what needs improvement.</li>\n</ol>\n<h2 id=\"considerations-cog-walkthrough\">Government considerations\n</h2>\n<p>No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation (e.g., not a survey) that a cognitive walkthrough entails, 5 CFR 1320.3(h)3.</p>\n<p>If you are not working with government employees, you will need to observe standard precautions for archiving personally identifiable information.</p>\n      <a id=\"contextual-inquiry\"></a>\n    <h2><a href=\"/18f/methods/discover/contextual-inquiry/\">\n        Contextual inquiry\n    </a></h2>\n      <h2 id=\"what-contextual-inquiry\">What\n</h2>\n      <p>The product team unobtrusively observes participants at work, with their permission, then asks questions.</p>\n      <h2 id=\"why-contextual-inquiry\">Why\n</h2>\n      <p>To learn how and why users do what they do; to discover needs and attitudes that might not emerge in an <a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">interview</a> to map how tools, digital and otherwise, interact during complex activities.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-contextual-inquiry\">How to do it\n</h2>\n<ol>\n<li>With permission from a supervisor and from the participant, schedule a time to watch a typical work activity and record data.</li>\n<li>While observing, ask the participant to act normally. Pretend you're a student learning how to do the job. Ask questions to help you understand what the person is doing and why.</li>\n<li>At the end of the session, explain what you have learned and check for errors.</li>\n<li>Immediately after, write up your notes.</li>\n</ol>\n<h2 id=\"ex-contextual-inquiry\">Example\n</h2>\n<p>A pair of 18F team members visited two Department of Labor/Wage Hour Division investigators as they interviewed home health care workers who were subject to unpaid overtime and other infractions. Since it was a sensitive subject, the 18F team did not question the health care workers directly, but instead asked the investigators clarifying questions in private. 18F staff also made sure that photos did not include faces.</p>\n<h2 id=\"add-contextual-inquiry\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://hodigital.blog.gov.uk/2019/01/18/observational-research-5-tips-for-improving-your-approach\" target=\"_blank\" rel=\"noopener\">Observational research: 5 tips for improving your approach - GOV.UK</a></li>\n</ul>\n<h2 id=\"con-contextual-inquiry\">Government considerations\n</h2>\n<p>No PRA implications, if done properly. Contextual interviews should be non-standardized, conversational, and based on observation. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n<p>For internal folks, get permission from the right level of management. If participants could be under union agreements, contact the agency's labor relations team.</p>\n      <a id=\"design-studio\"></a>\n    <h2><a href=\"/18f/methods/discover/design-studio/\">\n        Design studio\n    </a></h2>\n      <h2 id=\"what-design-studio\">What\n</h2>\n      <p>An illustration-based way to facilitate communication (and brainstorming) between a project team and stakeholders.</p>\n      <h2 id=\"why-design-studio\">Why\n</h2>\n      <p>To create a shared understanding and appreciation of design problems confronting the project team.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-design-studio\">How to do it\n</h2>\n<ol>\n<li>Invite between six and 12 participants: stakeholders, users, and team members who need to build a shared understanding. Before the meeting, share applicable research, <a href=\"/18f/methods/decide/personas/\">user personas</a> (unless users will be present), and the design prompt for the exercise.</li>\n<li>Bring drawing materials. At the start of the meeting, review the design prompt and research you shared.</li>\n<li>Distribute drawing materials. Ask participants to individually sketch concepts that address the prompt. Remind them that anyone can draw and artistic accuracy is not the goal of the exercise. 15–20 minutes.</li>\n<li>Have participants present their ideas to one another in groups of three and solicit critiques.</li>\n<li>Ask the groups to create a design that combines the best aspects of members’ individual contributions.</li>\n<li>Regroup as a whole. Have each group of three present their ideas to everyone. Discuss.</li>\n<li>After the meeting, note areas of consistent agreement or disagreement. Incorporate areas of consensus into design recommendations and areas of contention into a research plan.</li>\n</ol>\n<h2 id=\"ex-design-studio\">Example from 18F\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2014/09/25/design-studio-onrr/\" target=\"_blank\" rel=\"noopener\">“User-centered design at 18F: a design studio for natural resource revenues”</a> Chris Cairns , Michelle Hertzfeld , Nick Bristow.</li>\n</ul>\n<h2 id=\"con-design-studio\">Government considerations\n</h2>\n<p>No PRA implications. If conducted with nine or fewer members of the public, the PRA does not apply, 5 CFR 1320.5(c)4. If participants are employees, the PRA does not apply.</p>\n      <a id=\"dot-voting\"></a>\n    <h2><a href=\"/18f/methods/discover/dot-voting/\">\n        Dot voting\n    </a></h2>\n      <h2 id=\"what-dot-voting\">What\n</h2>\n      <p>A simple voting exercise to identify a group's collective priorities.</p>\n      <h2 id=\"why-dot-voting\">Why\n</h2>\n      <p>To reach a consensus on priorities of subjective, qualitative data with a group of people. This is especially helpful with larger groups of stakeholders and groups with high risk of disagreement.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-dot-voting\">How to do it\n</h2>\n<ol>\n<li>Bring plenty of sticky notes and colored stickers to the meeting.</li>\n<li>Gather everyone on the product team and anyone with a stake in the product.</li>\n<li>Quickly review the project's goals and the conclusions of any prior user research.</li>\n<li>Ask team members to take five minutes to write important features or user needs on sticky notes. (One feature per sticky note.)</li>\n<li>After five minutes, ask participants to put their stickies on a board. If there are many sticky notes, ask participants to put their features next to similar ones. Remove exact duplicates.</li>\n<li>Give participants three to five colored stickers and instruct them to place their stickers on features they feel are most important to meeting the project's goals and user needs. If the group is recently formed, or for other reasons has a low level of established trust and equity, consider a set-up where people can vote privately, e.g. on paper. You’ll need a few extra minutes to compile and display.</li>\n<li>Identify the features with the largest number of stickers (votes). Have the team review the voting for whether familiarity bias is resulting in enshrining the status quo.</li>\n</ol>\n<h2 id=\"con-dot-voting\">Government considerations\n</h2>\n<p>No PRA implications: dot voting falls under “direct observation”, which is explicitly exempt from the PRA, 5 CFR 1320(h)3. See the methods for <a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"five-whys\"></a>\n    <h2><a href=\"/18f/methods/discover/five-whys/\">\n        Five whys\n    </a></h2>\n      <h2 id=\"what-five-whys\">What\n</h2>\n      <p>An iterative process for identifying the root cause of a problem by posing the question “Why?” at least five times to help separate symptoms from causes.</p>\n      <h2 id=\"why-five-whys\">Why\n</h2>\n      <p>To identify the root cause(s) of an issue or problem.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-five-whys\">How to do it\n</h2>\n<p>Select a particular issue or problem from your user research to investigate further. This could be the most commonly occurring problem or a problem that has been prioritized by the team.\nAsk why the problem occurred and write down an answer. Repeat this process another four times, building off of the previous response each time to drill down to a root cause. As you probe, make sure you remain sensistive to the emotional response of the interviewee. Sometimes asking why multiple times can cause the interviewee to feel frustrated or defensive if they don’t feel as if they are being heard. See example below:</p>\n<p>Starting problem: “We didn’t meet our goal for public feedback during the open comment period.”</p>\n<ol>\n<li><em>Why?</em><br>\n“Not enough people submitted comments.”</li>\n<li><em>Why?</em><br>\n“Not enough people made it to the comment submission form.”</li>\n<li><em>Why?</em><br>\n“The comment submission form was hard to find.”</li>\n<li><em>Why?</em><br>\n“The link to the comment submission form was buried on the page.”</li>\n<li><em>Why?</em><br>\n“We didn’t formulate and publish a call to action to submit comments.”</li>\n</ol>\n<p>After getting to a root cause, frame or reframe your problem solving approach to address it (e.g., “how might we create a call to action for comment submission?”).</p>\n<p><em>Note: You may ask “why” more or less than five times during this process. The purpose of this exercise is to help identify what is the root cause.  Ask “why” as many times as needed to get to what you think the root cause is, while keeping the mental cost of the interviewee in mind.</em></p>\n<h2 id=\"con-five-whys\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"heuristic-evaluation\"></a>\n    <h2><a href=\"/18f/methods/discover/heuristic-evaluation/\">\n        Heuristic evaluation\n    </a></h2>\n      <h2 id=\"what-heuristic-evaluation\">What\n</h2>\n      <p>A quick way to find common, large usability problems on a website.</p>\n      <h2 id=\"why-heuristic-evaluation\">Why\n</h2>\n      <p>To quickly identify common design problems that make websites hard to use without conducting more involved user research.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-heuristic-eval\">How to do it\n</h2>\n<ol>\n<li>Recruit a group of three to five people familiar with evaluation methods. These people are not necessarily designers, but are familiar with common usability best practices. They are usually not users.</li>\n<li>Ask each person to individually create a list of “heuristics” or general usability best practices. Examples of heuristics from Nielsen’s “10 Usability Heuristics for User Interface Design” include:\n<ol>\n<li>The website should keep users informed about what is going on, through appropriate feedback within reasonable time.</li>\n<li>The system should speak the user’s language, with words, phrases and concepts familiar to the user, rather than system-oriented terms.</li>\n</ol>\n</li>\n<li>Consider what hazards the service or product might hold for its users, and include heuristics to evaluate whether the site protects against possible harms.</li>\n<li>Ask each person to evaluate the website against their list and write down possible problems.</li>\n<li>After individual evaluations, gather people to discuss what they found and prioritize potential problems.</li>\n</ol>\n<h2 id=\"add-heuristic-eval\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://www.nngroup.com/articles/ten-usability-heuristics/\" target=\"_blank\" rel=\"noopener\">10 usability heuristics for user interface design — Nielsen Norman Group</a></li>\n<li><a href=\"https://www.usda.gov/digital-strategy/tools\" target=\"_blank\" rel=\"noopener\">USDA Digital Strategy tools — Research — Heuristic review template</a></li>\n<li><a href=\"/18f/accessibility/checklist/\">18F accessibility checklist</a></li>\n</ul>\n<h2 id=\"con-heuristic-eval\">Government considerations\n</h2>\n<p>No PRA implications, as heuristic evaluations usually include a small number of evaluators. If conducted with nine or fewer members of the public, the PRA does not apply, 5 CFR 1320.5(c)4. If participants are federal employees, the PRA does not apply. See the methods for <a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"hopes-and-fears\"></a>\n    <h2><a href=\"/18f/methods/discover/hopes-and-fears/\">\n        Hopes and fears\n    </a></h2>\n      <h2 id=\"what-hopes-and-fears\">What\n</h2>\n      <p>An exercise that quickly surfaces a group’s hopes and fears for the future</p>\n      <h2 id=\"why-hopes-and-fears\">Why\n</h2>\n      <p>To establish a baseline understanding of a group’s expectations and concerns about a project and to give each person an opportunity to voice their perspective</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-hopes-fears\">How to do it\n</h2>\n<ol>\n<li>Ahead of the session, establish what you want to elicit hopes and fears about. For example, you could ask participants to focus on the whole project or that day’s workshop.</li>\n<li>At the beginning of the session, create two columns labeled “Hopes” and “Fears” on a white board or large sticky pad.\n(In a remote setting, you can do this online using collaboration software such as Mural or Google Docs)</li>\n<li>Ask participants to take 1-2 mins to write down their hopes on sticky notes (one hope per sticky note).</li>\n<li>Invite participants to come up one at a time and add their “hopes” sticky notes to the board and say more about what they wrote. Have participants group their sticky notes as they add them to the board to illustrate emerging themes.</li>\n<li>Repeat steps 3 and 4 with fears.</li>\n</ol>\n<p>This format can be adapted to include other categories. For example, asking participants to write down skills and experiences can help contextualize each person’s place in the group.</p>\n<h2 id=\"ex-hopes-fears\">Example\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2016/10/25/three-small-steps-you-can-take-to-reboot-agile-in-your-organization/\" target=\"_blank\" rel=\"noopener\">Three small steps you can take to reboot agile in your organization — 18F Blog</a></li>\n</ul>\n<h2 id=\"con-hopes-fears\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"kj-method\"></a>\n    <h2><a href=\"/18f/methods/discover/kj-method/\">\n        KJ method\n    </a></h2>\n      <h2 id=\"what-kj-method\">What\n</h2>\n      <p>A facilitated exercise in which participants list their individual priorities onto cards, collect them as a group, organize them by relationship, and establish group priorities through individual voting.</p>\n      <h2 id=\"why-kj-method\">Why\n</h2>\n      <p>To reach a consensus on priorities of subjective, qualitative data with a group of people. This is especially helpful with larger groups of stakeholders and groups with high risk of disagreement.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-kj\">How to do it\n</h2>\n<ol>\n<li>Gather four or more participants for 90 minutes. Provide sticky notes and markers.</li>\n<li>Create a focused question about the project’s needs and select a facilitator to run the exercise.</li>\n<li>Give participants five minutes to write at least three responses to the question, each on its own note.</li>\n<li>Give participants 15 minutes to put their answers on the wall, read everyone else’s, and make additions. Have participants cluster similar answers without discussion.</li>\n<li>Ask participants to write names for each cluster on their own - this is mandatory. They may also split clusters.</li>\n<li>Put each name on the wall by its cluster. Exclude word-for-word duplicates.</li>\n<li>Reiterate the question and have each person rank their three most important clusters. Visually tally points.</li>\n<li>Combine duplicates and their points if the entire group agrees they’re identical. Three or four groups usually rank higher than the rest - these are the priorities for the question.</li>\n</ol>\n<h2 id=\"ex-kj\">Example from 18F\n</h2>\n<p>18F conducted this exercise with 20 Federal Election Commission staff members to define priorities around conflicting requests. We used this method to get data from staff (not the decision makers) about what they saw as the most pressing needs. We synthesized and presented the data back to the decision makers.</p>\n<h2 id=\"con-kj\">Government considerations\n</h2>\n<p>At 18F, KJ participants are almost always federal employees. If there is any chance your KJ workshop could include participants who are not federal employees, consult OMB guidance on the Paperwork Reduction Act and the Privacy Act. Your agency’s Office of General Counsel, and perhaps OIRA desk officers, also can ensure you are following the laws and regulations applicable to federal agencies.</p>\n      <a id=\"lean-coffee\"></a>\n    <h2><a href=\"/18f/methods/discover/lean-coffee/\">\n        Lean coffee\n    </a></h2>\n      <h2 id=\"what-lean-coffee\">What\n</h2>\n      <p>A format for running a meeting without a predefined agenda</p>\n      <h2 id=\"why-lean-coffee\">Why\n</h2>\n      <p>To give everyone equal opportunity to surface ideas and vote on agenda topics,  allowing meeting attendees to be co-owners in the meeting agenda.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-lean-coffee\">How to do it\n</h2>\n<ol>\n<li>Give meeting participants two minutes to write what they would like to talk about on sticky notes (one idea per sticky note)</li>\n<li>Have meeting participants review the topics generated and <a href=\"/18f/methods/discover/dot-voting/\">dot vote</a> on the topics they are most interested in</li>\n<li>Decide how much time will be spent talking about each topic</li>\n<li>Start with the topic that got the most votes</li>\n<li>At the end of the allotted time, have meeting participants vote:\n<ul>\n<li>Thumbs up: Continue talking about the topic for a shorter set amount of time</li>\n<li>Thumbs down: Move to the next topic</li>\n</ul>\n</li>\n</ol>\n<h2 id=\"ex-lean-coffee\">Example from 18F\n</h2>\n<p>At 18F, Lean coffee is often used to facilitate community of practice meetings and team meetings when the objective is to provide a forum for the meeting attendees to raise issues that are of interest to them. This method provides structure to these meetings and ensures topics are democratically selected for conversation.</p>\n<h2 id=\"con-lean-coffee\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"stakeholder-and-user-interviews\"></a>\n    <h2><a href=\"/18f/methods/discover/stakeholder-and-user-interviews/\">\n        Stakeholder and user interviews\n    </a></h2>\n      <h2 id=\"what-stakeholder-and-user-interviews\">What\n</h2>\n      <p>A wide-spanning set of semi-structured interviews with living experts who have an interest in a project’s success, including stakeholders and users.</p>\n      <h2 id=\"why-stakeholder-and-user-interviews\">Why\n</h2>\n      <p>To build consensus about the problem statement and research objectives.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-stake\">How to do it\n</h2>\n<ol>\n<li>Create a guide for yourself of some topics you’d like to ask about, and some specific questions as a back up. Questions will often concern the individual’s role, the organization, the individuals’ needs, and metrics for success of the project. Consider how the interview could harm the participant, and adjust your questions to avoid those hazards. For example, might your questions trigger thoughts of painful experiences?</li>\n<li>Sit down one-on-one with the participant, or two-on-one with a note-taker or joint interviewer, in a focused environment. Introduce yourself. Explain the premise for the interview as far as you can without biasing their responses.</li>\n<li>Follow the conversation where the participant takes it. They will focus on their priorities and interests. Be comfortable with silences, which allow the participant to elaborate. To keep from getting entirely off course, use your interview guide to make sure you cover what you need to. Ask lots of “why is that” and “how do you do that” questions. Consider asking if there are ways the service or product could cause harm to its users if not done carefully, or what assumptions are being made (leaving it ambiguous as to whether we’re referring to our questions or in the service/product).</li>\n<li>If there are other products they use or your product doesn’t have constraints imposed by prior work, observe the stakeholders using a competing product and consider a <a href=\"/18f/methods/decide/comparative-analysis/\">comparative analysis</a>.</li>\n</ol>\n<h2 id=\"additional-resources\">Additional resources\n</h2>\n<ul>\n<li><a href=\"/18f/ux-guide/interview-checklist/\">Interview checklist</a></li>\n<li><a href=\"/18f/ux-guide/usability-test-script/\">Usability test guide template</a></li>\n<li><a href=\"https://18f.gsa.gov/2016/02/09/tips-for-capturing-the-best-data-from-user-interviews/\" target=\"_blank\" rel=\"noopener\">Tips for capturing the best data from user interviews — 18F Blog</a></li>\n<li><a href=\"https://18f.gsa.gov/2016/06/20/build-empathy-with-stakeholder-interviews-part-1-preparation/\" target=\"_blank\" rel=\"noopener\">Build empathy with stakeholder interviews, part 1: Preparation — 18F Blog</a></li>\n<li><a href=\"https://18f.gsa.gov/2016/07/22/building-empathy-with-stakeholder-interviews-part-2-conversation/\" target=\"_blank\" rel=\"noopener\">Build empathy with stakeholder interviews, part 2: Conversation — 18F Blog</a></li>\n</ul>\n<h2 id=\"con-stake\">Government considerations\n</h2>\n<p>No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for <a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"stakeholder-influence-mapping\"></a>\n    <h2><a href=\"/18f/methods/discover/stakeholder-influence-mapping/\">\n        Stakeholder influence mapping\n    </a></h2>\n      <h2 id=\"what-stakeholder-influence-mapping\">What\n</h2>\n      <p>A visual representation of stakeholders — the people who are involved — and their potential influence and impact on a project or service system in comparison to one another.</p>\n      <h2 id=\"why-stakeholder-influence-mapping\">Why\n</h2>\n      <p>To uncover and describe power dynamics — the often-unspoken balances of influence and control — that can impact project outcomes. Stakeholder influence mapping also helps us prioritize which stakeholders to engage with and how, and informs our communication and engagement approach.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-stake-i\">How to do it\n</h2>\n<ol>\n<li>Gather the team and at least one crucial stakeholder familiar with their organization and how it works from both a technical and an interpersonal point of view.</li>\n<li>Using a whiteboard (or virtual collaboration tool), divide the board into a grid with 4 sections. Label the x-axis <em>influence</em> and the y-axis <em>interest</em>.</li>\n<li>List out stakeholders together. Write down names of people, groups, communities, or organizations that your work may impact, and organize them into the four quadrants based on your understanding of their relative influence and interest.</li>\n<li>Look at each quadrant to sort who to engage with and how. For stakeholders that are both <strong>interested and influential</strong>, collaborate closely with them. For stakeholders that are <strong>either influential <em>or</em> interested</strong>, keep them informed. For stakeholders that are <strong>neither influential nor interested</strong>, allow them to drive their own involvement.</li>\n<li>If your map reveals power dynamics that route around policy, consider whether the information poses personal or professional risk to any stakeholders. Avoid possible harm by sharing this map with only the people who need to understand it, and consider the consequences of those you do share with — or share an edited version. Be sure to review and update the map as you understand the situation better.</li>\n</ol>\n<h2 id=\"con-stake-i\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"system-map\"></a>\n    <h2><a href=\"/18f/methods/discover/system-map/\">\n        System map\n    </a></h2>\n      <h2 id=\"what-system-map\">What\n</h2>\n      <p>A diagram that shows how different factors and forces affect a given system. This is unlike journey maps or service blueprints, which visualize specific services.</p>\n      <h2 id=\"why-system-map\">Why\n</h2>\n      <p>Mapping complex patterns can help us build consensus and identify opportunities. Maps can also be used to onboard new team members and inform product decisions.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-system-map\">How to do it\n</h2>\n<ol>\n<li>Choose a sketching app or gather pen and paper.</li>\n<li>Identify the problem you want to focus on and the specific questions you want to visualize in a system. For example, what health food options currently exist in a community?</li>\n<li>Identify the people affected by this problem. Invite them to engage in the following steps.</li>\n<li>Identify data sources to create your system map. Your sources may come from engaging with people most affected by the problem, looking at secondary data, or conducting other qualitative research.</li>\n<li>Draw arrows between the different parts of your system to identify how they’re connected.</li>\n<li>Reflect on specific areas to examine more closely. What questions come up? What gaps do you see?</li>\n<li>Share the map with others and invite them to add to it. Include people affected by the problem, key stakeholders, and subject matter experts.</li>\n<li>Update the map as you learn more about the problem.</li>\n</ol>\n<h2 id=\"add-system-map\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://department.va.gov/veterans-experience/wp-content/uploads/sites/2/2024/06/Community-Playbook_update_508_FINAL.pdf\" target=\"_blank\" rel=\"noopener\">The VA Community Playbook</a>, pages 12 and 13, The Department of Veterans Affairs</li>\n<li><a href=\"https://www.gov.uk/government/publications/systems-thinking-for-civil-servants/toolkit#iterative-and-cyclical-flow-of-the-toolkit\" target=\"_blank\" rel=\"noopener\">Example systems map</a>, gov.uk</li>\n<li><a href=\"https://www.gov.uk/government/publications/systems-thinking-for-civil-servants/toolkit#introduction-to-systems-thinking\" target=\"_blank\" rel=\"noopener\">An introductory systems thinking toolkit for civil servants</a>, gov.uk</li>\n<li><a href=\"https://mojdigital.blog.gov.uk/2020/06/02/systems-mapping-a-brief-overview-of-what-why-and-how-part-1/\" target=\"_blank\" rel=\"noopener\">A brief overview of systems mapping</a>, gov.uk</li>\n</ul>\n<h2 id=\"con-system-map\">Government considerations\n</h2>\n<p>No PRA implications. Even when users are present, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3.\nIf you are not working with federal government employees, you will need to observe standard precautions for archiving personally identifiable information.</p>\n  <a href=\"#\">Return to top</a>"
+}

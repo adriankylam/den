@@ -1,0 +1,69 @@
+{
+ "url": "/18f/methods/make/",
+ "guide": "methods",
+ "title": "Make",
+ "headings": [
+  {
+   "id": "what-design-pattern-library",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-design-pattern-library",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-design-pat-lib",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-design-pat-lib",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-prototyping",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-prototyping",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-prototype",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-prototype",
+   "level": 2,
+   "text": "Government considerations"
+  },
+  {
+   "id": "what-wireframing",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-wireframing",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-wireframe",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "con-wireframe",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Create a testable solution. Design pattern library What A collection of UI elements used frequently across a design system, consisting of the base patterns and helpful information about how to use them. Why To aid in designing a solution that uses UI elements consistently. Maintaining a set of approved, reusable patterns makes it easier to produce new features or make updates to the current solution. Phase Make How to do it Start identifying common components as early as possible, ideally while you and the team are creating new design elements. These common pieces form the patterns that you will create guidelines for. Specify the components that make up each UI pattern and note possible constraints or restrictions. Describe or visualize how someone will use the pattern and how it should respond to the user. (For example: how a button renders on load, hover, and click.) Provide any data as to why it is good for the end user. Include any code or snippets that front end developers can use to implement the pattern. Show examples of how the same pattern could work in different solutions. Publish the design pattern library in an open, accessible space where the product team can use and extend it. (Common implementations of a design pattern library are in a wiki or brand style guide.) Government considerations No PRA implications. No information is collected from members of the public. Prototyping What A rudimentary version, either static or functional, of something that exhibits realistic form and function. Why To enable direct examination of a design concept’s viability with a number of other methods such as usability testing or a cognitive walkthrough. Static prototypes (often paper) are helpful for gaining feedback on users’ intentions and various design elements. Functional prototypes (often coded) are helpful for observing how users interact with the product. Phase Make How to do it Create a rudimentary version of your product. It can be static or functional. Think in the same way you would about a wireframe: demonstrate structure and relationships among different elements, but don’t worry about stylized elements. Give the prototype to the user and observe their interactions without instruction. After this observation, ask them to perform a specific task. Ask clarifying questions about why they do what they do. Let the user’s behavior guide the questions you ask. It can be helpful to have them narrate their thought process as they go along. Iterate! Prototypes should be quick and painless to create, and even more quick and painless to discard. Government considerations No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for Recruiting and Privacy for more tips on taking input from the public. Wireframing What A simple visual representation of a product or service interface. Why To prioritize substance and relationships over decoration as you begin defining the solution. Wireframing also gives designers a great opportunity to start asking developers early questions about feasibility and structure. Phase Make How to do it Build preliminary blueprints that show structure, placement, and hierarchy for your product. Steer clear of font choices, color, or other elements that would distract both the researcher and the reviewer. Lightweight designs are conceptually easier to reconfigure. A few helpful tools for building wireframes are OmniGraffle and Balsamiq, which purposefully keep the wireframe looking like rough sketches. Use this opportunity to start listing what UX/UI patterns you will need. Review your wireframes with specific user scenarios and personas in mind. Can users accomplish their task with the wireframe you are sketching out? Use the wireframes to get the team’s feedback on feasibility and structure. Government considerations No PRA implications. No information is collected from members of the public. Return to top",
+ "html": "<a id=\"make\"></a>\n      <p>Create a testable solution.</p>\n      <a id=\"design-pattern-library\"></a>\n    <h2><a href=\"/18f/methods/make/design-pattern-library/\">\n        Design pattern library\n    </a></h2>\n      <h2 id=\"what-design-pattern-library\">What\n</h2>\n      <p>A collection of UI elements used frequently across a design system, consisting of the base patterns and helpful information about how to use them.</p>\n      <h2 id=\"why-design-pattern-library\">Why\n</h2>\n      <p>To aid in designing a solution that uses UI elements consistently. Maintaining a set of approved, reusable patterns makes it easier to produce new features or make updates to the current solution.</p>\n        <h2>Phase</h2>\n        <p>Make</p>\n    <h2 id=\"how-design-pat-lib\">How to do it\n</h2>\n<ol>\n<li>Start identifying common components as early as possible, ideally while you and the team are creating new design elements. These common pieces form the patterns that you will create guidelines for. Specify the components that make up each UI pattern and note possible constraints or restrictions.</li>\n<li>Describe or visualize how someone will use the pattern and how it should respond to the user. (For example: how a button renders on load, hover, and click.) Provide any data as to why it is good for the end user.</li>\n<li>Include any code or snippets that front end developers can use to implement the pattern.</li>\n<li>Show examples of how the same pattern could work in different solutions.</li>\n<li>Publish the design pattern library in an open, accessible space where the product team can use and extend it. (Common implementations of a design pattern library are in a wiki or brand style guide.)</li>\n</ol>\n<h2 id=\"con-design-pat-lib\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n      <a id=\"prototyping\"></a>\n    <h2><a href=\"/18f/methods/make/prototyping/\">\n        Prototyping\n    </a></h2>\n      <h2 id=\"what-prototyping\">What\n</h2>\n      <p>A rudimentary version, either static or functional, of something that exhibits realistic form and function.</p>\n      <h2 id=\"why-prototyping\">Why\n</h2>\n      <p>To enable direct examination of a design concept’s viability with a number of other methods such as <a href=\"/18f/methods/validate/usability-testing/\">usability testing</a> or a <a href=\"/18f/methods/discover/cognitive-walkthrough/\">cognitive walkthrough</a>. Static prototypes (often paper) are helpful for gaining feedback on users’ intentions and various design elements. Functional prototypes (often coded) are helpful for observing how users interact with the product.\n</p>\n        <h2>Phase</h2>\n        <p>Make</p>\n    <h2 id=\"how-prototype\">How to do it\n</h2>\n<ol>\n<li>Create a rudimentary version of your product. It can be static or functional. Think in the same way you would about a <a href=\"/18f/methods/make/wireframing/\">wireframe</a>: demonstrate structure and relationships among different elements, but don’t worry about stylized elements.</li>\n<li>Give the prototype to the user and observe their interactions without instruction.</li>\n<li>After this observation, ask them to perform a specific task.</li>\n<li>Ask clarifying questions about why they do what they do. Let the user’s behavior guide the questions you ask. It can be helpful to have them narrate their thought process as they go along.</li>\n<li>Iterate! Prototypes should be quick and painless to create, and even more quick and painless to discard.</li>\n</ol>\n<h2 id=\"con-prototype\">Government considerations\n</h2>\n<p>No PRA implications. The PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n      <a id=\"wireframing\"></a>\n    <h2><a href=\"/18f/methods/make/wireframing/\">\n        Wireframing\n    </a></h2>\n      <h2 id=\"what-wireframing\">What\n</h2>\n      <p>A simple visual representation of a product or service interface.</p>\n      <h2 id=\"why-wireframing\">Why\n</h2>\n      <p>To prioritize substance and relationships over decoration as you begin defining the solution. Wireframing also gives designers a great opportunity to start asking developers early questions about feasibility and structure.</p>\n        <h2>Phase</h2>\n        <p>Make</p>\n    <h2 id=\"how-wireframe\">How to do it\n</h2>\n<ol>\n<li>Build preliminary blueprints that show structure, placement, and hierarchy for your product. Steer clear of font choices, color, or other elements that would distract both the researcher and the reviewer. Lightweight designs are conceptually easier to reconfigure. A few helpful tools for building wireframes are OmniGraffle and Balsamiq, which purposefully keep the wireframe looking like rough sketches.</li>\n<li>Use this opportunity to start listing what UX/UI patterns you will need.</li>\n<li>Review your wireframes with specific <a href=\"/18f/methods/decide/user-scenarios/\">user scenarios</a> and <a href=\"/18f/methods/decide/personas/\">personas</a> in mind. Can users accomplish their task with the wireframe you are sketching out?</li>\n<li>Use the wireframes to get the team’s feedback on feasibility and structure.</li>\n</ol>\n<h2 id=\"con-wireframe\">Government considerations\n</h2>\n<p>No PRA implications. No information is collected from members of the public.</p>\n  <a href=\"#\">Return to top</a>"
+}

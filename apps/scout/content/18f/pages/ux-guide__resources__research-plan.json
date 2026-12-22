@@ -1,0 +1,64 @@
+{
+ "url": "/18f/ux-guide/resources/research-plan/",
+ "guide": "ux-guide",
+ "title": "Resource: Research plan",
+ "headings": [
+  {
+   "id": "title-of-research-plan-name-of-effort-method-of-research-target-participants",
+   "level": 2,
+   "text": "Title of research plan — [Name of effort] [method of research] [target participants]"
+  },
+  {
+   "id": "authors-stakeholders",
+   "level": 2,
+   "text": "Authors/stakeholders"
+  },
+  {
+   "id": "context",
+   "level": 2,
+   "text": "Context"
+  },
+  {
+   "id": "past-research",
+   "level": 2,
+   "text": "Past research"
+  },
+  {
+   "id": "research-goals-and-questions",
+   "level": 2,
+   "text": "Research goals and questions"
+  },
+  {
+   "id": "research-methods",
+   "level": 2,
+   "text": "Research methods"
+  },
+  {
+   "id": "roles-and-responsibilities",
+   "level": 2,
+   "text": "Roles and responsibilities"
+  },
+  {
+   "id": "timeline",
+   "level": 2,
+   "text": "Timeline"
+  },
+  {
+   "id": "participants-and-recruiting",
+   "level": 2,
+   "text": "Participants and recruiting"
+  },
+  {
+   "id": "issues-for-awareness",
+   "level": 2,
+   "text": "Issues for awareness"
+  },
+  {
+   "id": "important-links",
+   "level": 2,
+   "text": "Important links"
+  }
+ ],
+ "text": "About this template: A research plan is a living document. Sections can be added and removed as needed, and details added as you have them. Read more about how to write a research plan. Title of research plan — [Name of effort] [method of research] [target participants] In the title: A good descriptive title includes the thing you're studying, the method you're using, and if appropriate, the target audience. Example: GSA.gov redesign readability interviews with senior citizens. Authors/stakeholders In this section: List the names and any other relevant information (organization, titles, contact information) for people designing your research. If you're getting stakeholders' buy-in for the plan, add their details as well. Remember, a diverse research team leads to better research outcomes. [Name], [title/org] Context In this section: A maximum five lines description of relevant helpful context — this could be what led to the study, the history of the project, any details about the partner or stakeholders. Past research In this section: If there were past research efforts, provide a summary and links to any available assets. Research goals and questions In this section: Document why you are doing research, and the questions the research will answer. Research methods In this section: Note the method or methods of research you'll be using. If this document is going to be shared outside the research team, consider including a description or links to a 18F Methods card. Roles and responsibilities In this section: These typical roles and descriptions should be adjusted to fit your research effort. An activity can be assigned to an individual, or led by an individual with team participation. Activities Description Who Before sessions --- Research design Formulating an overall research plan and plans for individual sessions, including interview guides Screening and recruiting Determining who we want to learn from, and inviting them to participate Coordinating and scheduling Managing research logistics (times, places, tools, people) During sessions Interviewing and moderating Facilitating the interview or activity, generally use pre-prepared guides; joins debrief afterwards Note taking and recording Documenting what happens during the research; joins debriefs afterwards Observing Listening to interviews, observing usability tests, etc.; joins debriefs afterwards Subject matter expert After sessions Synthesis Analyzing, finding patterns and themes across research activities Clean-up/ de-identifying Making sure our notes reflect anonymity and PII standards, and can be understood by people who didn't join the interview Reporting Communicating progress and findings from research to teammates, partners, and stakeholders Timeline In this section: A rough-estimate timeline helps manage expectations around the study execution. Remember to give more time than you think you need for analysis and synthesis (a safe estimate is twice as long as you give to data collection). Activity Estimated time to complete Dates Research study design and planning [# days] [A reasonable date range] Recruiting [# days] [A reasonable date range] Data collection When the team will perform the individual research sessions or interviews. [# days] [A reasonable date range] Analysis and synthesis [# days] [A reasonable date range] Report delivery [specific date] Participants and recruiting In this section: Document who you're hoping to talk to during the research. This can include information about the participants, how you're planning to recruit, logistical considerations, etc. Issues for awareness In this section: Note if there are particular legal, ethical, accessibility, bias, or power concerns raised in the research plan how the team will mitigate them. Important links In this section: Keep a running list of links to key research documents, like your interview roster and any shared folders or assets.",
+ "html": "<p><strong>About this template:</strong> A research plan is a living document. Sections can be added and removed as needed, and details added as you have them.</p>\n<p><a href=\"/18f/ux-guide/research/plan/#writing-a-research-plan\">Read more about how to write a research plan</a><strong>.</strong></p>\n<h2 id=\"title-of-research-plan-name-of-effort-method-of-research-target-participants\"><strong>Title of research plan — [Name of effort] [method of research] [target participants]</strong>\n</h2>\n<p><strong>In the title:</strong> A good descriptive title includes the thing you're studying, the method you're using, and if appropriate, the target audience. Example: GSA.gov redesign readability interviews with senior citizens.</p>\n<h2 id=\"authors-stakeholders\"><strong>Authors/stakeholders</strong>\n</h2>\n<p><strong>In this section</strong>: List the names and any other relevant information (organization, titles, contact information) for people designing your research. If you're getting stakeholders' buy-in for the plan, add their details as well. Remember, a diverse research team leads to better research outcomes.</p>\n<ul>\n<li>[Name], [title/org]</li>\n</ul>\n<h2 id=\"context\"><strong>Context</strong>\n</h2>\n<p><strong>In this section:</strong> A maximum five lines description of relevant helpful context — this could be what led to the study, the history of the project, any details about the partner or stakeholders.</p>\n<h2 id=\"past-research\"><strong>Past research</strong>\n</h2>\n<p><strong>In this section:</strong> If there were past research efforts, provide a summary and links to any available assets.</p>\n<h2 id=\"research-goals-and-questions\"><strong>Research goals and questions</strong>\n</h2>\n<p><strong>In this section:</strong> Document why you are doing research, and the questions the research will answer.</p>\n<h2 id=\"research-methods\"><strong>Research methods</strong>\n</h2>\n<p><strong>In this section:</strong> Note the method or methods of research you'll be using. If this document is going to be shared outside the research team, consider including a description or links to a 18F Methods card.</p>\n<h2 id=\"roles-and-responsibilities\"><strong>Roles and responsibilities</strong>\n</h2>\n<p><strong>In this section:</strong> These typical roles and descriptions should be adjusted to fit your research effort. An activity can be assigned to an individual, or led by an individual with team participation.</p>\n<table>\n<thead>\n<tr>\n<th>Activities</th>\n<th>Description</th>\n<th>Who</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><em><strong>Before sessions</strong></em></td>\n<td>---</td>\n</tr>\n<tr>\n<td><strong>Research design</strong></td>\n<td>Formulating an overall research plan and plans for individual sessions, including interview guides</td>\n</tr>\n<tr>\n<td><strong>Screening and recruiting</strong></td>\n<td>Determining who we want to learn from, and inviting them to participate</td>\n</tr>\n<tr>\n<td><strong>Coordinating and scheduling</strong></td>\n<td>Managing research logistics (times, places, tools, people)</td>\n</tr>\n<tr>\n<td><em><strong>During sessions</strong></em></td>\n</tr>\n<tr>\n<td><strong>Interviewing and moderating</strong></td>\n<td>Facilitating the interview or activity, generally use pre-prepared guides; joins debrief afterwards</td>\n</tr>\n<tr>\n<td><strong>Note taking and recording</strong></td>\n<td>Documenting what happens during the research; joins debriefs afterwards</td>\n</tr>\n<tr>\n<td><strong>Observing</strong></td>\n<td>Listening to interviews, observing usability tests, etc.; joins debriefs afterwards</td>\n</tr>\n<tr>\n<td><strong>Subject matter expert</strong></td>\n</tr>\n<tr>\n<td><em><strong>After sessions</strong></em></td>\n</tr>\n<tr>\n<td><strong>Synthesis</strong></td>\n<td>Analyzing, finding patterns and themes across research activities</td>\n</tr>\n<tr>\n<td><strong>Clean-up/ de-identifying</strong></td>\n<td>Making sure our notes reflect anonymity and PII standards, and can be understood by people who didn't join the interview</td>\n</tr>\n<tr>\n<td><strong>Reporting</strong></td>\n<td>Communicating progress and findings from research to teammates, partners, and stakeholders</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"timeline\"><strong>Timeline</strong>\n</h2>\n<p><strong>In this section:</strong> A rough-estimate timeline helps manage expectations around the study execution. Remember to give more time than you think you need for analysis and synthesis (a safe estimate is twice as long as you give to data collection).</p>\n<table>\n<thead>\n<tr>\n<th>Activity</th>\n<th>Estimated time to complete</th>\n<th>Dates</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Research study design and planning</td>\n<td>[# days]</td>\n<td>[A reasonable date range]</td>\n</tr>\n<tr>\n<td>Recruiting</td>\n<td>[# days]</td>\n<td>[A reasonable date range]</td>\n</tr>\n<tr>\n<td>Data collection</td>\n</tr>\n<tr>\n<td>When the team will perform the individual research sessions or interviews.</td>\n<td>[# days]</td>\n<td>[A reasonable date range]</td>\n</tr>\n<tr>\n<td>Analysis and synthesis</td>\n<td>[# days]</td>\n<td>[A reasonable date range]</td>\n</tr>\n<tr>\n<td>Report delivery</td>\n<td>[specific date]</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"participants-and-recruiting\"><strong>Participants and recruiting</strong>\n</h2>\n<p><strong>In this section:</strong> Document who you're hoping to talk to during the research. This can include information about the participants, how you're planning to recruit, logistical considerations, etc.</p>\n<h2 id=\"issues-for-awareness\"><strong>Issues for awareness</strong>\n</h2>\n<p><strong>In this section:</strong> Note if there are particular <a href=\"/18f/ux-guide/research/legal/\">legal</a>, <a href=\"/18f/ux-guide/research/ethics/\">ethical</a>, accessibility, <a href=\"/18f/ux-guide/research/bias/\">bias</a>, or <a href=\"/18f/ux-guide/research/share-power/\">power</a> concerns raised in the research plan how the team will mitigate them.</p>\n<h2 id=\"important-links\"><strong>Important links</strong>\n</h2>\n<p><strong>In this section:</strong> Keep a running list of links to key research documents, like your <a href=\"/18f/ux-guide/research/plan/#set-up-a-roster\">interview roster</a> and any shared folders or assets.</p>"
+}

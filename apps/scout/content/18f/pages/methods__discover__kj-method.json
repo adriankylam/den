@@ -1,0 +1,34 @@
+{
+ "url": "/18f/methods/discover/kj-method/",
+ "guide": "methods",
+ "title": "KJ method",
+ "headings": [
+  {
+   "id": "what-kj-method",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-kj-method",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-kj",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-kj",
+   "level": 2,
+   "text": "Example from 18F"
+  },
+  {
+   "id": "con-kj",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Discover Build a greater understanding of your problem and the people it impacts. What A facilitated exercise in which participants list their individual priorities onto cards, collect them as a group, organize them by relationship, and establish group priorities through individual voting. Why To reach a consensus on priorities of subjective, qualitative data with a group of people. This is especially helpful with larger groups of stakeholders and groups with high risk of disagreement. Phase Discover How to do it Gather four or more participants for 90 minutes. Provide sticky notes and markers. Create a focused question about the project’s needs and select a facilitator to run the exercise. Give participants five minutes to write at least three responses to the question, each on its own note. Give participants 15 minutes to put their answers on the wall, read everyone else’s, and make additions. Have participants cluster similar answers without discussion. Ask participants to write names for each cluster on their own - this is mandatory. They may also split clusters. Put each name on the wall by its cluster. Exclude word-for-word duplicates. Reiterate the question and have each person rank their three most important clusters. Visually tally points. Combine duplicates and their points if the entire group agrees they’re identical. Three or four groups usually rank higher than the rest - these are the priorities for the question. Example from 18F 18F conducted this exercise with 20 Federal Election Commission staff members to define priorities around conflicting requests. We used this method to get data from staff (not the decision makers) about what they saw as the most pressing needs. We synthesized and presented the data back to the decision makers. Government considerations At 18F, KJ participants are almost always federal employees. If there is any chance your KJ workshop could include participants who are not federal employees, consult OMB guidance on the Paperwork Reduction Act and the Privacy Act. Your agency’s Office of General Counsel, and perhaps OIRA desk officers, also can ensure you are following the laws and regulations applicable to federal agencies. Return to top",
+ "html": "Discover\n      <p>Build a greater understanding of your problem and the people it impacts.</p>\n<a id=\"kj-method\"></a>\n      <h2 id=\"what-kj-method\">What\n</h2>\n      <p>A facilitated exercise in which participants list their individual priorities onto cards, collect them as a group, organize them by relationship, and establish group priorities through individual voting.</p>\n      <h2 id=\"why-kj-method\">Why\n</h2>\n      <p>To reach a consensus on priorities of subjective, qualitative data with a group of people. This is especially helpful with larger groups of stakeholders and groups with high risk of disagreement.</p>\n        <h2>Phase</h2>\n        <p>Discover</p>\n    <h2 id=\"how-kj\">How to do it\n</h2>\n<ol>\n<li>Gather four or more participants for 90 minutes. Provide sticky notes and markers.</li>\n<li>Create a focused question about the project’s needs and select a facilitator to run the exercise.</li>\n<li>Give participants five minutes to write at least three responses to the question, each on its own note.</li>\n<li>Give participants 15 minutes to put their answers on the wall, read everyone else’s, and make additions. Have participants cluster similar answers without discussion.</li>\n<li>Ask participants to write names for each cluster on their own - this is mandatory. They may also split clusters.</li>\n<li>Put each name on the wall by its cluster. Exclude word-for-word duplicates.</li>\n<li>Reiterate the question and have each person rank their three most important clusters. Visually tally points.</li>\n<li>Combine duplicates and their points if the entire group agrees they’re identical. Three or four groups usually rank higher than the rest - these are the priorities for the question.</li>\n</ol>\n<h2 id=\"ex-kj\">Example from 18F\n</h2>\n<p>18F conducted this exercise with 20 Federal Election Commission staff members to define priorities around conflicting requests. We used this method to get data from staff (not the decision makers) about what they saw as the most pressing needs. We synthesized and presented the data back to the decision makers.</p>\n<h2 id=\"con-kj\">Government considerations\n</h2>\n<p>At 18F, KJ participants are almost always federal employees. If there is any chance your KJ workshop could include participants who are not federal employees, consult OMB guidance on the Paperwork Reduction Act and the Privacy Act. Your agency’s Office of General Counsel, and perhaps OIRA desk officers, also can ensure you are following the laws and regulations applicable to federal agencies.</p>\n  <a href=\"#\">Return to top</a>"
+}

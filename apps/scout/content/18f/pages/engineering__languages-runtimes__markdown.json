@@ -1,0 +1,8 @@
+{
+ "url": "/18f/engineering/languages-runtimes/markdown/",
+ "guide": "engineering",
+ "title": "Markdown guide",
+ "headings": [],
+ "text": "\"Markdown is a text-to-HTML conversion tool for web writers. Markdown allows you to write using an easy-to-read, easy-to-write plain text format.\" Use Prettier for automatic code formatting.",
+ "html": "<p><a href=\"https://daringfireball.net/projects/markdown/\" target=\"_blank\" rel=\"noopener\">\"Markdown is a text-to-HTML conversion tool for web writers. Markdown allows you to write using an easy-to-read, easy-to-write plain text format.\"</a></p>\n<p>Use <a href=\"https://prettier.io/\" target=\"_blank\" rel=\"noopener\">Prettier</a> for automatic code formatting.</p>"
+}

@@ -1,0 +1,19 @@
+{
+ "url": "/18f/engineering/tools/tests/",
+ "guide": "engineering",
+ "title": "Automated testing",
+ "headings": [
+  {
+   "id": "validating-html-output",
+   "level": 2,
+   "text": "Validating HTML output"
+  },
+  {
+   "id": "ruby",
+   "level": 3,
+   "text": "Ruby"
+  }
+ ],
+ "text": "There are many different types of automated testing, which all have separate roles to play. Ideally, automated testing can be run locally as well as part of a continuous integration workflow. Validating HTML output Ruby HTMLProofer is the most common tool in use for ruby projects at 18F for validating HTML output. It is used in our guides to ensure that internal links are not broken, but it can also be used for a broad range of image, link, and script tests. HTMLProofer can be run on the command line directly, as a Rake task or as part of a CI action. Warning: Some government websites are very sensitive to crawlers, and so testing external government links can cause HTMLProofer to fail with an opaque error like 1 No Error. If you are testing external links in a CI/CD pipeline, you may regularly have to manually check errors to ensure that they are valid. When a link is actually broken, HTMLProofer will display a diagnostic message about where the bad link originated.",
+ "html": "<p>There are many different types of automated testing, which all have separate roles to play. Ideally, automated testing can be run locally as well as part of a continuous integration workflow.</p>\n<h2 id=\"validating-html-output\">Validating HTML output\n</h2>\n<h3 id=\"ruby\">Ruby\n</h3>\n<p><a href=\"https://github.com/gjtorikian/html-proofer\" target=\"_blank\" rel=\"noopener\">HTMLProofer</a> is the most common tool in use for ruby projects at 18F for validating HTML output. It is used in our <a href=\"https://guides.18f.gov/\" target=\"_blank\" rel=\"noopener\">guides</a> to ensure that internal links are not broken, but it can also be used for a broad range of image, link, and script tests.</p>\n<p>HTMLProofer can be run on the command line directly, as a <a href=\"https://github.com/18F/isildurs-bane/blob/699502eeb374bf3414c1336290cb622e9a0f8847/Rakefile\" target=\"_blank\" rel=\"noopener\">Rake task</a> or as part of a <a href=\"https://github.com/18F/handbook/blob/cf5a76af5a1463496cd7eb1a14fdc7a422aa5ae6/.circleci/config.yml#L58-L60\" target=\"_blank\" rel=\"noopener\">CI action</a>.</p>\n<p><strong>Warning</strong>:\nSome government websites are very sensitive to crawlers, and so testing external government links can cause HTMLProofer to fail with an opaque error like <code>1 No Error</code>. If you are testing external links in a CI/CD pipeline, you may regularly have to manually check errors to ensure that they are valid.  When a link is actually broken, HTMLProofer will display a diagnostic message about where the bad link originated.</p>"
+}

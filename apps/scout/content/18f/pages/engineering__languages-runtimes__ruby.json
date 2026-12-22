@@ -1,0 +1,24 @@
+{
+ "url": "/18f/engineering/languages-runtimes/ruby/",
+ "guide": "engineering",
+ "title": "Ruby guide",
+ "headings": [
+  {
+   "id": "style-guide",
+   "level": 2,
+   "text": "Style guide"
+  },
+  {
+   "id": "testing",
+   "level": 2,
+   "text": "Testing"
+  },
+  {
+   "id": "validating-html-output",
+   "level": 3,
+   "text": "Validating HTML output"
+  }
+ ],
+ "text": "Help us make this section better by submitting an issue or joining us in the #ruby channel! A guide for writing and maintaining Ruby and Rails applications Style guide Follow the Ruby style guide and enforce it via static analysis tools such as Code Climate and Rubocop. You can copy the recommended Rubocop configuration in your Ruby project and make any changes based on your team's preferences. Note that the Rubocop configuration linked above only includes settings that differ from the default configuration. We tend to agree with most of the default settings. Whenever a Style Rubocop setting provides multiple options, at least one option must be chosen. A cop that supports different styles must never be disabled outright. The point is to pick one style and use it consistently. Testing Validating HTML output We use HTMLProofer for testing rendered HTML automatically. Please see the test page for more details.",
+ "html": "<p>Help us make this section better by <a href=\"https://github.com/18F/guides/issues/new\" target=\"_blank\" rel=\"noopener\">submitting an issue</a> or joining us in the <a href=\"https://18f.slack.com/messages/ruby/\" target=\"_blank\" rel=\"noopener\">#ruby</a> channel!</p>\n<p>A guide for writing and maintaining Ruby and Rails applications</p>\n<h2 id=\"style-guide\">Style guide\n</h2>\n<p>Follow the <a href=\"https://github.com/bbatsov/ruby-style-guide\" target=\"_blank\" rel=\"noopener\">Ruby style guide</a> and enforce it via static analysis tools such as <a href=\"https://codeclimate.com/\" target=\"_blank\" rel=\"noopener\">Code Climate</a> and <a href=\"https://github.com/bbatsov/rubocop\" target=\"_blank\" rel=\"noopener\">Rubocop</a>. You can copy the <a href=\"/files/18f/engineering/dist/rubocop.yml\">recommended Rubocop configuration</a> in your Ruby project and make any changes based on your team's preferences.</p>\n<p>Note that the Rubocop configuration linked above only includes settings that differ from the default configuration. We tend to agree with most of the default settings.</p>\n<p>Whenever a <code>Style</code> Rubocop setting provides multiple options, at least one option must be chosen. A cop that supports different styles must never be disabled outright. The point is to pick one style and use it consistently.</p>\n<h2 id=\"testing\">Testing\n</h2>\n<h3 id=\"validating-html-output\">Validating HTML output\n</h3>\n<p>We use HTMLProofer for testing rendered HTML automatically. Please see the <a href=\"/18f/engineering/tools/tests/\">test page</a> for more details.</p>"
+}

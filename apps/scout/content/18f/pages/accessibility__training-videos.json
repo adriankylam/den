@@ -1,0 +1,39 @@
+{
+ "url": "/18f/accessibility/training-videos/",
+ "guide": "accessibility",
+ "title": "Trainings and videos",
+ "headings": [
+  {
+   "id": "w3c-digital-accessibility-foundations-free-online-course",
+   "level": 2,
+   "text": "W3C - Digital Accessibility Foundations Free Online Course"
+  },
+  {
+   "id": "id24-2016-the-web-accessibility-basics-w-marco-zehe",
+   "level": 2,
+   "text": "#ID24 2016: The Web Accessibility Basics w/ Marco Zehe"
+  },
+  {
+   "id": "18f-design-presents-aaron-gustafson",
+   "level": 2,
+   "text": "18F Design Presents: Aaron Gustafson"
+  },
+  {
+   "id": "crossing-over-bringing-mobile-innovations-to-accessibility-a11ymtl",
+   "level": 2,
+   "text": "Crossing Over: Bringing Mobile Innovations to Accessibility #a11yMTL"
+  },
+  {
+   "id": "accessible-svg-data-visualization",
+   "level": 2,
+   "text": "Accessible SVG Data Visualization"
+  },
+  {
+   "id": "derek-featherstone-accessibility-is-a-design-tool",
+   "level": 2,
+   "text": "Derek Featherstone: Accessibility is a Design Tool"
+  }
+ ],
+ "text": "There are tons of great talks and videos about accessibility online. This is a collection of training and videos we found useful. W3C - Digital Accessibility Foundations Free Online Course A free, self-paced training course designed for technical and non-technical audiences, including developers, designers, content authors, and project/product managers. Explore the course overview and syllabus on w3.org or enroll in the course directly on edX. #ID24 2016: The Web Accessibility Basics w/ Marco Zehe ▶ #ID24 2016: The Web Accessibility Basics w/ Marco Zehe 18F Design Presents: Aaron Gustafson ▶ 18F Design Presents: Aaron Gustafson Crossing Over: Bringing Mobile Innovations to Accessibility #a11yMTL ▶ Crossing Over: Bringing Mobile Innovations to Accessibility #a11yMTL Accessible SVG Data Visualization ▶ Accessible SVG Data Visualization Derek Featherstone: Accessibility is a Design Tool ▶ Derek Featherstone: Accessibility is a Design Tool",
+ "html": "<p>There are tons of great talks and videos about accessibility online. This is a collection of training and videos we found useful.</p>\n<h2 id=\"w3c-digital-accessibility-foundations-free-online-course\">W3C - Digital Accessibility Foundations Free Online Course\n</h2>\n<p>A free, self-paced training course designed for technical and non-technical audiences, including developers, designers, content authors, and project/product managers. <a href=\"https://www.w3.org/WAI/fundamentals/foundations-course/\" target=\"_blank\" rel=\"noopener\">Explore the course overview and syllabus on w3.org</a> or <a href=\"https://www.edx.org/course/web-accessibility-introduction\" target=\"_blank\" rel=\"noopener\">enroll in the course directly on edX</a>.</p>\n<h2 id=\"id24-2016-the-web-accessibility-basics-w-marco-zehe\">#ID24 2016: The Web Accessibility Basics w/ Marco Zehe\n</h2>\n<p><a href=\"https://www.youtube.com/watch?v=zngSYz3pYl4\" target=\"_blank\" rel=\"noopener\">▶ #ID24 2016: The Web Accessibility Basics w/ Marco Zehe</a></p>\n<h2 id=\"18f-design-presents-aaron-gustafson\">18F Design Presents: Aaron Gustafson\n</h2>\n<p><a href=\"https://www.youtube.com/watch?v=Fu1L34TLUHM\" target=\"_blank\" rel=\"noopener\">▶ 18F Design Presents: Aaron Gustafson</a></p>\n<h2 id=\"crossing-over-bringing-mobile-innovations-to-accessibility-a11ymtl\">Crossing Over: Bringing Mobile Innovations to Accessibility #a11yMTL\n</h2>\n<p><a href=\"https://www.youtube.com/watch?v=ZW0j7ehtw2Q\" target=\"_blank\" rel=\"noopener\">▶ Crossing Over: Bringing Mobile Innovations to Accessibility #a11yMTL</a></p>\n<h2 id=\"accessible-svg-data-visualization\">Accessible SVG Data Visualization\n</h2>\n<p><a href=\"https://www.youtube.com/watch?v=W1VUr544i84\" target=\"_blank\" rel=\"noopener\">▶ Accessible SVG Data Visualization</a></p>\n<h2 id=\"derek-featherstone-accessibility-is-a-design-tool\">Derek Featherstone: Accessibility is a Design Tool\n</h2>\n<p><a href=\"https://www.youtube.com/watch?v=LeWAnR4JPM0\" target=\"_blank\" rel=\"noopener\">▶ Derek Featherstone: Accessibility is a Design Tool</a></p>"
+}

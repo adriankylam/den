@@ -1,0 +1,39 @@
+{
+ "url": "/18f/methods/validate/usability-testing/",
+ "guide": "methods",
+ "title": "Usability testing",
+ "headings": [
+  {
+   "id": "what-usability-testing",
+   "level": 2,
+   "text": "What"
+  },
+  {
+   "id": "why-usability-testing",
+   "level": 2,
+   "text": "Why"
+  },
+  {
+   "id": "how-usability",
+   "level": 2,
+   "text": "How to do it"
+  },
+  {
+   "id": "ex-usability",
+   "level": 2,
+   "text": "Examples from 18F"
+  },
+  {
+   "id": "add-usability",
+   "level": 2,
+   "text": "Additional resources"
+  },
+  {
+   "id": "government-considerations",
+   "level": 2,
+   "text": "Government considerations"
+  }
+ ],
+ "text": "Validate Test a design hypothesis. What Observing users as they attempt to use a product or service while thinking out loud. Why To better understand how intuitive the team’s design is, and how adaptable it is to meeting user needs. Phase Validate How to do it Pick what you’ll test. Choose something, such as a sketch, prototype, or even a \"competitor’s product\" that might help users accomplish their goals. Plan the test. Align your team on the scenarios the test will focus on, which users should participate (and how you’ll recruit them), and which team members will moderate and observe. Prepare a usability test script. Recruit users and inform their consent. Provide a way for potential participants to sign up for the test. Pass along to participants an agreement explaining what participation will entail. Clarify any logistical expectations, such as screen sharing, and how you’ll share links or files of whatever it is you’re testing. Run the tests. Moderators should verbally confirm with the participant that it’s okay to record the test, ask participants to think outloud, and guide the participant through the session. Observers should contribute to a rolling issues log and relay any in-session questions to the moderator, refraining from interrupting the session from the participant’s point of view. Engage your team in a post-interview debrief after each test. Discuss the results. Schedule a collaborative synthesis meeting to discuss issues you observed, and any questions these tests raise concerning user needs. Conclude the meeting by determining how the team will use what it learned in service of future design decisions. main Examples from 18F Usability testing plans from 18F’s Extractive Industries Transparency Initiative project with Department of the Interior — Office of Natural Resources Revenue GitHub Additional resources Introduction to remote moderated usability testing, part 1: What and why — 18F Blog Introduction to remote moderated usability testing, part 2: How — 18F Blog Example design research participant agreement / Ejemplo de acuerdo de participante de investigación de diseño Example interview checklist Example usability test guide Example interview debrief worksheet Usability test quality heuristics Government considerations No PRA implications. First, any given usability test should involve nine or fewer users. Additionally, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. It also specifically excludes tests of knowledge or aptitude, 5 CFR 1320.3(h)7, which is essentially what a usability test tests. See the methods for Recruiting and Privacy for more tips on taking input from the public. Return to top",
+ "html": "Validate\n      <p>Test a design hypothesis.</p>\n<a id=\"usability-testing\"></a>\n      <h2 id=\"what-usability-testing\">What\n</h2>\n      <p>Observing users as they attempt to use a product or service while thinking out loud.</p>\n      <h2 id=\"why-usability-testing\">Why\n</h2>\n      <p>To better understand how intuitive the team’s design is, and how adaptable it is to meeting user needs.</p>\n        <h2>Phase</h2>\n        <p>Validate</p>\n    <h2 id=\"how-usability\">How to do it\n</h2>\n<ol>\n<li>Pick what you’ll test. Choose something, such as a sketch, <a href=\"/18f/methods/make/prototyping/\">prototype</a>, or even a \"competitor’s product\" that might help users accomplish their goals.</li>\n<li>Plan the test. Align your team on the scenarios the test will focus on, which users should participate (and how you’ll <a href=\"/18f/methods/fundamentals/recruiting/\">recruit</a> them), and which team members will moderate and observe. Prepare a <a href=\"/18f/ux-guide/usability-test-script/\">usability test script</a>.</li>\n<li>Recruit users and inform their consent. Provide a way for potential participants to sign up for the test. Pass along to participants an <a href=\"/18f/ux-guide/participant-agreement/\">agreement</a> explaining what participation will entail. Clarify any logistical expectations, such as screen sharing, and how you’ll share links or files of whatever it is you’re testing.</li>\n<li>Run the tests. Moderators should verbally confirm with the participant that it’s okay to record the test, ask participants to think outloud, and guide the participant through the session. Observers should contribute to a rolling issues log and relay any in-session questions to the moderator, refraining from interrupting the session from the participant’s point of view. Engage your team in a <a href=\"/18f/ux-guide/interview-debrief/\">post-interview debrief</a> after each test.</li>\n<li>Discuss the results. Schedule a collaborative synthesis meeting to discuss issues you observed, and any questions these tests raise concerning user needs. Conclude the meeting by determining how the team will use what it learned in service of future design decisions.\nmain</li>\n</ol>\n<h2 id=\"ex-usability\">Examples from 18F\n</h2>\n<ul>\n<li><a href=\"https://github.com/ONRR/doi-extractives-data/blob/research/research/summary-jan2016.md\" target=\"_blank\" rel=\"noopener\">Usability testing plans from 18F’s Extractive Industries Transparency Initiative project with Department of the Interior — Office of Natural Resources Revenue GitHub</a></li>\n</ul>\n<h2 id=\"add-usability\">Additional resources\n</h2>\n<ul>\n<li><a href=\"https://18f.gsa.gov/2018/11/14/introduction-to-remote-moderated-usability-testing-part-1/\" target=\"_blank\" rel=\"noopener\">Introduction to remote moderated usability testing, part 1: What and why — 18F Blog</a></li>\n<li><a href=\"https://18f.gsa.gov/2018/11/20/introduction-to-remote-moderated-usability-testing-part-2-how/\" target=\"_blank\" rel=\"noopener\">Introduction to remote moderated usability testing, part 2: How — 18F Blog</a></li>\n<li><a href=\"/18f/ux-guide/participant-agreement/\">Example design research participant agreement</a> / <a href=\"/18f/ux-guide/participant-agreement-spanish/\">Ejemplo de acuerdo de participante de investigación de diseño</a></li>\n<li><a href=\"/18f/ux-guide/interview-checklist/\">Example interview checklist</a></li>\n<li><a href=\"/18f/ux-guide/usability-test-script/\">Example usability test guide</a></li>\n<li><a href=\"/18f/ux-guide/interview-debrief/\">Example interview debrief worksheet</a></li>\n<li><a href=\"/18f/ux-guide/usability-test-quality-heuristics/\">Usability test quality heuristics</a></li>\n</ul>\n<h2 id=\"government-considerations\">Government considerations\n</h2>\n<p>No PRA implications. First, any given usability test should involve nine or fewer users. Additionally, the PRA explicitly exempts direct observation and non-standardized conversation, 5 CFR 1320.3(h)3. It also specifically excludes tests of knowledge or aptitude, 5 CFR 1320.3(h)7, which is essentially what a usability test tests. See the methods for\n<a href=\"/18f/methods/fundamentals/recruiting/\">Recruiting</a> and <a href=\"/18f/methods/fundamentals/privacy/\">Privacy</a> for more tips on taking input from the public.</p>\n  <a href=\"#\">Return to top</a>"
+}
