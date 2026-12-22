@@ -1,7 +1,7 @@
 // Typing (was Typefall) smoke test: serve the site with the CSPs from _headers
 // and click through Typing's views in headless Chrome.
-//   node .github/smoke-typing.mjs            (CHROME=/path/to/chrome to pick a browser)
-//   SHOTS=dir node .github/smoke-typing.mjs  also saves screenshots
+//   node tests/smoke-typing.mjs            (CHROME=/path/to/chrome to pick a browser)
+//   SHOTS=dir node tests/smoke-typing.mjs  also saves screenshots
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';

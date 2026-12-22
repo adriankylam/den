@@ -1,5 +1,5 @@
 // Headless browser smoke test, run by .github/workflows/test.yml.
-//   node .github/smoke.mjs <static-folder>
+//   node tests/smoke.mjs <static-folder>
 // Serves the folder, opens the page at desktop and phone sizes in light and
 // dark, and fails on any console error or uncaught exception. It also checks
 // the shared mini-apps parts: the site bar shows on desktop and hides on a
@@ -29,7 +29,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 const failures = [];
 const views = {
   desktop: { viewport: { width: 1280, height: 800 } },

@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 // Give every JS and CSS file in an assets/ folder a content-hash name
 // (app.3f2a91bc.js) and update the references to it. Run it after editing an asset:
-//   node tools/rev.js
+//   node ../../tools/rev.cjs      (from the app's folder; npm run rev does it)
 // Safe to run repeatedly; unchanged files keep their names.
 //
-// Copied into each app as tools/rev.js by the shared template's sync.sh; don't
-// edit an app's copy. Master copy: github.com/adriankylam/mini-apps-shared (kit/rev.js).
+// The same as kit/rev.js in github.com/adriankylam/mini-apps-shared, but for the app it is run from.
 //
 // The static folder is public/ (or the repo root for an app that hasn't moved yet).
 // Assets folders: <static>/assets/ and <static>/<part>/assets/ (Tricks has study/ and
@@ -16,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const repo = path.join(__dirname, '..');
+const repo = process.cwd();
 const root = fs.existsSync(path.join(repo, 'public')) ? path.join(repo, 'public') : repo;
 const SKIP = new Set(['.git', 'node_modules', 'shared', 'tools', 'tests', '.github', '.wrangler']);
 

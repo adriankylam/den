@@ -1,9 +1,11 @@
-// Tricks is a static site served by Workers static assets. No build step:
+// Tricks is a static site served by Workers static assets. The only build step copies the
+// shared files (packages/web) into public/:
 // public/ is the site; tools, tests and the README stay out of it.
 {
   "name": "tricks",
   "observability": { "enabled": true }, // Workers Logs (free tier): lets you investigate misuse
   "compatibility_date": "2026-12-09",
+  "build": { "command": "npm run --silent web" },
   // Serve only on the custom domain: no *.workers.dev address or preview URLs.
   "workers_dev": false,
   "preview_urls": false,

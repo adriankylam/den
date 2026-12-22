@@ -25,7 +25,7 @@ Tricks was called OpenVim, then Vimbo, then Caret (the repo was `openvim`). Inte
 
 ## Run it locally
 
-Plain HTML, CSS and JavaScript, with no framework, dependencies or build step. The site is `public/`: run `npm run dev` (wrangler, which applies `_headers`), or any static server such as `python3 -m http.server -d public`, and open the address it prints. All paths below are inside `public/` unless they start with `tools/` or `.github/`.
+Plain HTML, CSS and JavaScript, with no framework or dependencies. The one build step, `npm run web`, copies the shared files in from `packages/web` and runs before every deploy. The site is `public/`: run `npm run dev` (it runs `npm run web`, then wrangler, which applies `_headers`), or any static server such as `python3 -m http.server -d public`, and open the address it prints. All paths below are inside `public/` unless they start with `tools/`.
 
 | Path | What it is |
 | --- | --- |
@@ -40,10 +40,10 @@ Plain HTML, CSS and JavaScript, with no framework, dependencies or build step. T
 | `assets/sections.*.js`, `sections.*.css` | The section and course pickers every part shares, and the move-my-data dialog's styles |
 | `assets/handoff.*.js` | Takes data handed over from the old cram.* and type.* sites (`/study/#/import`, `/typing/#/import`) |
 | `study/`, `typing/` | Study and Typing: each has its own `index.html`, `assets/`, offline service worker (scoped to its folder) and web app manifest, and a strict CSP in `_headers` (no inline scripts or `style` attributes) |
-| `shared/` | The shared mini-apps template (see below). Don't edit here |
+| `shared/` | The shared mini-apps template (see below), copied in by `npm run web` and never committed |
 | `_headers`, `_redirects` | Cache rules (hashed and versioned files for a year) and redirects from old OpenVim pages and icon versions |
 
-**Changing a file.** Files in `assets/`, `study/assets/` and `typing/assets/` carry a content hash. After editing one (find it with a glob such as `public/assets/app.*.css`), run `npm run rev` (`tools/rev.js`, the shared kit's copy) to rename it and update the pages and service workers.
+**Changing a file.** Files in `assets/`, `study/assets/` and `typing/assets/` carry a content hash. After editing one (find it with a glob such as `public/assets/app.*.css`), run `npm run rev` (`tools/rev.cjs`) to rename it and update the pages and service workers.
 
 ## Tests
 
@@ -57,20 +57,18 @@ node tools/dos-tests.js
 node tools/docker-tests.js
 node --test tools/study-tests.js   # Study scheduling, answer checking, import and export
 npm install --no-save playwright-core
-node .github/smoke.mjs public .github/smoke-extra.mjs
-node .github/smoke-study.mjs       # Study flows, served with the CSPs from _headers
-node .github/smoke-typing.mjs      # Typing flows, the same way
+npm run smoke                      # the pages, Study and Typing in headless Chrome
 ```
 
-The smoke test opens the site in headless Chrome (desktop and phone, light and dark) and fails on any console error. Set `CHROME_PATH` if Chrome isn't in the usual place. GitHub Actions runs all of these on every push.
+The smoke test opens the site in headless Chrome (desktop and phone, light and dark) and fails on any console error. Set `CHROME` if Chrome isn't in the usual place. GitHub Actions runs all of these on every push.
 
 ## Deploy
 
-The Cloudflare Worker `tricks` (static assets only, `wrangler.jsonc`, serving `public/`), deployed by Workers Builds on every push to `master`. Nothing outside `public/` is deployed. There is no workers.dev address and no preview URLs. Workers Builds doesn't build other branches, so CI runs `npx wrangler deploy --dry-run` (or `npm run check`).
+The Cloudflare Worker `tricks` (static assets only, `wrangler.jsonc`, serving `public/`), deployed by Workers Builds from `apps/tricks` on every push to `main`. Nothing outside `public/` is deployed. There is no workers.dev address and no preview URLs. Workers Builds doesn't build other branches, so CI runs `npx wrangler deploy --dry-run` (or `npm run check`).
 
 ## Shared look
 
-The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `shared/` is a copy made by its `sync.sh`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied. App colours map from the template's `--mini-*` tokens; the editor keeps its own dark palette. The icons in `icons/` are the adrianlam.com dog with Tricks' caret badge, made by the template's icon generator. Apps carry no GitHub links; credits go in the `?` dialog.
+The site bar, `?` shortcuts dialog, theme toggle and colours come from Adrian's shared mini-apps template ([mini-apps-shared](https://github.com/adriankylam/mini-apps-shared), private). `shared/` comes from `packages/web`, with the template version in the file names. From template 1.2.0 the stylesheet and the app switcher load live from [adrianlam.com](https://github.com/adriankylam/adrianlam.com) and only the script is copied. App colours map from the template's `--mini-*` tokens; the editor keeps its own dark palette. The icons in `icons/` are the adrianlam.com dog with Tricks' caret badge, made by the template's icon generator. Apps carry no GitHub links; credits go in the `?` dialog.
 
 ## Credits and licence
 

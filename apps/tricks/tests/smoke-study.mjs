@@ -1,7 +1,7 @@
 // Study (was Cramble) smoke test: serve the site with the CSPs from _headers and
 // click through Study's main flows in headless Chrome.
-//   node .github/smoke-study.mjs            (CHROME=/path/to/chrome to pick a browser)
-//   SHOTS=dir node .github/smoke-study.mjs  also saves screenshots
+//   node tests/smoke-study.mjs            (CHROME=/path/to/chrome to pick a browser)
+//   SHOTS=dir node tests/smoke-study.mjs  also saves screenshots
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
