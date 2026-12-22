@@ -4,6 +4,9 @@ People, groups and roles for Adrian's apps. Cloudflare Access signs people in (E
 email codes, Google, Apple); Collar says who they are and what they may do in each app.
 Design: https://claude.ai/artifact/8A7ouP8da9Vs3xv2iFeghP
 
+This folder is the live source: Cloudflare builds and deploys it from `main`. The old `collar`
+repository is no longer used.
+
 Collar has **no public address**: no routes, `workers_dev` and preview URLs off. Other Workers
 reach it only through service bindings. Runs on Workers Free with its own D1 (`collar`).
 
