@@ -408,6 +408,15 @@ export default {
   },
 };
 
+// Library.search() results as plain rows for another app: [{ kind, title, text, url }].
+export function shapeFind({ results = [] } = {}) {
+  return results.map((x) => ({
+    kind: x.type === 'book' ? 'Book' : x.type === 'chapter' ? 'Chapter' : 'Page', title: x.name,
+    text: x.type === 'book' ? '' : x.book_name || '',
+    url: `${V.ORIGIN}/books/${x.book_slug}${x.type === 'book' ? '' : `/${x.type}/${x.slug}`}`,
+  }));
+}
+
 // Private RPC for Adrian's other Workers (service binding SCOUT, entrypoint ScoutClip).
 // Only his own Workers can reach it, so it needs no sign-in. Dogear's share button calls
 // clip({ url, title, text, note }) to add the page to the private Inbox book.
@@ -420,6 +429,18 @@ export class ScoutClip extends WorkerEntrypoint {
     } catch (e) {
       console.error('clip:', e && e.stack || e);
       return { ok: false, code: 'failed', error: 'Scout could not save that page' };
+    }
+  }
+  // Dogear's quick find (only Adrian can use it there, so his private books are searched too):
+  // { q, limit } -> { ok, results: [{ kind, title, text, url }] }.
+  async search({ q, limit } = {}) {
+    try {
+      const L = lib(this.env); await ensureSeed(this.env, L);
+      const r = await L.search(String(q || '').slice(0, 200), { owner: true }, { limit: Math.min(10, Math.max(1, Number(limit) || 5)) });
+      return { ok: true, results: shapeFind(r) };
+    } catch (e) {
+      console.error('find:', e && e.stack || e);
+      return { ok: false, code: 'failed', error: 'Scout could not search' };
     }
   }
 }

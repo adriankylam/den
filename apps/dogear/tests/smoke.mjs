@@ -71,7 +71,25 @@ async function newPage(viewport, extra = {}) {
   await page.keyboard.type('smoke');
   await page.waitForSelector('.de-find .de-mi', { timeout: 3000 }).catch(() => fail('find shows nothing'));
   await page.keyboard.press('Escape');
+  await page.waitForSelector('.de-find', { state: 'detached' }); // or the next Ctrl+K is ignored
   ok('find');
+
+  // The same box searches the owner's other apps, and says when one doesn't answer.
+  const env = server.env;
+  const was = { CHOW: env.CHOW, STASH: env.STASH };
+  env.CHOW = { async search({ q }) { return { ok: true, results: q === 'bali' ? [{ kind: 'Trip', title: 'Bali <b>2027</b>', text: '2 Jan', url: 'https://satchel.adrianlam.com/#/trips/t1' }] : [] }; } };
+  env.STASH = { async search() { throw new Error('down'); } };
+  await page.keyboard.press('Control+KeyK');
+  await page.waitForSelector('.de-find input:focus');
+  await page.keyboard.type('bali');
+  const row = page.locator('.de-find .de-mi', { hasText: 'Bali <b>2027</b>' });
+  await row.waitFor({ timeout: 4000 }).catch(() => fail('find does not show the other apps'));
+  if (!/Satchel/.test(await row.textContent())) fail('find does not name the app');
+  if (!/Stash didn't answer/.test(await page.locator('.de-find').textContent())) fail('find hides that an app is down');
+  if (shots) await page.screenshot({ path: `${shots}/desktop-find.png` });
+  await page.keyboard.press('Escape');
+  Object.assign(env, was);
+  ok('find in other apps');
 
   // Tasks with quick add.
   await page.goto(base + '/#/tasks/today');

@@ -7,6 +7,7 @@ import { taskRoutes } from './tasks.js';
 import { pushRoutes } from './push.js';
 import { parkRoutes } from './park.js';
 import { hubRoutes } from './hub.js';
+import { findRoutes } from './find.js';
 import { bookRoutes } from './books.js';
 import { alertRoutes } from './alerts.js';
 import { keyRoutes } from './keys.js';
@@ -196,6 +197,7 @@ export function makeApi() {
   return router({
     ...parkRoutes({ createPages, randomKey, limits: LIMITS }),
     ...hubRoutes,
+    ...findRoutes,
     ...bookRoutes,
     ...alertRoutes,
     ...spaceRoutes,

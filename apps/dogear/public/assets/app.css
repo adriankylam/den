@@ -298,6 +298,7 @@ kbd { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 
 .de-find-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--mini-line); color: var(--mini-muted); }
 .de-find-top input { flex: 1; border: 0; outline: none; font: 17px var(--mini-font); background: none; color: var(--mini-text); }
 .de-find-list { max-height: 52vh; overflow: auto; padding: 6px; display: grid; }
+.de-find-note { margin: 4px 0; padding: 0 12px; }
 .de-find-foot { padding: 8px 16px; border-top: 1px solid var(--mini-line); }
 .de-snip { display: block; color: var(--mini-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .de-snip mark { background: var(--bg-yellow); }

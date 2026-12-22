@@ -125,6 +125,9 @@ export function fakeChow() {
 }
 
 // adrianlam.com's HomeDepartures: departures, weather, the Heads-up banner and conditions (QUIET=1: all clear).
+// Quick find's answers from another app (search over its binding).
+export const fakeSearch = (results) => async ({ q }) => ({ ok: true, results: results.filter((r) => r.title.toLowerCase().includes(q.toLowerCase())) });
+
 export function fakeDepartures() {
   const at = (m) => new Date(Date.now() + m * 60e3).toISOString();
   return {

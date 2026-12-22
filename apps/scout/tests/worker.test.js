@@ -76,3 +76,16 @@ test('DEV_OWNER only counts where Access is not set up', async () => {
   assert.equal((await whoIs(visit, { DEV_OWNER: '1' })).owner, true);
   assert.equal(await whoIs(visit, { DEV_OWNER: '1', ACCESS_AUD: 'aud', ACCESS_TEAM: 'team', ALLOWED_EMAIL: 'a@example.com' }), null);
 });
+
+test('Dogear quick find: search results become titles and links', async () => {
+  const { Library } = await import('../src/library.js');
+  const { fakeCtx } = await import('./do.js');
+  const { buildSeed } = await import('../tools/seed.js');
+  const { shapeFind } = await import('../src/worker.js');
+  const L = new Library(fakeCtx(), {});
+  L.importBooks(buildSeed('.'), { mark: 'seeded-18f' });
+  const r = shapeFind(L.search('accessibility', { owner: true }, { limit: 5 }));
+  assert.ok(r.length >= 5);
+  for (const x of r) { assert.ok(x.title && ['Book', 'Chapter', 'Page'].includes(x.kind)); assert.match(x.url, /^https:\/\/scout\.adrianlam\.com\/books\/[^/]+(\/(page|chapter)\/[^/]+)?$/); }
+  assert.deepEqual(shapeFind({}), []);
+});
