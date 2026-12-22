@@ -46,6 +46,12 @@ export function buildMime({ from, to, subject, text, name = senderName(from), da
   ].join('\r\n');
 }
 
+/**
+ * @param {any} env
+ * @param {string} subject
+ * @param {string} text
+ * @param {{ name?: string }} [options]
+ */
 // Returns { sent: true, to } or { sent: false, reason }. Throws if the binding refuses
 // (for example an unverified recipient), so the caller can show or log the error.
 export async function sendEmail(env, subject, text, { name } = {}) {
