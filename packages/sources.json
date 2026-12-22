@@ -1,5 +1,18 @@
 {
   "packages/kit/collar.js": "kit/collar.js",
   "packages/testing/d1.js": "kit/testing/d1.js",
-  "packages/testing/cf-shim.mjs": "kit/testing/cf-shim.mjs"
+  "packages/testing/cf-shim.mjs": "kit/testing/cf-shim.mjs",
+  "packages/kit/http.js": "kit/http.js",
+  "packages/kit/access.js": "kit/access.js",
+  "packages/kit/web.js": "kit/web.js",
+  "packages/kit/timespent.js": "kit/timespent.js",
+  "packages/web/public/shared/README.md": "shared/README.md",
+  "packages/web/public/shared/mini-stats.1.0.0.js": "shared/mini-stats.1.0.0.js",
+  "packages/web/public/shared/mini-stats.1.1.0.js": "shared/mini-stats.1.1.0.js",
+  "packages/web/public/shared/mini-stats.1.2.0.js": "shared/mini-stats.1.2.0.js",
+  "packages/web/public/shared/mini-sw.1.0.0.js": "shared/mini-sw.1.0.0.js",
+  "packages/web/public/shared/mini.1.5.0.js": "shared/mini.1.5.0.js",
+  "packages/web/public/assets/timespent.js": "kit/client/timespent.js",
+  "packages/checks/mini-style-check.mjs": "tools/mini-style-check.mjs",
+  "packages/checks/kit-check.mjs": "kit/kit-check.mjs"
 }
