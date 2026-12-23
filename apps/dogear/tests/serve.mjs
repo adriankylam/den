@@ -2,7 +2,7 @@
 // real Worker (src/worker.js) on an in-memory database and file store. No outside network.
 //   npm run serve            -> http://localhost:8787 (signed in as me@example.com)
 //   SIGNED_OUT=1 npm run serve
-//   HUB=1 npm run serve      -> with stand-in Paws, Kennel and Chow (tests/hub-fakes.mjs)
+//   HUB=1 npm run serve      -> with stand-in Paws, Kennel, Satchel, Howl and the rest (tests/hub-fakes.mjs)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
@@ -62,10 +62,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.env.HUB) {
     const f = await import('./hub-fakes.mjs');
     f.fakeOutside();
-    const url = 'https://satchel.adrianlam.com/#/trips/t1';
-    env.STASH = { search: f.fakeSearch([{ kind: 'Bill', title: 'Bali travel insurance', text: '', url: 'https://stash.adrianlam.com/#/bills' }]) };
-    env.SCOUT = { search: f.fakeSearch([{ kind: 'Page', title: 'Bali notes', text: 'Inbox', url: 'https://scout.adrianlam.com/books/inbox/page/bali-notes' }]) };
-    Object.assign(env, { PAWS: f.fakePaws(), KENNEL: f.fakeKennel(), CHOW: Object.assign(f.fakeChow(), { search: f.fakeSearch([{ kind: 'Trip', title: 'Bali', text: '2027-01-02 to 2027-01-12', url }]) }), DEPARTURES: f.fakeDepartures(), HOME: { async get() { return { date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date()), text: 'Two parcels on the way, one arriving today. Lemon chicken is on for dinner, and two pull requests are waiting for you.', at: new Date().toISOString() }; } } });
+    Object.assign(env, f.hubEnv());
   }
   const server = await serve(env, Number(process.env.PORT || 8787));
   console.log(`Dogear on http://localhost:${server.address().port}`);

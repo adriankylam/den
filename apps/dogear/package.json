@@ -8,7 +8,7 @@
     "dev": "npx --yes wrangler@4 dev",
     "serve": "npm run --silent web && node --import ../../packages/testing/cf-shim.mjs tests/serve.mjs",
     "demo": "npm run --silent web && node --import ../../packages/testing/cf-shim.mjs tests/demo.mjs",
-    "smoke": "npm run --silent web && node --no-warnings --import ../../packages/testing/cf-shim.mjs tests/smoke.mjs",
+    "smoke": "npm run --silent web && node --no-warnings --import ../../packages/testing/cf-shim.mjs tests/smoke.mjs && node --no-warnings --import ../../packages/testing/cf-shim.mjs tests/smoke-hub.mjs",
     "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/dogear-dry"
   },
   "devDependencies": {

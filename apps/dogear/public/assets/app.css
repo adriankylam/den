@@ -709,7 +709,7 @@ html[data-shell="ios"] .tk-subcols { display: block; }
 @media (max-width: 800px) { .tk-up { display: inline-block; } }
 html[data-shell="ios"] .tk-up { display: inline-block; }
 
-/* ---------- Home, Feeds and Shopping (public/assets/hub.js) ---------- */
+/* ---------- Home, Feeds and Shopping (public/assets/home.js, feeds.js, shop.js) ---------- */
 html[data-shell="ios"] .de-pagebar.hb-pagebar { display: none; }
 /* The iPhone app's floating Home button (owner only) sits at the top right: leave it room. */
 html[data-shell="ios"][data-fab="home"] :is(.tk-head, .sh-head, .hw-tabs) { margin-right: 52px; }
