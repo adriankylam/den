@@ -107,5 +107,20 @@ npm run smoke                  # browser test (needs Playwright's Chromium)
 npm run check                  # style check and a trial build
 ```
 
+The page code is in `public/assets`, one file per screen, all in that one folder (the iPhone bundle
+expects that):
+
+- `app.js` starts the app and picks the screen for an address. Nothing imports it.
+- `shell.js` is what every screen shares: the page areas, going to an address, the open page.
+- Notes: `pageview.js` (a page), `pagehead.js`, `pagemenu.js`, `pages.js` (making and naming pages),
+  `editor.js`, `dbview.js`, `sidebar.js`, `spaces.js`, `share.js`, `find.js`, `trash.js`, `settings.js`.
+- Tasks: `tasks.js` (the lists and board), `taskstore.js` (data and syncing), `taskrow.js`,
+  `taskdetail.js`, `tasklists.js` (filters, Done, Progress, archived), `taskcopy.js`, `rain.js`.
+- Home, Feeds and Shopping: `home.js`, `askbar.js`, `feeds.js`, `article.js`, `caughtup.js`,
+  `shop.js`, and `hubparts.js` for what they share.
+- `alertsview.js`, `calendar.js` and `books.js` are the other tabs.
+
+`tests/modules.test.js` fails if files import each other in a circle.
+
 CI runs all of these on every push, and builds the iPhone app on a macOS runner when `ios/` or
 `public/` changes.
