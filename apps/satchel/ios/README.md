@@ -38,7 +38,7 @@ uploads to TestFlight. That needs the same four repository secrets as Dogear and
 record with the bundle id `com.adrianlam.chow`. Build numbers are the workflow run number plus 100, to
 stay above the builds from Satchel's old repository.
 
-**New-build alerts (Howl).** After each upload, the `howl` job in `satchel-ios.yml` asks App Store
+**New-build alerts (Howl).** After each upload, the `howl` job in `ios-app.yml` asks App Store
 Connect every 30 s until the build can be installed from TestFlight (usually 5-15 minutes),
 then sends one Howl alert with what changed since the last build and a link that opens
 TestFlight. A failed build, upload or Apple processing sends a high-priority alert instead.

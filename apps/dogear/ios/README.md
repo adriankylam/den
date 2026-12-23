@@ -14,7 +14,7 @@ A SwiftUI app around Dogear's own web editor (the "middle path"):
   `project.yml` (`UIApplicationShortcutItems`), handled by `SceneDelegate` in `Prefs.swift`.
 - **Web editor:** the page editor and databases are the web app from `public/`, bundled into the
   app and served from `dogear-app://localhost`. It keeps its offline copy and sync exactly as on
-  the web. Its `/api/v1/*` calls go through the app (`WebAssets` in `WebHost.swift`) to
+  the web. Its `/api/v1/*` calls go through the app (`ios/WebAssets.swift` at the top of the repo) to
   `/api/app/v1/*` on the server with the device key added, so the page never sees the key.
 - **Shared style:** `/shared/mini.css` is fetched live from adrianlam.com like on the web, with the
   last copy kept for offline use.
@@ -63,7 +63,7 @@ http://localhost:8787/#/settings (localhost codes are allowed over http for test
 
 ## TestFlight
 
-`.github/workflows/dogear-ios.yml` job `testflight` signs and uploads every merge to `main` that
+`.github/workflows/ios-app.yml` job `testflight` signs and uploads every merge to `main` that
 touches `ios/` or `public/` (or a manual run from the Actions tab), once these are set up.
 Signing is Xcode's cloud-managed automatic signing through the API key, so no certificate or
 profile is kept anywhere. The build number is the workflow run number plus 300,
@@ -85,7 +85,7 @@ to stay above the builds from Dogear's old repository.
 6. **Testers**: App Store Connect › the app › TestFlight › Internal Testing › + group, add
    yourself; install the TestFlight app on the iPhone.
 
-**New-build alerts (Howl).** After each upload, the `howl` job in `dogear-ios.yml` asks App Store
+**New-build alerts (Howl).** After each upload, the `howl` job in `ios-app.yml` asks App Store
 Connect every 30 s until the build can be installed from TestFlight (usually 5-15 minutes),
 then sends one Howl alert with what changed since the last build and a link that opens
 TestFlight. A failed build, upload or Apple processing sends a high-priority alert instead.

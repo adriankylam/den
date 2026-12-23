@@ -1,5 +1,5 @@
 // Tells Adrian on Howl when a TestFlight build is ready to install (or didn't make it).
-// Run by the "Tell Howl" job of ios.yml after the upload. Uploading is only half the wait:
+// Run by the "Tell Howl" job of ios-app.yml after the upload. Uploading is only half the wait:
 // Apple then processes the build for 5-15 minutes, so this asks App Store Connect every 30 s
 // until the build can be installed, then sends one alert with what changed since the last
 // build. No packages: Node's own fetch and crypto (ES256 for the App Store Connect key).
