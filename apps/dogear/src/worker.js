@@ -15,6 +15,7 @@ import { deviceFromRequest } from './devices.js';
 import { keyFromRequest } from './keys.js';
 import { isLocal, ownPage, limited, limitedByAddress } from '../../../packages/kit/web.js';
 import { recordTime } from '../../../packages/kit/timespent.js';
+import { serveFeed } from './calics.js';
 
 const api = makeApi();
 // What an Access service token (Kennel, the dashboard) may read.
@@ -33,6 +34,18 @@ async function schemaOr500(env) {
 
 export async function handle(request, env, ctx, { apiImpl = api } = {}) {
   const url = new URL(request.url);
+  // Calendar subscribe links (Apple and Google Calendar): the token is the key, Access lets
+  // /cal/* through. Rate limited per address before the token lookup.
+  const feed = /^\/cal\/([A-Za-z0-9_]{1,60})\.ics$/.exec(url.pathname);
+  if (feed) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return error(405, 'method_not_allowed', 'Use GET', { headers: { allow: 'GET, HEAD' } });
+    const slow = await limitedByAddress(env.PUBLIC_LIMIT, request, 'Too many requests. Try again in a minute.');
+    if (slow) return slow;
+    const fail = await schemaOr500(env);
+    if (fail) return error(503, 'unavailable', 'This calendar is not available right now');
+    return serveFeed(request, env, ctx, feed[1]);
+  }
+  if (url.pathname.startsWith('/cal/')) return error(404, 'not_found', 'No such calendar');
   if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 
   // Shared pages: open to anyone with the link. GET only, one indexed row per request.
@@ -107,7 +120,7 @@ export async function handle(request, env, ctx, { apiImpl = api } = {}) {
 
 // What invited people can use: their pages, tasks and spaces (all checked per space). The
 // rest (devices, API keys, imports, reminders, Park and Bone, health) stays the owner's.
-const MEMBER_PATHS = /^\/api\/v1\/(time|tree|pages(\/.*)?|contents|search|files(\/[^/]+)?|trash\/empty|history\/[^/]+|spaces(\/.*)?|tasks(\/batch)?|export|devices(\/[^/]+)?|quick\/.*|alerts\/.*)$/;
+const MEMBER_PATHS = /^\/api\/v1\/(time|tree|pages(\/.*)?|contents|search|files(\/[^/]+)?|trash\/empty|history\/[^/]+|spaces(\/.*)?|calendar(\/.*)?|tasks(\/batch)?|export|devices(\/[^/]+)?|quick\/.*|alerts\/.*)$/;
 
 const APP_PATH = /^\/api\/app(\/v1\/.*)$/;
 
@@ -164,6 +177,7 @@ async function handleExt(request, env, ctx, url, apiImpl) {
 // tasks entrypoint stays until Kennel, Paws and Satchel have all switched.
 export { Reminders } from './oldclock.js';
 export { DogearTasks } from '../../dogear-tasks/src/entry.js';
+export { CalendarClock } from './calclock.js';
 
 export default {
   fetch: (request, env, ctx) => handle(request, env, ctx),

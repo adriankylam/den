@@ -43,13 +43,15 @@ final class Session: ObservableObject {
     }
 
     /// dogear://pair?... links this iPhone; dogear://tasks (from the widget) opens the task list;
-    /// dogear://home (the train and weather widget) opens Home.
+    /// dogear://home (the train and weather widget) opens Home; dogear://calendar (the calendar
+    /// widget) opens the Calendar tab.
     func open(url: URL) {
         switch url.host {
         case "pair": pair(with: url.absoluteString)
         case "tasks": openRoute = "#/tasks"
         case "alerts": openRoute = "#/alerts"
         case "home": openRoute = "#/home"
+        case "calendar": openRoute = "#/calendar"
         default: break
         }
     }

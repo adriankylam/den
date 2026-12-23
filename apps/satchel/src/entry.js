@@ -23,6 +23,7 @@ import { shopLists, shopList, shopRev, shopAdd, shopTick, shopRemove } from './s
 
 import { ORIGIN } from './origin.js';
 import { tripsFeed } from './tripsfeed.js';
+import { calendarFeed } from './calendarfeed.js';
 import { usage } from './travel.js';
 import { satchelSearch } from './find.js';
 import { nextFlightCheck, runFlightChecks } from './flightwatch.js';
@@ -149,6 +150,8 @@ export class ChowShop extends WorkerEntrypoint {
   remove(itemId) { return run(this.env, () => shopRemove(this.env, itemId)); }
   // Dogear's quick find: { q, limit } -> { results: [{ kind, title, text, url }] }
   search(opts = {}) { return run(this.env, async () => ({ results: await satchelSearch(this.env, opts) })); }
+  // Dogear's family calendar: trips and flights between two days (src/calendarfeed.js).
+  calendar(opts = {}) { return run(this.env, () => calendarFeed(this.env, opts)); }
 }
 
 export class ChowSave extends WorkerEntrypoint {

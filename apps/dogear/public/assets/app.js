@@ -11,6 +11,7 @@ import { importFiles, exportAll, exportPageMd } from './transfer.js';
 import { tasks, taskNav, mountTasks, newProject, quickAddDialog, homeTasks } from './tasks.js';
 import { mountHome, mountFeeds, mountShop, HUB_ICONS } from './hub.js';
 import { mountBooks } from './books.js';
+import { mountCalendar, calendarCard } from './calendar.js';
 import { mountAlerts, sanitizeHtml } from './alerts.js';
 import { initSwipeBack, noteRoute } from './swipeback.js';
 
@@ -395,7 +396,7 @@ function markActive() {
   $$('[data-nav]', side).forEach((a) => a.classList.toggle('active', location.hash === `#/${a.dataset.nav}`));
   // Today and Upcoming are part of the main task list now.
   if (/^#\/tasks\/(today|upcoming)$/.test(location.hash)) $$('[data-nav="tasks"]', side).forEach((a) => a.classList.add('active'));
-  const hub = /^#\/(feeds|shop|alerts|books)\//.exec(location.hash);
+  const hub = /^#\/(feeds|shop|alerts|books|calendar)\//.exec(location.hash);
   if (hub) $$(`[data-nav="${hub[1]}"]`, side).forEach((a) => a.classList.add('active'));
 }
 
@@ -1238,7 +1239,7 @@ function showHub(hash) {
   const m = /^\/(home|feeds|shop)(?:\/(.*))?$/.exec(hash) || [];
   main.innerHTML = '<div class="hb-host"></div>';
   const host = $('.hb-host', main);
-  closeTasks = m[1] === 'home' ? mountHome(host, { tasksCard: homeTasks, alertsCard }) : m[1] === 'feeds' ? mountFeeds(host, m[2] || '') : mountShop(host, m[2] || '');
+  closeTasks = m[1] === 'home' ? mountHome(host, { tasksCard: homeTasks, alertsCard, calendarCard }) : m[1] === 'feeds' ? mountFeeds(host, m[2] || '') : mountShop(host, m[2] || '');
   markActive();
 }
 
@@ -1249,6 +1250,15 @@ function showBooks() {
   main.innerHTML = '<div class="hb-host"></div>';
   closeTasks = mountBooks($('.hb-host', main));
   document.title = 'Bookshelf · Dogear';
+  markActive();
+}
+
+// ---------- Calendar (owner and members; src/calendar.js, page in calendar.js) ----------
+function showCalendar() {
+  closeCurrent();
+  main.innerHTML = '<div class="hb-host"></div>';
+  closeTasks = mountCalendar($('.hb-host', main));
+  document.title = 'Calendar · Dogear';
   markActive();
 }
 
@@ -1351,14 +1361,16 @@ function alertsCard(host) {
 }
 function hubNav() {
   if (!store.isOwner) {
-    return howlKnown ? `<section class="de-sec"><ul class="de-side-links de-hub-nav">
-      <li><a href="#/alerts" data-nav="alerts"><span class="hb-nav-ic">${HUB_ICONS.bell}</span><span>Alerts</span><span class="hw-badge" hidden></span></a></li>
-    </ul></section>` : '';
+    return `<section class="de-sec"><ul class="de-side-links de-hub-nav">
+      <li><a href="#/calendar" data-nav="calendar"><span class="hb-nav-ic" aria-hidden="true">📅</span><span>Calendar</span></a></li>
+      ${howlKnown ? `<li><a href="#/alerts" data-nav="alerts"><span class="hb-nav-ic">${HUB_ICONS.bell}</span><span>Alerts</span><span class="hw-badge" hidden></span></a></li>` : ''}
+    </ul></section>`;
   }
   return `<section class="de-sec"><ul class="de-side-links de-hub-nav">
       <li><a href="#/home" data-nav="home">${ICONS.home}<span>Home</span></a></li>
       <li><a href="#/feeds" data-nav="feeds"><span class="hb-nav-ic">${HUB_ICONS.feeds}</span><span>Feeds</span></a></li>
       <li><a href="#/shop" data-nav="shop"><span class="hb-nav-ic">${HUB_ICONS.cart}</span><span>Shopping</span></a></li>
+      <li><a href="#/calendar" data-nav="calendar"><span class="hb-nav-ic" aria-hidden="true">📅</span><span>Calendar</span></a></li>
       <li><a href="#/books" data-nav="books"><span class="hb-nav-ic" aria-hidden="true">📚</span><span>Bookshelf</span></a></li>
       <li><a href="#/alerts" data-nav="alerts"><span class="hb-nav-ic">${HUB_ICONS.bell}</span><span>Alerts</span><span class="hw-badge" hidden></span></a></li>
     </ul></section>`;
@@ -1376,6 +1388,7 @@ function route() {
   else if (/^\/(home|feeds|shop)(\/|$)/.test(hash)) showHub(hash);
   else if (/^\/alerts(\/|$)/.test(hash)) showAlerts(hash);
   else if (hash === '/books') showBooks();
+  else if (hash === '/calendar' || hash.startsWith('/calendar/')) showCalendar();
   else if (hash === '/trash') showTrash();
   else if (hash === '/settings') showSettings();
   else if (hash === '/new') { history.replaceState(null, '', '#/'); newPage(); return; }
@@ -1400,7 +1413,7 @@ function placeHome(hash) {
     b.addEventListener('click', () => { try { window.webkit.messageHandlers.dogear.postMessage({ type: 'home' }); } catch { location.hash = '#/home'; } });
     document.body.append(b);
   }
-  b.hidden = !/^\/(tasks|alerts|shop)(\/|$)/.test(hash);
+  b.hidden = !/^\/(tasks|alerts|shop|calendar)(\/|$)/.test(hash);
 }
 
 // Swipe back (swipeback.js). On the website, with nowhere to go back to, it goes up a level:

@@ -1,0 +1,119 @@
+/* Family calendar (calendar.js). Colours of events come in as --c. */
+.cl-page { max-width: 1100px; margin: 0 auto; padding: 8px 16px 40px; }
+.cl-page.in-app { padding-top: 6px; }
+.cl-page.in-app .cl-bar-top { margin-right: 56px; }
+.cl-bar-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0 12px; }
+.cl-title { flex: 1 1 auto; margin: 0; font-size: 22px; white-space: nowrap; }
+.cl-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cl-seg { display: inline-flex; border: 1px solid var(--mini-line); border-radius: 8px; overflow: hidden; }
+.cl-seg button { border: 0; background: var(--mini-surface); color: var(--mini-muted); font: inherit; font-size: 14px; padding: 5px 10px; cursor: pointer; }
+.cl-seg button + button { border-left: 1px solid var(--mini-line); }
+.cl-seg button.on { background: var(--mini-accent); color: var(--mini-accent-text, #fff); }
+.cl-errors { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--mini-line); color: var(--mini-muted); font-size: 13px; }
+.cl-empty { padding: 24px 2px; }
+
+/* Month */
+.cl-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--mini-line); border-left: 1px solid var(--mini-line); }
+.cl-dh { padding: 6px 8px; font-size: 12px; font-weight: 600; color: var(--mini-muted); text-transform: uppercase; border-right: 1px solid var(--mini-line); border-bottom: 1px solid var(--mini-line); }
+.cl-day { min-height: 108px; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--mini-line); border-bottom: 1px solid var(--mini-line); background: var(--mini-surface); min-width: 0; cursor: pointer; }
+.cl-day.wkend { background: var(--mini-surface-2, var(--mini-surface)); }
+.cl-day.out .cl-n { color: var(--mini-muted); opacity: .6; }
+.cl-n { align-self: flex-start; min-width: 26px; height: 26px; padding: 0 6px; border: 0; border-radius: 13px; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.cl-day.today .cl-n { background: var(--mini-accent); color: var(--mini-accent-text, #fff); font-weight: 600; }
+.cl-chip { display: block; width: 100%; padding: 2px 6px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; font-size: 12px; line-height: 1.35; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.cl-chip i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
+.cl-chip b { font-weight: 500; color: var(--mini-muted); }
+.cl-chip.all { background: color-mix(in srgb, var(--c) 18%, transparent); border-left: 3px solid var(--c); }
+.cl-chip:hover { background: color-mix(in srgb, var(--c) 28%, transparent); }
+.cl-more { align-self: flex-start; border: 0; background: none; color: var(--mini-muted); font: inherit; font-size: 12px; padding: 1px 6px; cursor: pointer; }
+.cl-more:hover { color: var(--mini-accent); }
+
+/* Week */
+.cl-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.cl-wday { min-width: 0; border: 1px solid var(--mini-line); border-radius: 10px; padding: 6px; background: var(--mini-surface); min-height: 220px; }
+.cl-wday h2 { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--mini-muted); }
+.cl-wday h2 button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.cl-wday h2 b { font-size: 18px; color: var(--mini-text); margin-left: 2px; }
+.cl-wday.today { border-color: var(--mini-accent); }
+.cl-wday.today h2 b { color: var(--mini-accent); }
+.cl-wlist { display: flex; flex-direction: column; gap: 3px; }
+.cl-wlist .cl-chip { white-space: normal; }
+
+/* List */
+.cl-agday { margin: 0 0 14px; }
+.cl-agday h2 { margin: 0 0 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--mini-muted); }
+.cl-agday.today h2 { color: var(--mini-accent); }
+.cl-row { display: flex; gap: 10px; align-items: stretch; width: 100%; padding: 8px 2px; border: 0; border-top: 1px solid var(--mini-line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cl-agday .cl-row:first-of-type { border-top: 0; }
+.cl-when { flex: none; width: 64px; font-size: 13px; color: var(--mini-muted); padding-top: 1px; }
+.cl-bar { flex: none; width: 4px; border-radius: 2px; background: var(--c); }
+.cl-what { display: flex; flex-direction: column; min-width: 0; }
+.cl-what b { font-weight: 500; }
+.cl-what small { color: var(--mini-muted); font-size: 13px; }
+.cl-row:hover .cl-what b { color: var(--mini-accent); }
+
+/* Home "This week" card */
+.cl-card { list-style: none; margin: 0; padding: 0; }
+.cl-card li + li { border-top: 1px solid var(--mini-line); }
+.cl-card a { display: flex; gap: 10px; align-items: stretch; padding: 7px 0; color: inherit; text-decoration: none; }
+.cl-card-d { flex: none; width: 74px; font-size: 13px; color: var(--mini-muted); }
+.cl-card-t { display: flex; flex-direction: column; min-width: 0; }
+.cl-card-t b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-card-t small { font-size: 12px; }
+
+/* Dialogs */
+.cl-edit, .cl-settings { width: min(560px, 94vw); }
+.cl-info { width: min(440px, 94vw); }
+.cl-f { display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: start; margin: 0 0 10px; }
+.cl-f > span:first-child { padding-top: 7px; font-size: 14px; color: var(--mini-muted); }
+.cl-f input:not([type=checkbox]):not([type=radio]), .cl-f select, .cl-f textarea, .cl-until input, .cl-find input, .cl-feed-url input { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--mini-line); border-radius: 8px; background: var(--mini-surface); color: inherit; font: inherit; }
+.cl-when-f { display: flex; flex-direction: column; gap: 6px; }
+.cl-row2 { display: flex; gap: 6px; align-items: center; }
+.cl-row2 input { flex: 1; min-width: 0; }
+.cl-row2 input[type=time] { flex: 0 0 140px; }
+.cl-check, .cl-tog { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+.cl-days, .cl-rem, .cl-colors { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cl-days label, .cl-rem label { position: relative; }
+.cl-days input, .cl-rem input, .cl-colors input { position: absolute; opacity: 0; pointer-events: none; }
+.cl-days span, .cl-rem label span { display: inline-block; padding: 4px 10px; border: 1px solid var(--mini-line); border-radius: 14px; font-size: 13px; cursor: pointer; }
+.cl-days input:checked + span, .cl-rem input:checked + span { background: var(--mini-accent); border-color: var(--mini-accent); color: var(--mini-accent-text, #fff); }
+.cl-days input:focus-visible + span, .cl-rem input:focus-visible + span, .cl-colors input:focus-visible + .cl-sw { outline: 2px solid var(--mini-accent); outline-offset: 2px; }
+.cl-rem small { flex-basis: 100%; }
+.cl-until { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.cl-gap { flex: 1; }
+.cl-notes { white-space: pre-wrap; }
+.cl-scope { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.cl-sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--c); vertical-align: -3px; flex: none; }
+.cl-colors .cl-sw { width: 24px; height: 24px; cursor: pointer; }
+.cl-colors input:checked + .cl-sw { box-shadow: 0 0 0 2px var(--mini-surface), 0 0 0 4px var(--c); }
+.cl-set-body section { margin: 0 0 16px; }
+.cl-set-body h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--mini-muted); }
+.cl-cals, .cl-pick, .cl-found { list-style: none; margin: 0; padding: 0; }
+.cl-cals li, .cl-pick li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 5px 0; border-top: 1px solid var(--mini-line); font-size: 14px; }
+.cl-cals li:first-child, .cl-pick li:first-child { border-top: 0; }
+.cl-cals label, .cl-pick label { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.cl-pick { max-height: 220px; overflow-y: auto; }
+.cl-find { margin-top: 6px; }
+.cl-found li button { width: 100%; padding: 6px 4px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.cl-found li button:hover { color: var(--mini-accent); }
+.cl-feed { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cl-feed-url { margin-top: 8px; }
+.cl-feed-act { display: flex; gap: 6px; margin: 6px 0; }
+
+@media (max-width: 640px) {
+  .cl-page { padding: 4px 10px 32px; }
+  .cl-title { font-size: 19px; flex-basis: 100%; }
+  .cl-hide-narrow { display: none; }
+  .cl-day { min-height: 64px; padding: 2px; }
+  .cl-dh { padding: 4px 2px; text-align: center; font-size: 11px; }
+  .cl-n { align-self: center; font-size: 12px; min-width: 22px; height: 22px; padding: 0 4px; }
+  /* On a phone the month shows dots; tap a day for its list. */
+  .cl-chip { font-size: 0; padding: 0; height: 6px; width: 6px; border-radius: 50%; background: var(--c); align-self: center; border: 0; }
+  .cl-chip i, .cl-chip b { display: none; }
+  .cl-chip.all { width: 100%; height: 4px; border-radius: 2px; border: 0; background: var(--c); }
+  .cl-more { font-size: 10px; padding: 0; align-self: center; }
+  .cl-week { grid-template-columns: 1fr; gap: 6px; }
+  .cl-wday { min-height: 0; }
+  .cl-f { grid-template-columns: 1fr; gap: 4px; }
+  .cl-f > span:first-child { padding-top: 0; }
+}

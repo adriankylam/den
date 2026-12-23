@@ -18,7 +18,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/cal/*"]
   },
   // Secrets (ACCESS_TEAM, ACCESS_AUD, ALLOWED_EMAIL, optional SERVICE_TOKEN_ID) are set in
   // the Cloudflare dashboard, never in this repo. Keep them on deploy.
@@ -41,11 +41,12 @@
   ],
   // Task reminders: the clock lives in the dogear-tasks Worker (../dogear-tasks, which must be
   // deployed first); Dogear wakes it when tasks change. The class in "migrations" is Dogear's old
-  // clock (src/oldclock.js), kept until it has handed over.
+  // clock (src/oldclock.js), kept until it has handed over. CAL_CLOCK is Dogear's own clock for
+  // calendar event reminders (src/calclock.js).
   "durable_objects": {
-    "bindings": [{ "name": "REMINDERS", "class_name": "Reminders", "script_name": "dogear-tasks" }]
+    "bindings": [{ "name": "REMINDERS", "class_name": "Reminders", "script_name": "dogear-tasks" }, { "name": "CAL_CLOCK", "class_name": "CalendarClock" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }, { "tag": "v2", "new_sqlite_classes": ["CalendarClock"] }],
   // Park (Yap pads, Leash import, Bone links) over RPC: Park's ParkDogear entrypoint.
   // Park must have that entrypoint deployed first (park PR "Add a Dogear entrypoint").
   // Kennel's cost guard (packages/kit/guard.js): pauses new uploads near a free limit. Fails open.
@@ -74,10 +75,17 @@
     // Share button "Send to Scout": a page in Scout's Inbox book (src/hub.js POST /api/v1/hub/share).
     { "binding": "SCOUT", "service": "scout", "entrypoint": "ScoutClip" },
     // Quick find searches Stash too (src/find.js). Satchel, Paws and Scout answer it over their bindings above.
-    { "binding": "STASH", "service": "stash", "entrypoint": "StashSubs" }
+    { "binding": "STASH", "service": "stash", "entrypoint": "StashSubs" },
+    // Calendar (src/calendar.js): birthdays from Pedigree's PedigreeCalendar entrypoint (pedigree
+    // must have it deployed first; until then the birthdays layer says it isn't connected), and
+    // event reminders to Adrian's phone through Howl's HowlSend. Trips come over CHOW, parcels
+    // over PAWS.
+    { "binding": "PEDIGREE", "service": "pedigree", "entrypoint": "PedigreeCalendar" },
+    { "binding": "HOWL_SEND", "service": "howl", "entrypoint": "HowlSend" }
   ],
   // Home tab: the homepage's daily briefing (key home:briefing), read only. Same namespace as
-  // adrianlam.com's HOME binding.
+  // adrianlam.com's HOME binding. Dogear writes one key there: cal:week (the owner's next seven
+  // days, only when it changed), which the dashboard's "This week" card reads.
   "kv_namespaces": [{ "binding": "HOME", "id": "88d659e71aea40538cfe15266b68762b" }],
   "observability": { "enabled": true }
 }

@@ -29,8 +29,8 @@ final class PairLinkTests: XCTestCase {
         // Home is the floating button now, never a tab (an order saved with it drops it).
         XCTAssertEqual(TabLayout.order("", owner: true), [.tasks, .alerts, .feeds, .shop, .browse])
         XCTAssertEqual(TabLayout.order("feeds,tasks", owner: true), [.feeds, .tasks, .alerts, .shop, .browse])
-        XCTAssertEqual(TabLayout.order("feeds,browse,inbox,nonsense,browse", owner: false), [.browse, .inbox, .tasks])
-        XCTAssertEqual(TabLayout.order("home,-shop,-settings", owner: true), [.tasks, .alerts, .feeds, .browse])
+        XCTAssertEqual(TabLayout.order("feeds,browse,inbox,nonsense,browse", owner: false), [.browse, .inbox, .tasks, .calendar])
+        XCTAssertEqual(TabLayout.order("home,-shop,-settings", owner: true), [.tasks, .calendar, .alerts, .feeds, .browse])
         // An order saved before the Alerts tab existed gets it after My tasks.
         XCTAssertEqual(TabLayout.order("home,tasks,feeds,shop,browse,settings", owner: true), [.tasks, .alerts, .feeds, .shop, .browse])
         XCTAssertFalse(TabLayout.all("home,tasks", owner: true).contains { $0.tab == .home })
@@ -38,7 +38,18 @@ final class PairLinkTests: XCTestCase {
         XCTAssertEqual(TabLayout.save([(.shop, false), (.tasks, true), (.browse, false)]), "-shop,tasks,-browse")
         // Settings is a gear now, not a tab; with every tab off, My tasks still shows.
         XCTAssertFalse(TabLayout.all("settings,tasks", owner: false).contains { $0.tab == .settings })
-        XCTAssertEqual(TabLayout.order("-tasks,-inbox,-browse", owner: false), [.tasks])
+        XCTAssertEqual(TabLayout.order("-tasks,-inbox,-browse,-calendar", owner: false), [.tasks])
+    }
+
+    func testCalendarTabOnlyShowsByItselfWhenThereIsRoom() {
+        // Five tabs already: Calendar waits, switched off, in Settings > Tabs (no "More" tab).
+        XCTAssertEqual(TabLayout.all("tasks,alerts,feeds,shop,browse", owner: true).last?.tab, .calendar)
+        XCTAssertEqual(TabLayout.all("tasks,alerts,feeds,shop,browse", owner: true).last?.shown, false)
+        XCTAssertEqual(TabLayout.order("tasks,alerts,-feeds,shop,browse", owner: true), [.tasks, .calendar, .alerts, .shop, .browse])
+        XCTAssertEqual(TabLayout.order("tasks,alerts,feeds,shop,browse,calendar", owner: true).count, 6)
+        // Invited people have room, so it comes after My tasks.
+        XCTAssertEqual(TabLayout.order("", owner: false), [.tasks, .calendar, .inbox, .browse])
+        XCTAssertTrue(MainTabs.isTabRoute("#/calendar", owner: false))
     }
 
     func testReadsALinkCode() throws {

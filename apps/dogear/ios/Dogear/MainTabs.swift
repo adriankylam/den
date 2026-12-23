@@ -7,7 +7,7 @@ import SwiftUI
 /// Web screens have no back button: the tab bar moves between them, and a swipe in from the left
 /// edge goes back a screen (public/assets/swipeback.js). The order is set in Settings.
 enum AppTab: String, Hashable, Identifiable {
-    case home, tasks, inbox, alerts, feeds, shop, browse, settings
+    case home, tasks, inbox, alerts, calendar, feeds, shop, browse, settings
     var id: String { rawValue }
     var label: String {
         switch self {
@@ -15,6 +15,7 @@ enum AppTab: String, Hashable, Identifiable {
         case .tasks: return "My tasks"
         case .inbox: return "Inbox"
         case .alerts: return "Alerts"
+        case .calendar: return "Calendar"
         case .feeds: return "Feeds"
         case .shop: return "Shopping"
         case .browse: return "Notes"
@@ -27,6 +28,7 @@ enum AppTab: String, Hashable, Identifiable {
         case .tasks: return "checkmark.circle"
         case .inbox: return "tray"
         case .alerts: return "bell"
+        case .calendar: return "calendar"
         case .feeds: return "dot.radiowaves.up.forward"
         case .shop: return "cart"
         case .browse: return "square.grid.2x2"
@@ -40,6 +42,7 @@ enum AppTab: String, Hashable, Identifiable {
         case .tasks: return "#/tasks"
         case .inbox: return "#/tasks/inbox"
         case .alerts: return "#/alerts"
+        case .calendar: return "#/calendar"
         case .feeds: return "#/feeds"
         case .shop: return "#/shop"
         case .browse, .settings: return ""
@@ -54,8 +57,11 @@ enum AppTab: String, Hashable, Identifiable {
 /// tasks). Settings opens from a small gear: in the Home sheet for the owner, in the Notes
 /// toolbar for invited people. If every tab is switched off, My tasks still shows.
 enum TabLayout {
-    static let owner: [AppTab] = [.tasks, .alerts, .feeds, .shop, .browse]
-    static let member: [AppTab] = [.tasks, .inbox, .browse]
+    static let owner: [AppTab] = [.tasks, .alerts, .feeds, .shop, .browse, .calendar]
+    static let member: [AppTab] = [.tasks, .inbox, .calendar, .browse]
+    /// More than five tabs puts some behind iOS's "More" tab, so a tab added later (Calendar)
+    /// only shows by itself while it would be one of five; otherwise it waits in Settings > Tabs.
+    static let roomy = 5
 
     /// Every tab this person has, in order, with whether it shows.
     static func all(_ saved: String, owner isOwner: Bool) -> [(tab: AppTab, shown: Bool)] {
@@ -70,6 +76,12 @@ enum TabLayout {
         for t in allowed where !out.contains(where: { $0.tab == t }) {
             // Alerts came later: an order saved before it gets it right after My tasks.
             if t == .alerts, let i = out.firstIndex(where: { $0.tab == .tasks }) { out.insert((t, true), at: i + 1) }
+            else if t == .calendar {
+                let others = allowed.filter { a in a != .calendar && !out.contains(where: { $0.tab == a }) }.count
+                let room = out.filter(\.shown).count + others < roomy
+                if let i = out.firstIndex(where: { $0.tab == .tasks }), room { out.insert((t, true), at: i + 1) }
+                else { out.append((t, room)) }
+            }
             else { out.append((t, true)) }
         }
         return out
@@ -191,6 +203,7 @@ struct MainTabs: View {
     /// ever handled once (an alert used to open in Home and in Notes at the same time).
     static func isTabRoute(_ route: String, owner: Bool) -> Bool {
         if route == "#/tasks" || route == "#/tasks/inbox" || route.hasPrefix("#/tasks/today") || route.hasPrefix("#/tasks/upcoming") { return true }
+        if route.hasPrefix("#/calendar") { return true }
         guard owner else { return false }
         return route == "#/home" || ["#/alerts", "#/feeds", "#/shop"].contains { route.hasPrefix($0) }
     }
@@ -291,6 +304,18 @@ struct MainTabs: View {
         } else if isOwner, route.hasPrefix("#/feeds") {
             tabs.selected = .feeds; session.openRoute = nil
             if route != "#/feeds" { DispatchQueue.main.async { WebHost.shared.show(route: route) } }
+        } else if route.hasPrefix("#/calendar") {
+            // The Calendar tab if it shows (the calendar widget links here); else Home's sheet.
+            session.openRoute = nil
+            if TabLayout.order(tabOrder, owner: isOwner).contains(.calendar) {
+                tabs.showHome = false
+                tabs.selected = .calendar
+            } else if isOwner {
+                tabs.openHome(route)
+            } else {
+                tabs.selected = .tasks
+                DispatchQueue.main.async { WebHost.shared.show(route: route) }
+            }
         } else if isOwner, route.hasPrefix("#/shop") {
             tabs.selected = .shop; session.openRoute = nil
         } else {
