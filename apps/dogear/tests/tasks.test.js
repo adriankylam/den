@@ -159,7 +159,7 @@ test('deadlines, durations, several reminders and comments', async () => {
   assert.equal(r.status, 400);
 
   // The reminder clock moves on to the next reminder after sending one.
-  const { nextTime, remindLabel } = await import('../src/reminders.js');
+  const { nextTime, remindLabel } = await import('../../dogear-tasks/src/reminders.js');
   assert.equal(nextTime(JSON.stringify([at - 1800e3, at]), at - 1800e3), at);
   assert.equal(nextTime(JSON.stringify([at - 1800e3, at]), at), null);
   assert.equal(remindLabel({ time: '10:00', remind_at: at - 1800e3, remind_times: JSON.stringify([at - 1800e3, at]), reminders: '[0,30]' }), 'In 30 min, at 10:00');

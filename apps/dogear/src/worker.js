@@ -160,8 +160,10 @@ async function handleExt(request, env, ctx, url, apiImpl) {
   return res || error(404, 'not_found', 'Not found');
 }
 
-export { Reminders } from './reminders.js';
-export { DogearTasks } from './entry.js';
+// Both moved to the dogear-tasks Worker. The old clock hands over when it next rings, and the
+// tasks entrypoint stays until Kennel, Paws and Satchel have all switched.
+export { Reminders } from './oldclock.js';
+export { DogearTasks } from '../../dogear-tasks/src/entry.js';
 
 export default {
   fetch: (request, env, ctx) => handle(request, env, ctx),
