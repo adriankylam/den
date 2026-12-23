@@ -40,13 +40,13 @@
     { "name": "PUBLIC_LIMIT", "namespace_id": "4602", "simple": { "limit": 60, "period": 60 } }
   ],
   // Task reminders: the clock lives in the dogear-tasks Worker (../dogear-tasks, which must be
-  // deployed first); Dogear wakes it when tasks change. The class in "migrations" is Dogear's old
-  // clock (src/oldclock.js), kept until it has handed over. CAL_CLOCK is Dogear's own clock for
+  // deployed first); Dogear wakes it when tasks change. (Dogear's own clock from before that
+  // is deleted in migration v3.) CAL_CLOCK is Dogear's own clock for
   // calendar event reminders (src/calclock.js).
   "durable_objects": {
     "bindings": [{ "name": "REMINDERS", "class_name": "Reminders", "script_name": "dogear-tasks" }, { "name": "CAL_CLOCK", "class_name": "CalendarClock" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }, { "tag": "v2", "new_sqlite_classes": ["CalendarClock"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }, { "tag": "v2", "new_sqlite_classes": ["CalendarClock"] }, { "tag": "v3", "deleted_classes": ["Reminders"] }],
   // Park (Yap pads, Leash import, Bone links) over RPC: Park's ParkDogear entrypoint.
   // Park must have that entrypoint deployed first (park PR "Add a Dogear entrypoint").
   // Kennel's cost guard (packages/kit/guard.js): pauses new uploads near a free limit. Fails open.
