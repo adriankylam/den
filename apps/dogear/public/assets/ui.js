@@ -73,7 +73,8 @@ export function popover(anchor, content, { align = 'start', onClose, className =
   const prevFocus = document.activeElement;
   const onDown = (e) => { if (!el.contains(e.target) && !(anchor instanceof Element && anchor.contains(e.target))) closeMenus(); };
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenus(); if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true }); } };
-  setTimeout(() => document.addEventListener('pointerdown', onDown, true), 0);
+  // Only if it is still open: closed within the same moment, the listener would stay and shut every later menu.
+  setTimeout(() => { if (openPop === pop) document.addEventListener('pointerdown', onDown, true); }, 0);
   document.addEventListener('keydown', onKey, true);
   const pop = {
     el,

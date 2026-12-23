@@ -1,5 +1,7 @@
 // Stand-ins for Paws (Google Reader API), Kennel (KennelHome) and Chow (ChowShop), so the
 // Home, Feeds and Shopping tabs can be tried locally: HUB=1 npm run serve
+import { fakeCollar } from './fake-collar.js';
+
 const LONG = 'tag:google.com,2005:reader/item/';
 const R = 'user/-/state/com.google/';
 const H = 3600e3;
@@ -139,6 +141,7 @@ export function fakeDepartures() {
       { id: 'train:a1', kind: 'line', major: true, title: 'Buses replace trains between Clifton Hill and Eltham', lines: ['Hurstbridge'], url: 'https://www.ptv.vic.gov.au/disruptions/' },
       { id: 'fire:x', kind: 'fire', major: true, title: 'Total Fire Ban today · Extreme fire danger', text: 'Central district', lines: [] },
     ] }; },
+    async rates() { return { base: 'EUR', date: new Date().toISOString().slice(0, 10), rates: { EUR: 1, AUD: 1.65, USD: 1.1 } }; },
     async hideAlert(i) { return { ok: Boolean(i && i.id), hidden: 1 }; },
     async weather() {
       const t0 = new Date(); t0.setMinutes(0, 0, 0);
@@ -162,11 +165,54 @@ export function fakeOutside() {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
   globalThis.fetch = async (u, init) => {
     const url = String(u && u.url ? u.url : u);
-    if (url.startsWith('https://images.example.com/') || url.startsWith('https://covers.openlibrary.org/')) return new Response(png, { headers: { 'content-type': 'image/png' } });
+    if (url.startsWith('https://images.example.com/') || url.startsWith('https://imgs.example.com/') || url.startsWith('https://covers.openlibrary.org/') || url.endsWith('/favicon.ico')) return new Response(png, { headers: { 'content-type': 'image/png' } });
     if (url.startsWith('https://openlibrary.org/search.json')) return new Response(JSON.stringify({ docs: [
       { key: '/works/OL27448W', title: 'The Lord of the Rings', author_name: ['J.R.R. Tolkien'], first_publish_year: 1954, cover_i: 1, number_of_pages_median: 1216 },
       { key: '/works/OL262758W', title: 'The Hobbit', author_name: ['J.R.R. Tolkien'], first_publish_year: 1937, cover_i: 2, number_of_pages_median: 310 },
     ] }), { headers: { 'content-type': 'application/json' } });
     return real(u, init);
+  };
+}
+
+// Howl's HowlApp entrypoint: an alert, a high one, and an emergency waiting for an answer.
+export function fakeHowl() {
+  const now = Date.now();
+  const app = { id: 'a1', name: 'Backups', icon: '' };
+  const base = { app, app_id: 'a1', sound: 'howl', read: false, to: ['owner'], html: false, url: null };
+  let messages = [
+    { ...base, id: 3, ts: now - 60e3, title: 'Server down', message: 'charon stopped answering', priority: 2, retry: 60, expire_at: now + 3600e3, acked_at: null },
+    { ...base, id: 2, ts: now - 600e3, title: 'Disk nearly full', message: '91% used', priority: 1 },
+    { ...base, id: 1, ts: now - 3600e3, title: 'Backup finished', message: 'All 13 copies made', priority: 0 },
+  ];
+  const calls = [];
+  return {
+    calls,
+    async fetch(req) {
+      const u = new URL(req.url);
+      const path = u.pathname.replace('/api/v1', '');
+      calls.push(`${req.method} ${path}`);
+      const j = (d) => new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } });
+      const unread = () => messages.filter((m) => !m.read).length;
+      const one = /^\/messages\/(\d+)(\/ack)?$/.exec(path);
+      if (path === '/overview') return j({ role: 'owner', unread: unread(), apps: [app], devices: [], groups: [], people: [{ id: 'owner', key: 'u0', name: 'Me', owner: true, devices: 0 }], sounds: { howl: 'Howl' }, settings: { sound: 'howl' }, limits: { title: 250, message: 1024, url: 512 }, email: {}, api: {}, apns: {} });
+      if (path === '/pending') return j({ unread: unread(), pending: [] });
+      if (path === '/messages/read') { const { ids } = await req.json(); for (const m of messages) if (ids.includes(m.id)) m.read = true; return j({ ok: true }); }
+      if (path === '/messages') return j({ messages: messages.slice(0, Number(u.searchParams.get('limit')) || 50), more: false });
+      if (one && one[2]) { const m = messages.find((x) => x.id === Number(one[1])); m.acked_at = Date.now(); m.acked_by = 'Dogear'; return j({ ok: true, message: m }); }
+      if (one && req.method === 'DELETE') { messages = messages.filter((x) => x.id !== Number(one[1])); return j({ ok: true }); }
+      return j({ ok: true });
+    },
+  };
+}
+
+// Every app Dogear reads, as its env bindings.
+export function hubEnv() {
+  const url = 'https://satchel.adrianlam.com/#/trips/t1';
+  return {
+    STASH: { search: fakeSearch([{ kind: 'Bill', title: 'Bali travel insurance', text: '', url: 'https://stash.adrianlam.com/#/bills' }]) },
+    SCOUT: { search: fakeSearch([{ kind: 'Page', title: 'Bali notes', text: 'Inbox', url: 'https://scout.adrianlam.com/books/inbox/page/bali-notes' }]) },
+    PAWS: fakePaws(), KENNEL: fakeKennel(), DEPARTURES: fakeDepartures(), COLLAR: fakeCollar(), HOWL: fakeHowl(),
+    CHOW: Object.assign(fakeChow(), { search: fakeSearch([{ kind: 'Trip', title: 'Bali', text: '2027-01-02 to 2027-01-12', url }]) }),
+    HOME: { async get() { return { date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date()), text: 'Two parcels on the way, one arriving today. Lemon chicken is on for dinner, and two pull requests are waiting for you.', at: new Date().toISOString() }; } },
   };
 }
