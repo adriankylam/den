@@ -1,5 +1,4 @@
 import SwiftUI
-import VisionKit
 
 /// First run, or after this iPhone was removed: link it with the code from the web page.
 struct PairView: View {
@@ -58,40 +57,5 @@ struct PairView: View {
 
     private func link(_ text: String) {
         if !model.pair(with: text) { problem = "That isn’t a Schnauzer link code. Make a new one on the web page." }
-    }
-}
-
-/// The camera, looking for a Schnauzer link code.
-struct ScannerView: UIViewControllerRepresentable {
-    let found: (String) -> Void
-
-    static var isAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
-
-    func makeUIViewController(context: Context) -> DataScannerViewController {
-        let scanner = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.qr])], isHighlightingEnabled: true)
-        scanner.delegate = context.coordinator
-        return scanner
-    }
-
-    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
-        if !scanner.isScanning { try? scanner.startScanning() }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(found: found) }
-
-    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        private let found: (String) -> Void
-        private var done = false
-        init(found: @escaping (String) -> Void) { self.found = found }
-
-        func dataScanner(_ scanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
-            for item in items {
-                if case .barcode(let code) = item, let text = code.payloadStringValue, !done, PairLink.parse(text) != nil {
-                    done = true
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    found(text)
-                }
-            }
-        }
     }
 }

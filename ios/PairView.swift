@@ -1,8 +1,7 @@
 import SwiftUI
-import VisionKit
 
-/// First run (or after the device was removed): link this iPhone to Dogear with the code from
-/// Settings > iPhone and iPad on the web.
+/// First run (or after the device was removed): link this iPhone with the code the
+/// website shows. Each app's words are in its PairText.
 struct PairView: View {
     @EnvironmentObject private var session: Session
     @State private var scanning = false
@@ -19,7 +18,7 @@ struct PairView: View {
                         .frame(maxWidth: .infinity)
                         .accessibilityHidden(true)
                     Text("Link this iPhone").font(.largeTitle.bold())
-                    Text("On a computer, open Dogear, go to **Settings › iPhone and iPad** and choose **Link a device**. Then scan the code it shows.")
+                    Text(PairText.help)
                         .foregroundStyle(.secondary)
                     if let notice = session.notice {
                         Label(notice, systemImage: "exclamationmark.triangle")
@@ -37,7 +36,7 @@ struct PairView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Or paste the code").font(.headline)
-                        TextField("dogear://pair?…", text: $code, axis: .vertical)
+                        TextField(LinkedApp.scheme + "://pair?…", text: $code, axis: .vertical)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .font(.system(.footnote, design: .monospaced))
@@ -65,44 +64,7 @@ struct PairView: View {
 
     private func link(_ text: String) {
         if !session.pair(with: text) {
-            problem = "That isn't a Dogear link code. Make a new one in Settings on the web."
-        }
-    }
-}
-
-/// The camera, looking for a QR code.
-struct ScannerView: UIViewControllerRepresentable {
-    let found: (String) -> Void
-
-    static var isAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
-
-    func makeUIViewController(context: Context) -> DataScannerViewController {
-        let vc = DataScannerViewController(
-            recognizedDataTypes: [.barcode(symbologies: [.qr])],
-            qualityLevel: .balanced, isHighlightingEnabled: true)
-        vc.delegate = context.coordinator
-        return vc
-    }
-
-    func updateUIViewController(_ vc: DataScannerViewController, context: Context) {
-        if !vc.isScanning { try? vc.startScanning() }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(found: found) }
-
-    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        let found: (String) -> Void
-        private var done = false
-        init(found: @escaping (String) -> Void) { self.found = found }
-
-        func dataScanner(_ scanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
-            for item in items {
-                if case .barcode(let code) = item, let text = code.payloadStringValue, !done, PairLink.parse(text) != nil {
-                    done = true
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    found(text)
-                }
-            }
+            problem = "That isn't a \(LinkedApp.name) link code. Make a new one in \(PairText.place) on the web."
         }
     }
 }

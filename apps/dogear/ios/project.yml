@@ -17,7 +17,11 @@ targets:
     platform: iOS
     sources:
       - path: Dogear
+      - path: ../../../ios/PairView.swift
+      - path: ../../../ios/ScannerView.swift
+      - path: ../../../ios/WebAssets.swift
       - path: Shared
+      - path: ../../../ios/PairLink.swift
       - path: DogearWidget/WidgetIntent.swift
       - path: Web            # the web app, copied in by scripts/bundle-web.sh
         type: folder
@@ -78,6 +82,7 @@ targets:
     sources:
       - path: DogearWidget
       - path: Shared
+      - path: ../../../ios/PairLink.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.dogear.widget
@@ -104,6 +109,7 @@ targets:
       - path: DogearShare/Preprocess.js
         buildPhase: resources
       - path: Shared
+      - path: ../../../ios/PairLink.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.dogear.share
@@ -135,6 +141,7 @@ targets:
     sources:
       - path: DogearAlerts
       - path: Shared
+      - path: ../../../ios/PairLink.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adrianlam.dogear.alerts

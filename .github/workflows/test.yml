@@ -6,7 +6,7 @@ on:
   # skipped. Pushes to main that only touch docs or iPhone code do skip it.
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'apps/*/ios/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
+    paths-ignore: ['**.md', 'docs/**', 'apps/*/ios/**', 'ios/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
   pull_request:
   workflow_dispatch:
 

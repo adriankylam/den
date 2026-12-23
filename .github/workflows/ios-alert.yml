@@ -1,4 +1,4 @@
-# Tells Adrian on Howl when an iPhone build on main ended without its own alert. Each *-ios.yml
+# Tells Adrian on Howl when an iPhone build on main ended without its own alert. ios-app.yml
 # has a "howl" job for that, but when GitHub never finds a free Mac it skips every job that
 # follows, even one with "if: always()", so that job can't report it. This runs afterwards.
 name: iPhone build alert
@@ -29,7 +29,7 @@ jobs:
           NAME: ${{ github.event.workflow_run.name }}
           URL: ${{ github.event.workflow_run.html_url }}
         run: |
-          told=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=50" --jq '[.jobs[] | select(.name == "howl" and .conclusion != "skipped")] | length')
+          told=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=50" --jq '[.jobs[] | select((.name | endswith("howl")) and .conclusion != "skipped")] | length')
           if [ "$told" != 0 ]; then echo "Its own howl job ran."; exit 0; fi
           newer=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW/runs?branch=main&per_page=20" --jq "[.workflow_runs[] | select(.run_number > $NUMBER and .event != \"pull_request\")] | length")
           if [ "$newer" != 0 ]; then echo "A newer build replaced it."; exit 0; fi
