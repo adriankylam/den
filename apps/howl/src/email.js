@@ -15,8 +15,10 @@
 //   +<app name>    send as that app (when no alias has the name)
 // Who may send: the alias's or main address's sender list; an empty list means the owner
 // (ALLOWED_EMAIL) only, and * means anyone. The sender must also pass Cloudflare's own SPF
-// or DKIM check for their domain (senderVerified), so a forged From is turned away.
-import { topAuthResults, senderVerified } from '../../../packages/kit/mailauth.js';
+// or DKIM check for their domain (senderVerified), so a forged From is turned away. The sender
+// is the envelope address or the From header: services such as Amazon SES (NAS alerts) put
+// their own bounce address on the envelope.
+import { topAuthResults, senderVerified, headerFrom } from '../../../packages/kit/mailauth.js';
 import PostalMime from 'postal-mime';
 import { settings, userKey } from './db.js';
 import { createMessage, sniffImage, LIMITS } from './send.js';
@@ -104,7 +106,7 @@ export async function handleEmail(message, env, ctx) {
   const s = await settings(env.DB);
   const e = s.email;
   if (!e.on) { message.setReject('Howl email is turned off'); return { ok: false }; }
-  const from = String(message.from || '').toLowerCase();
+  const envelope = String(message.from || '').toLowerCase();
   const addr = parseAddress(message.to);
   const main = String(e.address || env.EMAIL_ADDRESS || 'howl@').split('@')[0].toLowerCase().split('+')[0];
   const key = (await userKey(env.DB)).toLowerCase();
@@ -113,11 +115,14 @@ export async function handleEmail(message, env, ctx) {
   if (!alias && addr.base !== main && addr.base !== key) { message.setReject('No such Howl address'); return { ok: false }; }
   const cfg = { ...e, ...(alias || {}) };
   const senders = alias && alias.senders && alias.senders.length ? alias.senders : e.senders;
-  if (!allowed(senders, from, env.ALLOWED_EMAIL)) { message.setReject('This sender is not allowed to send Howl alerts'); return { ok: false }; }
   if (message.rawSize > 5_000_000) { message.setReject('Too large'); return { ok: false }; }
   const raw = await new Response(message.raw).arrayBuffer();
   const head = new TextDecoder().decode(raw.slice(0, 65536));
-  if (!senderVerified(topAuthResults(head), from)) { message.setReject('Howl could not check who sent this email'); return { ok: false }; }
+  const listed = [envelope, headerFrom(head)].filter((x) => x && allowed(senders, x, env.ALLOWED_EMAIL));
+  if (!listed.length) { message.setReject('This sender is not allowed to send Howl alerts'); return { ok: false }; }
+  const results = topAuthResults(head);
+  const from = listed.find((x) => senderVerified(results, x));
+  if (!from) { message.setReject('Howl could not check who sent this email'); return { ok: false }; }
   const mail = await PostalMime.parse(raw);
 
   let app = null;

@@ -347,6 +347,30 @@ test('email: Cloudflare ARC-Authentication-Results at the top counts (SES-sent N
   assert.equal(senderVerified(topAuthResults(noDkim), 'adrian@adrianlam.net'), false);
 });
 
+test('email sent through Amazon SES: the From header counts when its domain passed', async () => {
+  await setup();
+  await owner('/api/v1/settings', { method: 'PUT', body: { email: { address: 'howl@example.com', senders: ['nas@example.net'] } } });
+  const { handleEmail } = await import('../src/email.js');
+  const send = async (fromHeader, auth) => {
+    const raw = `ARC-Authentication-Results: i=1; mx.cloudflare.net; ${auth}\r\n${fromHeader}\r\nTo: howl@example.com\r\nSubject: Container stopped\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\n\r\nContainer <b>web</b> stopped.<br>\r\n`;
+    const m = { from: '0108-000000@ap-southeast-2.amazonses.com', to: 'howl@example.com', raw: new Blob([raw]).stream(), rawSize: raw.length, rejected: null, setReject(r) { this.rejected = r; } };
+    await handleEmail(m, env, ctx);
+    return m.rejected;
+  };
+  const spf = 'spf=pass smtp.mailfrom=0108-000000@ap-southeast-2.amazonses.com';
+  const good = `dkim=pass header.d=amazonses.com; dkim=pass header.d=example.net; dmarc=pass header.from=example.net; ${spf}`;
+  const ses = `dkim=pass header.d=amazonses.com; dmarc=fail header.from=example.net; ${spf}`;
+  assert.equal(await send('From: =?UTF-8?B?TkFT?= <nas@example.net>', good), null);
+  assert.equal((await latest()).title, 'Container stopped');
+  assert.equal((await latest()).message, 'Container web stopped.');
+  // Another SES customer forging the address: only amazonses.com passed.
+  assert.equal(await send('From: NAS <nas@example.net>', ses), 'Howl could not check who sent this email');
+  const no = 'This sender is not allowed to send Howl alerts';
+  assert.equal(await send('From: "NAS <nas@example.net>" <eve@evil.test>', 'dkim=pass header.d=evil.test'), no);
+  assert.equal(await send('From: nas@example.net\r\nFrom: eve@evil.test', good), no);
+  assert.equal(await send('From: nas@example.net, eve@evil.test', good), no);
+});
+
 test('email senders: empty list = owner only, * = anyone', async () => {
   const { allowed } = await import('../src/email.js');
   const { senderVerified } = await import('../../../packages/kit/mailauth.js');
