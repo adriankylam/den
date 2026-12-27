@@ -154,3 +154,34 @@ test('the reporter key cannot read, and nobody reads without Access', async () =
 test('durations read naturally', () => {
   assert.deepEqual([30_000, 5 * MINUTE, 180 * MINUTE, 4320 * MINUTE].map(minutes), ['1 minute', '5 minutes', '3 hours', '3 days']);
 });
+
+test('a certificate that did not renew alerts at 14 days and at 5, once each', async () => {
+  const s = setup();
+  const DAY = 24 * 60 * MINUTE;
+  const expires = s.t.now + 20 * DAY;
+  const cert = (over) => ({ ...report(), certs: [{ name: 'Home names', expires, trusted: true, ...over }] });
+  await run(s, 3, cert());
+  assert.equal(s.sent.length, 0);
+  s.t.now = expires - 13.5 * DAY; await run(s, 2, cert());
+  s.t.now += DAY; await run(s, 2, cert()); // the title changes daily, the alert doesn't repeat
+  await run(s, 1, cert({ expires: null, trusted: null })); // unreadable: held, not "fixed"
+  assert.equal(s.store.status().problems[0].title, 'Home names expires in 12 days');
+  s.t.now = expires - 4.5 * DAY; await run(s, 2, cert());
+  assert.deepEqual(s.sent.map((a) => [a.title, a.priority]), [['Home names expires in 13 days', 0], ['Home names expires in 4 days', 1]]);
+  s.t.now = expires + DAY; await run(s, 1, cert({ trusted: false }));
+  assert.equal(s.store.status().problems[0].title, 'Home names has expired');
+  await run(s, 1, cert({ expires: s.t.now + 90 * DAY }));
+  assert.match(s.sent.at(-1).title, /^Fixed: /);
+  assert.equal(s.store.status().problems.length, 0);
+});
+
+test('an untrusted certificate alerts after 10 minutes', async () => {
+  const s = setup();
+  const cert = (trusted) => ({ ...report(), certs: [{ name: 'Home names', expires: s.t.now + 300 * 24 * 60 * MINUTE, trusted }] });
+  await run(s, 9, cert(false));
+  assert.equal(s.sent.length, 0);
+  await run(s, 3, cert(false));
+  assert.deepEqual(s.sent.map((a) => a.title), ["Home names isn't trusted"]);
+  await run(s, 1, cert(true));
+  assert.equal(s.sent.length, 2);
+});
