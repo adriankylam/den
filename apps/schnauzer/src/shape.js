@@ -38,5 +38,6 @@ export function shapeReport(r) {
     downloads: r.downloads && typeof r.downloads === 'object' ? {
       paused: r.downloads.paused === true, speed: num(r.downloads.speed), items: num(r.downloads.items), left: num(r.downloads.left),
     } : null,
+    certs: list(r.certs, 10, (c) => ({ name: text(c.name) || 'Unnamed', expires: num(c.expires), trusted: typeof c.trusted === 'boolean' ? c.trusted : null })),
   };
 }

@@ -9,9 +9,13 @@ export const MINUTE = 60_000;
 export const OFFLINE_AFTER = 5 * MINUTE;
 const LASTING = 10 * MINUTE;
 const DISK = [[95, 'high'], [90, 'normal']];
+// Days left on a certificate. Automatic renewal happens well before this, also for the
+// 45-day certificates Let's Encrypt is moving to, so getting here means it failed.
+const CERT = [[5, 'high'], [14, 'normal']];
+const DAY = 24 * 60 * MINUTE;
 const DISK_SLACK = 2; // a disk alert clears 2 points below its limit, so it can't flap
 
-export function problems(report, open = new Set()) {
+export function problems(report, open = new Set(), now = Date.now()) {
   const found = [];
   const held = []; // key prefixes to leave alone this time
   const portainer = report.sources.portainer;
@@ -39,6 +43,20 @@ export function problems(report, open = new Set()) {
       }
     }
   }
+  for (const c of report.certs || []) {
+    if (c.expires === null) { held.push(`cert:${c.name}/`); continue; }
+    if (c.expires > now && c.trusted === false) {
+      found.push({ key: `cert:${c.name}/trust`, wait: LASTING, level: 'high', title: `${c.name} isn't trusted`, text: 'Browsers will show a warning.' });
+      held.push(`cert:${c.name}/days/`);
+      continue;
+    }
+    const days = Math.floor((c.expires - now) / DAY);
+    const limit = CERT.find(([most]) => days < most);
+    if (limit) {
+      const when = c.expires <= now ? 'has expired' : days < 1 ? 'expires today' : `expires in ${days} day${days === 1 ? '' : 's'}`;
+      found.push({ key: `cert:${c.name}/days/${limit[0]}`, wait: 0, level: limit[1], title: `${c.name} ${when}`, text: 'It should have renewed itself by now.' });
+    }
+  }
   return { found, held };
 }
 
@@ -59,8 +77,8 @@ export function compare(rows, { found, held }, now) {
   for (const r of rows) {
     if (keys.has(r.key)) continue;
     if (held.some((h) => (h.endsWith('/') ? r.key.startsWith(h) : r.key === h))) next.push(r);
-    // A disk that moved from one limit to the other is still the same story.
-    else if (r.notified && !(r.key.startsWith('disk:') && [...keys].some((k) => k.startsWith(r.key.replace(/\d+$/, ''))))) cleared.push(r);
+    // A disk or certificate that moved from one limit to the other is still the same story.
+    else if (r.notified && !(/^(disk|cert):.*\d$/.test(r.key) && [...keys].some((k) => k.startsWith(r.key.replace(/\d+$/, ''))))) cleared.push(r);
   }
   return { next, raise, cleared };
 }

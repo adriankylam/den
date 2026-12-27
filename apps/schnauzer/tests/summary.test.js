@@ -9,7 +9,7 @@ const status = (over = {}) => ({
 });
 
 test('all good: servers and no problems, and nothing else from the report', () => {
-  assert.deepEqual(summary(status()), { at: 1, offline: false, problems: [], hosts: [{ name: 'A', online: true }, { name: 'B', online: null }] });
+  assert.deepEqual(summary(status()), { at: 1, offline: false, problems: [], certs: [], hosts: [{ name: 'A', online: true }, { name: 'B', online: null }] });
 });
 
 test('an app that is down counts, but not while home is offline', () => {
@@ -22,5 +22,11 @@ test('an app that is down counts, but not while home is offline', () => {
 });
 
 test('before the first report', () => {
-  assert.deepEqual(summary({ now: 1, at: null, offline: null, report: null, problems: [], events: [] }), { at: null, offline: null, problems: [], hosts: [] });
+  assert.deepEqual(summary({ now: 1, at: null, offline: null, report: null, problems: [], events: [] }), { at: null, offline: null, problems: [], certs: [], hosts: [] });
+});
+
+test('certificates are passed on, also while home is offline', () => {
+  const s = status({ offline: true });
+  s.report.certs = [{ name: 'Names at home', expires: 5, trusted: true, extra: 'x' }];
+  assert.deepEqual(summary(s).certs, [{ name: 'Names at home', expires: 5, trusted: true }]);
 });

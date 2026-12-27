@@ -5,10 +5,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { loadConfig, parseHosts, fingerprint } from '../src/config.js';
+import { loadConfig, parseHosts, parseCertificates, fingerprint } from '../src/config.js';
 import { safeName, assertClean } from '../src/clean.js';
 import * as src from '../src/sources.js';
-import { getJson, pinnedAgent } from '../src/http.js';
+import { getJson, pinnedAgent, readCertificate } from '../src/http.js';
 import { buildReport, sendReport } from '../src/report.js';
 
 const KEY = 'k'.repeat(64);
@@ -93,6 +93,40 @@ test('private text is hidden in names and blocked in reports', () => {
   assert.throws(() => assertClean({ a: [{ b: '10.1.2.3' }] }), /IP address/);
   assert.throws(() => assertClean({ a: 'xx-secret-key-xx' }, ['secret-key']), /contains a key/);
   assertClean({ a: 'fine', n: 192168150 });
+});
+
+test('certificates to watch: settings, the report, and one that cannot be read', async () => {
+  assert.deepEqual(parseCertificates('Home names;proxy:443;home.example, Other;other.example:8443'), [
+    { name: 'Home names', host: 'proxy', port: 443, servername: 'home.example' }, { name: 'Other', host: 'other.example', port: 8443, servername: 'other.example' }]);
+  for (const bad of ['Name', 'Name;proxy', 'Name;https://proxy:443', 'Name;proxy:99999']) assert.throws(() => parseCertificates(bad), /each entry/, bad);
+  const c = loadConfig({ ...ENV, CERTIFICATES: 'Home names;proxy:443;home.example,Other;other.example:8443' });
+  const logs = [];
+  const read = async (t) => { if (t.host === 'proxy') return { expires: 1800000000000, trusted: true }; throw Object.assign(new Error('connect 10.0.0.1:8443'), { code: 'ECONNREFUSED' }); };
+  const r = await buildReport(c, { sources: { ...sources, certificate: (t) => src.certificate(t, read) }, log: (t) => logs.push(t) });
+  assert.deepEqual(r.certs, [{ name: 'Home names', expires: 1800000000000, trusted: true }, { name: 'Other', expires: null, trusted: null }]);
+  assert.deepEqual(logs.filter((l) => l.startsWith('certificate')), ['certificate (Other): ECONNREFUSED']);
+  assert.deepEqual((await buildReport(loadConfig(ENV), { sources })).certs, []);
+});
+
+test('a certificate is read without sending a request, trusted or not', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cert-'));
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '30', '-subj', '/CN=home.example', '-addext', 'subjectAltName=DNS:home.example', '-keyout', join(dir, 'k'), '-out', join(dir, 'c')], { stdio: 'ignore' });
+  let requests = 0;
+  const names = [];
+  const cert = readFileSync(join(dir, 'c'));
+  const server = https.createServer({ key: readFileSync(join(dir, 'k')), cert, SNICallback: (n, done) => { names.push(n); done(null); } }, (_q, res) => { requests++; res.end(); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const target = { host: '127.0.0.1', port: server.address().port, servername: 'home.example' };
+  try {
+    const seen = await readCertificate(target, { ca: cert });
+    assert.ok(Math.abs(seen.expires - Date.now() - 30 * 86400_000) < 120_000);
+    assert.equal(seen.trusted, true);
+    assert.equal((await readCertificate(target)).trusted, false, 'unknown issuer');
+    assert.equal((await readCertificate({ ...target, servername: 'other.example' }, { ca: cert })).trusted, false, 'wrong name');
+    assert.equal(names[0], 'home.example');
+    assert.equal(requests, 0);
+  } finally { server.close(); }
+  await assert.rejects(readCertificate(target), /ECONNREFUSED/);
 });
 
 test('sending explains a missing Bypass rule', async () => {

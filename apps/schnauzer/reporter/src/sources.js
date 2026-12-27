@@ -1,6 +1,6 @@
 // One function per source. Each picks named fields only, so a field that isn't listed here
 // can't end up in a report.
-import { getJson, pinnedAgent } from './http.js';
+import { getJson, pinnedAgent, readCertificate } from './http.js';
 import { safeName, num } from './clean.js';
 
 // ---------- Glances (API v5) ----------
@@ -124,4 +124,11 @@ export async function sabnzbd({ url, key }, get = getJson) {
   const { queue } = await get(`${url}/api?mode=queue&output=json&start=0&limit=1&apikey=${encodeURIComponent(key)}`);
   if (!queue) throw new Error('no queue in the answer (check SABNZBD_KEY)');
   return shapeQueue(queue);
+}
+
+// ---------- HTTPS certificates ----------
+
+export async function certificate(target, read = readCertificate) {
+  const { expires, trusted } = await read(target);
+  return { expires: num(expires, 0), trusted: trusted === true };
 }

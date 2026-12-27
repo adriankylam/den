@@ -48,7 +48,7 @@ export class Store {
 
     const rows = this.open();
     const home = rows.find((r) => r.key === HOME);
-    const { next, raise, cleared } = compare(rows.filter((r) => r.key !== HOME), problems(report, new Set(rows.map((r) => r.key))), now);
+    const { next, raise, cleared } = compare(rows.filter((r) => r.key !== HOME), problems(report, new Set(rows.map((r) => r.key)), now), now);
 
     this.storage.transactionSync(() => {
       this.set('report', { at: now, report });

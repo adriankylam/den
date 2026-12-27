@@ -6,6 +6,8 @@ export function summary({ at, offline, report, problems }) {
   if (!offline) for (const c of report?.checks || []) if (c.state === 'down') list.push({ title: `${c.name} is down`, text: 'Uptime Kuma can’t reach it.', since: null });
   return {
     at, offline, problems: list,
+    // Expiry dates stay true while home is offline.
+    certs: (report?.certs || []).map(({ name, expires, trusted }) => ({ name, expires, trusted })),
     // Nothing is known about the servers while home is offline.
     hosts: (report?.hosts || []).map((h) => ({ name: h.name, online: offline ? null : h.online ?? (h.stats ? true : null) })),
   };

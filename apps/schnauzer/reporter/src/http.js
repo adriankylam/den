@@ -25,6 +25,24 @@ export function pinnedAgent(cert) {
   return agent;
 }
 
+// Reads the certificate a server presents and hangs up: nothing is asked or sent. A certificate
+// that isn't trusted is still read, so the report can say so.
+export function readCertificate({ host, port, servername }, { timeout = 10_000, ca } = {}) {
+  return new Promise((resolve, reject) => {
+    const socket = tls.connect({ host, port, servername, ca, rejectUnauthorized: false });
+    const timer = setTimeout(() => socket.destroy(new Error('timed out')), timeout);
+    socket.once('error', (e) => { clearTimeout(timer); reject(e); });
+    socket.once('secureConnect', () => {
+      clearTimeout(timer);
+      const expires = Date.parse(socket.getPeerCertificate().valid_to);
+      const trusted = socket.authorized;
+      socket.destroy();
+      if (Number.isFinite(expires)) resolve({ expires, trusted });
+      else reject(new Error('no certificate'));
+    });
+  });
+}
+
 export function getJson(url, { headers = {}, agent, timeout = 10_000 } = {}) {
   return new Promise((resolve, reject) => {
     const lib = url.startsWith('https:') ? https : http;
