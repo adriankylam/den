@@ -1,4 +1,4 @@
-/* Latchkey Paste 1.0.0. Builds on the 2FA page's stylesheet (cards, buttons,
+/* Latchkey Paste 1.0.1. Builds on the 2FA page's stylesheet (cards, buttons,
    fields), loaded before this one, and the shared header (latchkey.*.css). */
 
 .paste-title { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
@@ -39,4 +39,6 @@ input[type="password"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3p
   .paste-title { display: none; }
   .topbar:has(.paste-title) { grid-template-columns: 1fr auto; }
   .paste-text { min-height: 180px; }
+  .settings { grid-template-columns: minmax(0, 1fr); }
+  .paste-keys { display: none; }
 }

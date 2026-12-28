@@ -190,6 +190,8 @@ kbd { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 
 .ch-dialog .ch-row .ch-input, .ch-dialog .ch-row .ch-select { width: auto; }
 .ch-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .ch-head h1 { margin: 0; }
+/* Clear of the app menu, which is fixed in the top right corner of the window. */
+@media (min-width: 861px) { .ch-page > .ch-head { padding-right: max(0px, 40px - max(0px, (100vw - var(--side-w) - var(--page-w)) / 2)); } }
 .ch-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
 .ch-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 12px; }
 @media (max-width: 600px) { .ch-grid3, .ch-grid4 { grid-template-columns: 1fr 1fr; } .hide-phone { display: none; } }
@@ -625,6 +627,10 @@ html[data-shell="ios"] .ch-dialog { max-width: calc(100vw - 24px); overflow-x: h
 
 /* ---------- Planner layout (Today, sections, trips) ---------- */
 :root { --sec-trips: #0e7490; --sec-cards: #b45309; --sec-meals: #65a30d; --sec-today: var(--mini-accent); }
+/* The same colours for small text, dark or light enough to read. */
+:root { --ink-trips: #0e7490; --ink-meals: #44700d; }
+:root[data-theme="dark"] { --ink-trips: #4cc3dc; --ink-meals: #a3d64f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink-trips: #4cc3dc; --ink-meals: #a3d64f; } }
 .ch-nav-group[class*="ch-sec-"] { margin-bottom: 6px; }
 .ch-nav-group .ch-nav-head { display: flex; align-items: center; gap: 6px; }
 .ch-nav-group .ch-nav-head::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sec, var(--mini-muted)); }
@@ -641,14 +647,14 @@ html[data-shell="ios"] .ch-dialog { max-width: calc(100vw - 24px); overflow-x: h
 .ch-nav-more > .ch-nav { padding-left: 22px; font-size: 13px; }
 .ch-nav-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--mini-line); }
 
-.ch-eyebrow { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--sec-trips); }
+.ch-eyebrow { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-trips); }
 .ch-trip-hero { display: block; color: inherit; text-decoration: none; padding: 18px 20px; margin: 0 0 16px; border-left: 4px solid var(--sec-trips); }
 .ch-trip-hero:hover { border-color: var(--sec-trips); box-shadow: 0 2px 12px rgb(0 0 0 / 8%); }
 .ch-trip-hero h2 { margin: 2px 0; font-size: 22px; }
 .ch-trip-hero-top { display: flex; align-items: center; gap: 16px; }
 .ch-trip-flag.big { font-size: 44px; width: 56px; }
 .ch-trip-flag.big svg { width: 38px; height: 38px; color: var(--sec-trips); }
-.ch-trip-count { font-size: 20px; font-weight: 700; color: var(--sec-trips); white-space: nowrap; }
+.ch-trip-count { font-size: 20px; font-weight: 700; color: var(--ink-trips); white-space: nowrap; }
 .ch-trip-hero .ch-meter { max-width: none; height: 8px; margin: 14px 0 10px; }
 .ch-chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .ch-chips-row .ch-chip { padding: 3px 10px; color: var(--mini-text); }
@@ -691,7 +697,7 @@ html[data-shell="ios"] .ch-dialog { max-width: calc(100vw - 24px); overflow-x: h
 .ch-today-week { display: grid; gap: 2px; }
 .ch-today-day { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: start; padding: 6px 0; border-bottom: 1px solid var(--mini-line); }
 .ch-today-day:last-child { border: 0; }
-.ch-today-day.now .ch-today-dname { color: var(--sec-meals); font-weight: 700; }
+.ch-today-day.now .ch-today-dname { color: var(--ink-meals); font-weight: 700; }
 .ch-today-dname { font-size: 13px; color: var(--mini-muted); padding-top: 3px; }
 .ch-today-meals { display: flex; flex-direction: column; gap: 4px; }
 .ch-today-meal { display: flex; align-items: center; gap: 8px; color: inherit; font-size: 14px; }
@@ -706,6 +712,7 @@ html[data-shell="ios"] .ch-dialog { max-width: calc(100vw - 24px); overflow-x: h
 .ch-today-when span { font-size: 11px; color: var(--mini-muted); text-transform: uppercase; }
 
 /* Settings, grouped */
+.ch-set-pick { display: none; }
 .ch-set-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
 .ch-set-nav { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
 .ch-set-group { display: flex; flex-direction: column; }
@@ -721,9 +728,10 @@ html[data-shell="ios"] .ch-dialog { max-width: calc(100vw - 24px); overflow-x: h
 .ch-dot.ok { background: var(--good); } .ch-dot.off { background: var(--mini-line); }
 @media (max-width: 760px) {
   .ch-set-layout { grid-template-columns: 1fr; }
-  .ch-set-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
-  .ch-set-group { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px; }
-  .ch-set-ghead { padding: 0 4px 0 0; }
+  .ch-set-nav .ch-set-group { display: none; }
+  .ch-set-nav { position: static; order: 1; }
+  .ch-set-pick { display: block; }
+  .ch-set-pick .ch-select { width: 100%; min-height: 42px; font-size: 16px; }
 }
 .ch-trip-side-card textarea, .ch-trip-side-card select { width: 100%; box-sizing: border-box; }
 
@@ -738,7 +746,7 @@ html[data-shell="ios"] .ch-dialog { max-width: calc(100vw - 24px); overflow-x: h
 .ch-map-chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 10px; }
 .ch-mchip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--mini-line); border-radius: 16px; font: inherit; font-size: 13px; background: var(--mini-surface); color: var(--mini-text); cursor: pointer; }
 .ch-mchip svg { width: 14px; height: 14px; color: var(--sec-trips); }
-.ch-mchip.on { background: color-mix(in srgb, var(--sec-trips) 14%, transparent); border-color: var(--sec-trips); color: var(--sec-trips); font-weight: 600; }
+.ch-mchip.on { background: color-mix(in srgb, var(--sec-trips) 14%, transparent); border-color: var(--sec-trips); color: var(--ink-trips); font-weight: 600; }
 .ch-map-body { flex: 1; overflow-y: auto; padding: 4px 14px 16px; }
 .ch-map-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 4px; }
 .ch-map-head h2 { margin: 0; font-size: 18px; flex: 1; }

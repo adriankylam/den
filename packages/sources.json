@@ -7,6 +7,7 @@
   "packages/kit/web.js": "kit/web.js",
   "packages/kit/timespent.js": "kit/timespent.js",
   "packages/web/public/shared/README.md": "shared/README.md",
+  "packages/web/public/shared/mini-backup.1.0.0.css": "shared/mini-backup.1.0.0.css",
   "packages/web/public/shared/mini-stats.1.0.0.js": "shared/mini-stats.1.0.0.js",
   "packages/web/public/shared/mini-stats.1.1.0.js": "shared/mini-stats.1.1.0.js",
   "packages/web/public/shared/mini-stats.1.2.0.js": "shared/mini-stats.1.2.0.js",

@@ -339,7 +339,15 @@ i.sw.c4 { background: var(--c4); } i.sw.c5 { background: var(--c5); } i.sw.c6 { 
   .sx-form .row2 { grid-template-columns: minmax(0, 1fr); }
   .sx-split { grid-template-columns: 1fr 1fr auto; }
   .sx-split input[placeholder="Note"] { grid-column: 1 / 3; grid-row: 2; }
-  .sx-budget td.meter { display: none; }
+  .sx-budget td.meter, .sx-budget th:nth-child(4) { display: none; }
+  .sx-budget { font-size: 13.5px; }
+  .sx-budget th, .sx-budget td { padding: 8px 4px; }
+  .sx-budget th[scope="row"] { overflow-wrap: anywhere; }
+  .sx-budget tr.sub th { padding-left: 14px; }
+  .sx-budget .sx-amount-btn { padding: 2px 4px; margin: -2px -4px; }
+  /* On Budgets the + button moves up beside the menu, clear of the amounts. */
+  body:has(.sx-budget) .sx-fab { top: calc(6px + env(safe-area-inset-top)); bottom: auto; right: 58px; width: 36px; height: 36px; border-radius: 10px; box-shadow: none; }
+  body:has(.sx-budget) .sx-fab svg { width: 20px; height: 20px; }
   .sx-dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; margin: 0; }
   .sx-dialog-in { max-height: 100dvh; height: 100%; }
   .sx-dialog-body { flex: 1; }

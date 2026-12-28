@@ -273,15 +273,14 @@ export function mountAlerts(el, opts) {
       <form class="hw-form hw-send" autocomplete="off">
         <label><span>Title <span class="hw-muted">(optional)</span></span><input name="title" maxlength="${ov.limits.title}"></label>
         <label>Message<textarea name="message" rows="4" maxlength="${ov.limits.message}" required></textarea><span class="hw-count hw-muted" data-count>0 / ${ov.limits.message}</span></label>
-        <div class="hw-row">
-          <label>Format<select name="format"><option value="">Plain text</option><option value="html">HTML (b, i, u, font colour, links)</option><option value="mono">Monospace</option></select></label>
-          <label>Priority<select name="priority">${[-2, -1, 0, 1, 2].map((p) => `<option value="${p}"${p === 0 ? ' selected' : ''}>${PNAME[p]}</option>`).join('')}</select></label>
-        </div>
+        <label>Priority<select name="priority">${[-2, -1, 0, 1, 2].map((p) => `<option value="${p}"${p === 0 ? ' selected' : ''}>${PNAME[p]}</option>`).join('')}</select></label>
         <p class="hw-hint hw-muted" data-pri-hint>${PRIORITY[0]}</p>
         <div class="hw-row" data-emerg hidden>
           <label>Repeat every<select name="retry"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option></select></label>
           <label>For up to<select name="expire"><option value="600">10 minutes</option><option value="1800">30 minutes</option><option value="3600" selected>1 hour</option><option value="10800">3 hours</option></select></label>
         </div>
+        <details class="hw-opts"><summary>More options <span class="hw-muted">sound, link, picture, who gets it</span></summary>
+        <div class="hw-opts-in">
         <div class="hw-row">
           <label>Sound<span class="hw-inline"><select name="sound"><option value="">Default (${esc(ov.sounds[s.sound] || s.sound)})</option>${sounds.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>${sound('howl') ? `<button type="button" class="hw-icon-btn" data-act="play" aria-label="Play the sound" title="Play">${SVG.play}</button>` : ''}</span></label>
           <label>Send as<select name="app"><option value="">Howl (web)</option>${ov.apps.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></label>
@@ -295,16 +294,20 @@ export function mountAlerts(el, opts) {
           <label>Delete after<select name="ttl"><option value="">Keep</option><option value="3600">1 hour</option><option value="86400">1 day</option><option value="604800">1 week</option></select></label>
         </div>
         <div class="hw-pic-preview" data-pic hidden></div>
+        <label>Format<select name="format"><option value="">Plain text</option><option value="html">HTML (b, i, u, font colour, links)</option><option value="mono">Monospace</option></select></label>
         <fieldset class="hw-to"><legend>Send to</legend>
           <label class="hw-check"><input type="radio" name="to" value="all" checked> ${others.length ? esc(nm(ov.people.find((p) => p.owner))) : 'All devices'} (${dev.length} device${dev.length === 1 ? '' : 's'})</label>
           ${others.map((p) => `<label class="hw-check"><input type="radio" name="to" value="u:${esc(p.key)}"> ${esc(p.name)} (${p.devices} device${p.devices === 1 ? '' : 's'})</label>`).join('')}
           ${ov.groups.map((g) => `<label class="hw-check"><input type="radio" name="to" value="g:${esc(g.key)}"> Group: ${esc(g.name)}</label>`).join('')}
           ${dev.length > 1 ? `<label class="hw-check"><input type="radio" name="to" value="pick"> Some devices</label><div class="hw-pick" data-pick hidden>${dev.map((d) => `<label class="hw-check"><input type="checkbox" name="dev" value="${esc(d.name)}"> ${esc(d.name)}</label>`).join('')}</div>` : ''}
         </fieldset>
+        </div></details>
         ${dev.length ? '' : '<p class="hw-warn">No devices yet. Open Dogear on your iPhone and allow notifications, or turn on alerts in this browser under Devices.</p>'}
         <div class="hw-actions"><button type="submit" class="hw-btn hw-primary">Send alert</button><button type="button" class="hw-btn hw-ghost" data-act="curl">Show as a command</button></div>
         <pre class="hw-code" data-curl hidden></pre>
       </form>`;
+    // A field that needs fixing may be in the closed part: open it, or the browser can't show it.
+    $('.hw-send', body).addEventListener('invalid', (e) => { const o = e.target.closest('.hw-opts'); if (o) o.open = true; }, true);
     pick = null;
   }
 
