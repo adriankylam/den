@@ -593,7 +593,7 @@ blockquote { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--min
   .th { height: calc(100dvh - 48px); }
   .th-bar { padding: 8px 10px; }
   .th-title { display: none; }
-  .th-search { flex: 1; min-width: 0; }
+  .th-search { flex: 1 0 100%; min-width: 0; }
   .th-search kbd { display: none; }
   .th-tools .btn span { display: none; }
   .th-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62dvh; border-radius: 18px 18px 0 0; }

@@ -50,7 +50,8 @@ export async function smoke(name, server) {
     shot: (page, file) => (shots ? page.screenshot({ path: join(shots, `${file}.png`) }) : null),
     noErrors: (page) => must(!page.errors.length, page.errors.join(' | ')),
     async fits(page, where) {
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      // Not innerWidth: on a phone it grows with a page that is too wide, so it would always fit.
+      const over = await page.evaluate(() => document.documentElement.scrollWidth) - page.viewportSize().width;
       must(over <= 1, `${where} is ${over}px too wide`);
     },
     // Opens a page, then again with no network: the service worker has to have kept it.

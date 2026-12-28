@@ -41,16 +41,19 @@ const webPush = ('serviceWorker' in navigator && 'PushManager' in window) ? {
 } : null;
 
 const TABS = ['alerts', 'send', 'apps', 'devices', 'settings'];
-const start = TABS.includes(location.hash.slice(2)) ? location.hash.slice(2) : 'alerts';
+let unread = 0;
+const setTitle = (tab) => { document.title = `${unread ? `(${unread}) ` : ''}${tab[0].toUpperCase()}${tab.slice(1)} · Howl`; };
+let shown = TABS.includes(location.hash.slice(2)) ? location.hash.slice(2) : 'alerts';
+setTitle(shown);
 const view = mountAlerts(document.getElementById('howl'), {
   request,
   image: (att) => `/api/v1/i/${att}`,
   logo: (name) => `/api/v1/logo/${name}`,
   sound: (name) => `/sounds/${name}.wav`,
   webPush,
-  tab: start,
-  onTab: (t) => history.replaceState(null, '', t === 'alerts' ? '#/' : `#/${t}`),
-  onUnread: (n) => { document.title = n ? `(${n}) Howl` : 'Howl'; },
+  tab: shown,
+  onTab: (t) => { shown = t; setTitle(t); history.replaceState(null, '', t === 'alerts' ? '#/' : `#/${t}`); },
+  onUnread: (n) => { unread = n; setTitle(shown); },
 });
 window.addEventListener('hashchange', () => { const t = location.hash.slice(2); if (TABS.includes(t)) view.show(t); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') view.refresh(); });

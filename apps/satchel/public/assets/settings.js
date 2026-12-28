@@ -30,11 +30,16 @@ export async function renderSettings(main, { tab }) {
   const WEB_ONLY = ['phones', 'members', 'api', 'import'];
   const tabs = TABS.filter(([id]) => !(ios && WEB_ONLY.includes(id))).filter(([id]) => (['webhooks', 'import'].includes(id) ? owner : id === 'wallet' ? state.me.user.admin : true));
   if (!tabs.some((t) => t[0] === tab)) tab = 'account';
+  const groups = [...new Set(tabs.map((t) => t[2]))];
   const body = h('div');
   main.replaceChildren(...page('Settings', h('div', { class: 'ch-page' },
     h('div', { class: 'ch-head' }, h('h1', null, 'Settings')),
     h('div', { class: 'ch-set-layout' },
-      h('nav', { class: 'ch-set-nav' }, [...new Set(tabs.map((t) => t[2]))].map((g) => h('div', { class: 'ch-set-group' },
+      // Phones: one menu in place of the list of links.
+      h('div', { class: 'ch-set-pick' },
+        h('select', { class: 'ch-select', 'aria-label': 'Settings section', onchange: (e) => { location.hash = `#/settings/${e.target.value}`; } },
+          groups.map((g) => h('optgroup', { label: g }, tabs.filter((t) => t[2] === g).map(([id, label]) => h('option', { value: id, selected: id === tab }, label)))))),
+      h('nav', { class: 'ch-set-nav' }, groups.map((g) => h('div', { class: 'ch-set-group' },
         h('div', { class: `ch-set-ghead ${g.toLowerCase()}` }, icon(GROUP_ICON[g]), g),
         tabs.filter((t) => t[2] === g).map(([id, label]) => h('a', { href: `#/settings/${id}`, class: id === tab ? 'on' : '' }, label)))),
         ios ? h('p', { class: 'muted small' }, 'Phones, People, recipe import and Home Assistant tokens are on the website.') : null),

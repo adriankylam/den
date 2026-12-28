@@ -61,9 +61,12 @@
 .hw-empty svg { width: 36px; height: 36px; }
 
 /* Forms and cards */
-.hw-form { display: grid; gap: 12px; }
-.hw-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
-.hw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hw-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.hw-opts > summary { cursor: pointer; padding: 8px 0; font-size: 14px; font-weight: 500; }
+.hw-opts > summary .hw-muted { font-weight: 400; margin-left: 4px; }
+.hw-opts-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 0; }
+.hw-form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 14px; font-weight: 500; }
+.hw-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hw-inline { display: flex; gap: 6px; align-items: center; }
 .hw-inline > select, .hw-inline > input { flex: 1; min-width: 0; }
 .hw-count { justify-self: end; font-size: 12px; font-weight: 400; }
@@ -93,7 +96,7 @@
 .hw-toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); padding: 9px 16px; border-radius: 10px; background: var(--mini-text); color: var(--mini-bg); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 50; max-width: 90vw; }
 .hw-toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 640px) {
-  .hw-row { grid-template-columns: 1fr; }
+  .hw-row { grid-template-columns: minmax(0, 1fr); }
   .hw-alert { padding: 10px; gap: 10px; }
   .hw-icon { width: 32px; height: 32px; }
   .hw-tabs button { padding: 7px 10px; }

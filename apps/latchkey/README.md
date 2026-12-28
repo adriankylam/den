@@ -41,7 +41,7 @@ The 2FA page also works straight from disk (`public/2fa/index.html`).
 | `public/shared/` | The shared mini-apps template (see below), put there by `npm run web` and never committed |
 | `public/_headers`, `_redirects`, `sw.js` | Per-page CSPs and cache rules, `/` → `/passwords/`, and the offline cache (the word lists are cached on first use, not on install) |
 
-**Changing a file.** Every CSS and JS file has a version in its path and is cached for a year, so a changed file needs a new path (for example `passwords/assets/2.4.0/`). Update the references in the page, `sw.js` and `tests/logic.test.mjs`, and bump `VERSION` in `sw.js`.
+**Changing a file.** Every CSS and JS file has a version in its path and is cached for a year, so a changed file needs a new path (for example `passwords/assets/2.4.1/`). Update the references in the page, `sw.js` and `tests/logic.test.mjs`, and bump `VERSION` in `sw.js`.
 
 ## Tests
 

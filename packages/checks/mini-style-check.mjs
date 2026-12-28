@@ -12,7 +12,8 @@
 //   2. A page or script loads a mini.X.Y.Z.js other than the version in
 //      shared/. From 1.2.0 (no stylesheet in shared/): something still loads a
 //      local mini.X.Y.Z.css, or a page that loads the script doesn't link the
-//      live stylesheet, https://adrianlam.com/shared/1/mini.css.
+//      live stylesheet, https://adrianlam.com/shared/1/mini.css, with the
+//      backup copy (shared/mini-backup.X.Y.Z.css) before it.
 //   3. An app stylesheet gives one of the base tokens (background, surfaces,
 //      text, muted, accent, font) its own value instead of var(--mini-*), in
 //      :root, html or body, in light or dark, or sets a --mini-* token itself.
@@ -66,6 +67,7 @@ const LIVE = 'https://adrianlam.com/shared/1/mini.css';
 let version = null;      // the script's version, from shared/mini.X.Y.Z.js
 let localCss = false;    // templates up to 1.1.x copied the stylesheet too
 let names = [];          // files in shared/
+let backup = null;       // the backup stylesheet, mini-backup.X.Y.Z.css
 if (!existsSync(sharedDir)) {
   problems.push(`${rel(sharedDir)}/ is missing: run the template's sync.sh`);
 } else {
@@ -74,6 +76,7 @@ if (!existsSync(sharedDir)) {
   if (js.length !== 1) problems.push(`${rel(sharedDir)}/ should hold exactly one mini.X.Y.Z.js (found ${js.length})`);
   else version = js[0].slice(5, -3);
   localCss = names.includes(`mini.${version}.css`);
+  backup = names.find((f) => /^mini-backup\.\d+\.\d+\.\d+\.css$/.test(f)) || null;
   const sums = join(app, '.github', 'mini-shared.sha256');
   if (!existsSync(sums)) {
     problems.push(`${rel(sums)} is missing: run the template's sync.sh`);
@@ -113,6 +116,11 @@ if (version) {
     }
     if (!localCss && f.endsWith('.html') && !/(^|[\\/])404\.html$/.test(f) && text.includes(`shared/mini.${version}.js`) && !text.includes(LIVE)) {
       problems.push(`${rel(f)} loads the shared script but not the live stylesheet (${LIVE})`);
+    }
+    // The backup stylesheet, for when adrianlam.com can't be reached, comes before the live one.
+    if (backup && /\.(html|js)$/.test(f) && !/(^|[\\/])404\.html$/.test(f) && text.includes(`<link rel="stylesheet" href="${LIVE}">`)) {
+      const at = text.indexOf(`shared/${backup}"`);
+      if (at < 0 || at > text.indexOf(LIVE)) problems.push(`${rel(f)} doesn't link shared/${backup} before the live stylesheet`);
     }
   }
 }

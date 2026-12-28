@@ -69,6 +69,7 @@ export function layout({ title, description = '', url = '/', body, who, crumbs =
   <link rel="icon" href="/icons/icon.v5.svg" type="image/svg+xml">
   <link rel="icon" href="/icons/icon-32.v5.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.v5.png">
+  <link rel="stylesheet" href="/shared/mini-backup.1.0.0.css">
   <link rel="stylesheet" href="https://adrianlam.com/shared/1/mini.css">
   <script src="/shared/mini.1.5.0.js"></script>
   <meta name="mini-sw" content="/sw.js">

@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import * as w from '../public/passwords/assets/2.4.0/watch.js';
-import * as hibp from '../public/passwords/assets/2.4.0/hibp.js';
+import * as w from '../public/passwords/assets/2.4.1/watch.js';
+import * as hibp from '../public/passwords/assets/2.4.1/hibp.js';
 import worker, { trimBreaches } from '../src/worker.js';
 
 const sha1 = (s) => createHash('sha1').update(s).digest('hex').toUpperCase();

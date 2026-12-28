@@ -153,6 +153,7 @@ async function route() {
     }
     return;
   }
+  document.title = 'Not found · Satchel';
   main.replaceChildren(h('div', { class: 'ch-page' }, h('h1', null, 'Not found'), h('a', { href: landing() }, 'Back to start')));
 }
 
@@ -161,6 +162,7 @@ async function route() {
 // no menu bar on top (Meals keeps it for recipes, the plan and the rest).
 const NO_BAR = /^#\/(today|trips|maps|cards|flights)(\/|$)/;
 export function page(title, ...content) {
+  document.title = title ? `${title} · Satchel` : 'Satchel';
   if (document.documentElement.dataset.shell === 'ios' && NO_BAR.test(location.hash || '')) return content;
   return [
     h('div', { class: 'ch-topbar' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Menu', onclick: () => document.body.classList.add('side-open') }, icon('menu')), h('span', { class: 'ch-topbar-title' }, title)),

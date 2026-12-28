@@ -350,7 +350,8 @@ function chartFrame(c, kind) {
   const pad = 20;
   const minX = (c.minX || 0) - pad;
   const minY = (c.minY || 0) - pad;
-  const vb = `${minX} ${minY} ${c.w + pad * 2 - (c.minX || 0)} ${c.h + pad * 2}`;
+  // The tree's width already counts what is left of the chosen person.
+  const vb = `${minX} ${minY} ${c.w + pad * 2 - (kind === 'tree' ? 0 : c.minX || 0)} ${c.h + pad * 2}`;
   return `<div class="pg-chart" data-kind="${kind}"><div class="pg-chart-tools">
     <button type="button" class="icon-btn small" data-z="in" aria-label="Zoom in">${ICONS.plus}</button>
     <button type="button" class="icon-btn small" data-z="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -386,9 +387,18 @@ function wireChart(el, kind, x, b, params) {
   // Fit, but never blow a small chart up past its real size.
   const fit = () => { vb = svg.dataset.vb.split(' ').map(Number); set(); const r = svg.getBoundingClientRect(); const f = Math.min(r.width / vb[2], r.height / vb[3]); if (f > 1) zoom(f); };
   fit();
-  // A big tree on a small screen: start at a readable size around the chosen person instead.
-  // The tree starts at a readable size, centred on the chosen person.
-  const centreTree = () => { const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return; const sc = r.width < 700 ? 0.85 : 1; const w = r.width / sc; const hh = r.height / sc; vb = [95 - w / 2, -hh / 2, w, hh]; set(); };
+  // The tree starts with all of it in view. One too big to read that way starts at the smallest
+  // readable size, around the chosen person and without empty space past its edges.
+  const centreTree = () => {
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const [tx, ty, tw, th] = svg.dataset.vb.split(' ').map(Number);
+    const sc = Math.max(0.7, Math.min(1, r.width / tw, r.height / th));
+    const w = r.width / sc; const hh = r.height / sc;
+    const along = (start, size, view, at) => (size <= view ? start - (view - size) / 2 : Math.min(start + size - view, Math.max(start, at - view / 2)));
+    vb = [along(tx, tw, w, 95), along(ty, th, hh, 0), w, hh];
+    set();
+  };
   if (kind === 'tree') { centreTree(); if (!svg.getBoundingClientRect().height) requestAnimationFrame(centreTree); }
   el.querySelector('.pg-chart-tools').onclick = (e) => {
     const z = e.target.closest('[data-z]');
