@@ -403,26 +403,51 @@ export function mountFeeds(el, rest = '') {
   function loadFull(it) {
     if (!it || !it.url || it.fullHtml !== undefined || !pref('fullText', true) || pictureOnly(it.html)) return;
     it.fullHtml = null;
-    const show = () => {
-      if (!alive || !it.fullHtml || articleId !== it.id) return;
-      const body = $('.fd-body', readEl);
-      if (!body) return;
-      body.innerHTML = cleanArticle(it.fullHtml, it.url);
-      const hero = $('.fd-hero', readEl);
-      if (hero) for (const img of body.querySelectorAll('img')) if (img.getAttribute('src') === hero.getAttribute('src')) img.remove();
-    };
+    const show = () => showFull(it);
     // Saved on this device already (read before, or fetched ahead): no need to ask Paws.
     fcache.getItem(it.id).then((x) => {
+      if (it.fullHtml) { show(); return; } // a double tap got there first
       if (x && x.fullHtml) { it.fullHtml = x.fullHtml; show(); return; }
       fetchFull(it, show);
     }, () => fetchFull(it, show));
   }
+  function showFull(it) {
+    if (!alive || !it.fullHtml || articleId !== it.id) return;
+    const body = $('.fd-body', readEl);
+    if (!body) return;
+    body.innerHTML = cleanArticle(it.fullHtml, it.url);
+    const hero = $('.fd-hero', readEl);
+    if (hero) for (const img of body.querySelectorAll('img')) if (img.getAttribute('src') === hero.getAttribute('src')) img.remove();
+  }
+  // Double tap (or double click) on an article that is only a part: Paws reads the original page
+  // again and looks harder for the text, and the longer text takes the place of what is shown.
+  const textSize = (html, url) => { const d = document.createElement('template'); d.innerHTML = cleanArticle(html, url); return d.content.textContent.replace(/\s+/g, ' ').trim().length; };
+  const wholeBusy = new Set();
+  async function loadWhole(it) {
+    if (!it || wholeBusy.has(it.id)) return;
+    if (!it.url) { toast('This article has no original page to read'); return; }
+    if (pictureOnly(it.html)) { toast('This post is only a picture'); return; }
+    wholeBusy.add(it.id);
+    const here = () => alive && articleId === it.id;
+    toast('Getting the full article…', { ms: 30000 });
+    try {
+      const r = await api('POST', `/api/v1/feeds/item/${encodeURIComponent(it.id)}/full`, { more: true });
+      if (r && r.html && textSize(r.html, it.url) > textSize(it.fullHtml || it.html, it.url)) {
+        it.fullHtml = r.html;
+        fcache.saveFull(it.id, r.html);
+        showFull(it);
+        if (here()) toast('Showing the full article', { ms: 2000 });
+      } else if (here()) toast('The original page has no more text than this');
+    } catch (err) { if (here()) fail(err); } finally { wholeBusy.delete(it.id); }
+  }
   function fetchFull(it, show) {
     api('POST', `/api/v1/feeds/item/${encodeURIComponent(it.id)}/full`, {}).then((r) => {
-      it.fullHtml = r && r.html ? r.html : false;
-      if (it.fullHtml) fcache.saveFull(it.id, it.fullHtml);
+      if (!it.fullHtml) {
+        it.fullHtml = r && r.html ? r.html : false;
+        if (it.fullHtml) fcache.saveFull(it.id, it.fullHtml);
+      }
       show();
-    }, () => { it.fullHtml = false; });
+    }, () => { if (!it.fullHtml) it.fullHtml = false; });
   }
   // Full text for the newest unread articles is fetched ahead, a few at a time, so they can be
   // read offline. Paws allows 30 fetches from websites a minute (copies it already has are
@@ -439,7 +464,7 @@ export function mountFeeds(el, rest = '') {
         const it = feedsState.byId.get(id);
         if (!it || it.fullHtml) continue;
         const r = await api('POST', `/api/v1/feeds/item/${encodeURIComponent(id)}/full`, {}).catch(() => null);
-        if (r && r.html) { it.fullHtml = r.html; await fcache.saveFull(id, r.html); }
+        if (r && r.html && !it.fullHtml) { it.fullHtml = r.html; await fcache.saveFull(id, r.html); }
         await new Promise((res) => setTimeout(res, 3000));
       }
     } finally { aheadRunning = false; }
@@ -653,6 +678,25 @@ export function mountFeeds(el, rest = '') {
       default:
     }
   };
+  // Double tap on the open article. Read from the touches, as iOS doesn't always send dblclick;
+  // links, buttons and pictures keep their own taps.
+  const ownTap = (t) => t.closest('a, button, input, img, .fd-pill, .fd-reader-bar');
+  let tapDown = null, tapLast = null, tapDone = 0;
+  const onDouble = (e) => {
+    if (!articleId || ownTap(e.target) || Date.now() - tapDone < 600) return;
+    tapDone = Date.now();
+    loadWhole(feedsState.byId.get(articleId));
+  };
+  const onTapStart = (e) => { const t = e.touches[0]; tapDown = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null; };
+  const onTapEnd = (e) => {
+    const t = e.changedTouches[0], d = tapDown, last = tapLast; tapDown = null; tapLast = null;
+    if (!d || Date.now() - d.at > 300 || Math.hypot(t.clientX - d.x, t.clientY - d.y) > 10 || ownTap(e.target)) return;
+    if (last && d.at - last.at < 350 && Math.hypot(t.clientX - last.x, t.clientY - last.y) < 40) onDouble(e);
+    else tapLast = { x: t.clientX, y: t.clientY, at: Date.now() };
+  };
+  readEl.addEventListener('dblclick', onDouble);
+  readEl.addEventListener('touchstart', onTapStart, { passive: true });
+  readEl.addEventListener('touchend', onTapEnd);
   const onContext = (e) => {
     const row = e.target.closest('.fd-row');
     if (row) { e.preventDefault(); const it = feedsState.byId.get(row.dataset.id); if (it) rowMenu({ left: e.clientX, top: e.clientY, right: e.clientX, bottom: e.clientY, width: 0, height: 0 }, it); return; }

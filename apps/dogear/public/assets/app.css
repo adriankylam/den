@@ -825,7 +825,7 @@ html[data-shell="ios"][data-fab="home"] :is(.fd-phead, .fd-rtop, .fd-src-head, .
 .fd-empty { text-align: center; padding: 48px 16px; color: var(--mini-muted); }
 .fd-on { color: #e0a100; }
 .fd-on svg { fill: #e0a100; }
-.fd-reader { display: flex; flex-direction: column; }
+.fd-reader { display: flex; flex-direction: column; touch-action: manipulation; } /* double tap = full article, not zoom */
 .fd-reader-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 6px 10px; background: var(--mini-bg); border-bottom: 1px solid var(--mini-line); }
 .fd-reader-empty { margin: auto; text-align: center; padding: 24px; }
 .fd-article { max-width: 680px; width: 100%; margin: 0 auto; padding: 18px clamp(16px, 4vw, 36px) 60px; box-sizing: border-box; font-size: var(--fd-size, 17px); line-height: 1.65; }

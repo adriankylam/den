@@ -30,10 +30,11 @@ export function fakePaws() {
   const label = (f) => (f.folder ? [`user/-/label/${f.folder}`] : []);
   const itemJson = (e) => ({ id: LONG + e.id.toString(16).padStart(16, '0'), title: e.title, published: Math.floor(e.published / 1000), author: e.author, alternate: [{ href: `${e.feed.site}/story-${e.id}` }], content: { content: e.html }, origin: { streamId: `feed/${e.feed.id}`, title: e.feed.title, htmlUrl: e.feed.site }, categories: [`${R}reading-list`, ...(e.read ? [`${R}read`] : []), ...(e.starred ? [`${R}starred`] : []), ...label(e.feed)] });
   const parseId = (s) => parseInt(String(s).replace(LONG, ''), 16);
-  // Full article text (PawsReader.full): a longer copy of the article.
-  const full = async (id) => {
+  // Full article text (PawsReader.full): a longer copy of the article, and with { more } (a double
+  // tap) the whole of it. The Slow cooker story has no more text to give.
+  const full = async (id, { more = false } = {}) => {
     const e = items.find((x) => x.id === Number(id));
-    return e ? { ok: true, html: `${e.html}<p>Full text: the rest of the article, fetched from the original page.</p>` } : { ok: false, status: 404, code: 'not_found', error: 'Not found' };
+    return e ? { ok: true, html: `${e.html}<p>Full text: the rest of the article, fetched from the original page.</p>${more && !/^Slow cooker/.test(e.title) ? '<p>Whole story: the last part, found by looking harder.</p>' : ''}` } : { ok: false, status: 404, code: 'not_found', error: 'Not found' };
   };
   return {
     full,

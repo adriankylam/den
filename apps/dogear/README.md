@@ -86,7 +86,8 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
    KennelHome) and the homepage's briefing (`HOME` KV, read only); Shopping reads Chow's lists
    (`CHOW`, ChowShop: chow must have that entrypoint deployed first). Feeds talks only to Paws,
    through its Google Reader API (the one Reeder uses) over Paws' `PawsReader` entrypoint (`PAWS`,
-   no password: service bindings are private to the account). Try them locally with
+   no password: service bindings are private to the account). Double tap an open article when only
+   part of it shows: Paws reads the original page again and looks harder for the text. Try them locally with
    `HUB=1 npm run serve` (stand-ins in `tests/hub-fakes.mjs`).
 
 ## Tasks API for other apps
