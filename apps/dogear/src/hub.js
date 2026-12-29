@@ -5,6 +5,7 @@
 //
 //   Home      KENNEL (kennel KennelHome) summary + "needs you", HOME KV (the homepage's
 //             daily briefing, read only), DEPARTURES (adrianlam-com HomeDepartures) weather,
+//             today's briefing when it isn't written yet,
 //             PTV departures and disruptions.
 //   Feeds     PAWS (paws PawsReader: its Google Reader API, the same one Reeder uses, over a
 //             private service binding, so no password).
@@ -139,6 +140,19 @@ export function briefingText(text, config) {
   return String(text || '').split('\n').filter((l) => !RSS_WORDS.test(l)).join('\n');
 }
 
+// Today's briefing: the saved one, or, when nobody has opened the homepage yet today, one that
+// adrianlam.com writes now. It saves it too, even when it is too slow for this load, so the next
+// load has it. Null when there is none.
+export async function todaysBriefing(env, { now = new Date(), ms = 9000 } = {}) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now);
+  const [saved, config] = await Promise.all(['home:briefing', 'home:briefing:config'].map((k) => (env.HOME ? env.HOME.get(k, 'json').catch(() => null) : null)));
+  let b = saved;
+  if (!(b && b.date === today) && env.DEPARTURES && typeof env.DEPARTURES.briefing === 'function') {
+    b = await timed(env.DEPARTURES.briefing(), ms, 'Briefing').catch((e) => { console.error('briefing', e && e.message); return null; });
+  }
+  return b && b.date === today && b.text ? { text: briefingText(b.text, config), at: b.at } : null;
+}
+
 // ---------- Widget and Share button ----------
 const clipText = (v, n) => (typeof v === 'string' ? v.replace(/\u0000/g, '').trim().slice(0, n) : '');
 export function shareUrl(v) {
@@ -195,14 +209,11 @@ export const hubRoutes = {
   // ----- Home -----
   'GET /api/v1/hub/home': async (req, env, ctx, p, url) => {
     const fresh = url.searchParams.get('fresh') === '1';
-    const [summary, brief, wx, briefCfg] = await Promise.all([
+    const [summary, briefing, wx] = await Promise.all([
       env.KENNEL ? timed(env.KENNEL.summary({ fresh }), 9000, 'Kennel').catch((e) => ({ error: e.message })) : { error: 'Kennel is not connected (KENNEL binding)' },
-      env.HOME ? env.HOME.get('home:briefing', 'json').catch(() => null) : null,
+      todaysBriefing(env),
       weather(env).catch((e) => ({ error: e.message })),
-      env.HOME ? env.HOME.get('home:briefing:config', 'json').catch(() => null) : null,
     ]);
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
-    const briefing = brief && brief.date === today ? { text: briefingText(brief.text, briefCfg), at: brief.at } : null;
     return json({ updated: new Date().toISOString(), briefing, weather: wx, summary: summary || {} });
   },
   // One part of Kennel's checks at a time, so a slow part doesn't hold the page.

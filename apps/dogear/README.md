@@ -83,7 +83,8 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
    Optional: `SERVICE_TOKEN_ID` (Kennel's service token, read-only health).
 5. Open `https://dogear.adrianlam.com`. `GET /api/v1/health` shows `ok: true`.
 6. **Home, Feeds and Shopping tabs** (owner only, `src/hub.js`): Home reads Kennel (`KENNEL`,
-   KennelHome) and the homepage's briefing (`HOME` KV, read only); Shopping reads Chow's lists
+   KennelHome) and the homepage's briefing (`HOME` KV, read only; if today's isn't written yet,
+   `HomeDepartures.briefing()` on adrianlam.com writes it); Shopping reads Chow's lists
    (`CHOW`, ChowShop: chow must have that entrypoint deployed first). Feeds talks only to Paws,
    through its Google Reader API (the one Reeder uses) over Paws' `PawsReader` entrypoint (`PAWS`,
    no password: service bindings are private to the account). Double tap an open article when only

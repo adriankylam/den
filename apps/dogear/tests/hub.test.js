@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { freshEnv, client } from './helpers.js';
 import { clearCollarCache } from '../../../packages/kit/collar.js';
 import { fakeCollar } from './fake-collar.js';
-import { shapeItem, streamId, shapeWeather } from '../src/hub.js';
+import { shapeItem, streamId, shapeWeather, todaysBriefing } from '../src/hub.js';
 
 const LONG = (n) => 'tag:google.com,2005:reader/item/' + n.toString(16).padStart(16, '0');
 
@@ -113,6 +113,24 @@ test('Shopping goes to Chow; Home gathers Kennel, briefing and weather', async (
   assert.deepEqual(r.data, { part: 'sites', needs: [] });
   r = await api('GET', '/api/v1/hub/needs/evil');
   assert.equal(r.status, 404);
+});
+
+test('Home asks adrianlam.com to write the briefing only when today has none yet', async () => {
+  const now = new Date('2026-12-29T20:57:00Z'); // 7:57 am on 30 Dec in Melbourne
+  const env = (saved, briefing) => ({ HOME: { async get(k) { return k === 'home:briefing' ? saved : null; } }, DEPARTURES: { briefing } });
+  let calls = 0;
+  const write = async () => { calls++; return { date: '2026-12-30', at: 'now', text: 'New day.\n- 3 unread articles' }; };
+  const yesterday = { date: '2026-12-29', at: 'x', text: 'Old.' };
+  assert.deepEqual(await todaysBriefing(env(yesterday, write), { now }), { text: 'New day.', at: 'now' });
+  assert.equal((await todaysBriefing(env(null, write), { now })).text, 'New day.');
+  assert.equal(calls, 2);
+  assert.equal((await todaysBriefing(env({ date: '2026-12-30', at: 'x', text: 'Saved.' }, write), { now })).text, 'Saved.');
+  assert.equal(calls, 2);
+  // No answer, an error or a slow one: no briefing card, and never yesterday's.
+  assert.equal(await todaysBriefing(env(yesterday, async () => ({ error: 'no', code: 'ai' })), { now }), null);
+  assert.equal(await todaysBriefing(env(yesterday, async () => { throw new Error('not deployed'); }), { now }), null);
+  assert.equal(await todaysBriefing(env(yesterday, () => new Promise(() => {})), { now, ms: 5 }), null);
+  assert.equal(await todaysBriefing({ HOME: env(yesterday).HOME }, { now }), null);
 });
 
 test('Home departures come from adrianlam.com over DEPARTURES', async () => {
