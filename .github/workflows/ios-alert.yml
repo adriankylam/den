@@ -1,6 +1,7 @@
 # Tells Adrian on Howl when an iPhone build on main ended without its own alert. ios-app.yml
 # has a "howl" job for that, but when GitHub never finds a free Mac it skips every job that
 # follows, even one with "if: always()", so that job can't report it. This runs afterwards.
+# ios-retry.yml restarts those builds for a day, so only the first miss is worth an alert.
 name: iPhone build alert
 
 on:
@@ -11,6 +12,7 @@ on:
 
 permissions:
   actions: read
+  checks: read
 
 jobs:
   howl:
@@ -24,6 +26,7 @@ jobs:
           HOWL_TOKEN: ${{ secrets.HOWL_TOKEN }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           NUMBER: ${{ github.event.workflow_run.run_number }}
           WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
           NAME: ${{ github.event.workflow_run.name }}
@@ -33,6 +36,18 @@ jobs:
           if [ "$told" != 0 ]; then echo "Its own howl job ran."; exit 0; fi
           newer=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW/runs?branch=main&per_page=20" --jq "[.workflow_runs[] | select(.run_number > $NUMBER and .event != \"pull_request\")] | length")
           if [ "$newer" != 0 ]; then echo "A newer build replaced it."; exit 0; fi
-          jq -n --arg app "${NAME% iOS app}" --arg url "$URL" '{title: "\($app): no TestFlight build", message: "GitHub had no free Mac, or the build was stopped. Open the run and press \"Re-run failed jobs\".", priority: 1, url: $url, url_title: "Open the run"}' > alert.json
+          noMac=0
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=50" --jq '.jobs[] | select(.conclusion == "cancelled") | .id'); do
+            if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q 'not acquired by Runner'; then noMac=1; fi
+          done
+          if [ "$noMac" = 1 ]; then
+            if [ "$ATTEMPT" != 1 ]; then echo "Still no free Mac; the first miss was reported."; exit 0; fi
+            title="TestFlight build delayed"; priority=0
+            message="GitHub had no free Mac. The build is tried again every half hour for a day, so there is nothing to do. If you hear nothing by tomorrow, open the run and press \"Re-run failed jobs\"."
+          else
+            title="no TestFlight build"; priority=1
+            message="The build was stopped. Open the run and press \"Re-run failed jobs\"."
+          fi
+          jq -n --arg title "${NAME% iOS app}: $title" --arg message "$message" --argjson priority "$priority" --arg url "$URL" '{title: $title, message: $message, priority: $priority, url: $url, url_title: "Open the run"}' > alert.json
           if [ -z "$HOWL_TOKEN" ]; then echo "::notice::No HOWL_TOKEN secret, so no alert."; exit 0; fi
           curl -sS --fail-with-body --retry 3 -H 'content-type: application/json' -H 'user-agent: testflight-howl' --data @alert.json "https://howl.lamaservers.com/hook/$HOWL_TOKEN"
