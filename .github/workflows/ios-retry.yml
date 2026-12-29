@@ -1,7 +1,14 @@
-# Restarts iPhone builds on main that GitHub cancelled because no Mac was free.
+# Restarts iPhone builds on main that GitHub cancelled because no Mac was free: ten minutes
+# after the miss, and again after each further miss, for up to a day (see tools/ios-retry.sh).
+# A restart made here ends in a workflow_run event too, which is what keeps this going.
+# The schedule is only a backup: GitHub skips or delays scheduled runs when it is busy.
 name: iPhone build retry
 
 on:
+  workflow_run:
+    workflows: [Dogear iOS app, Pedigree iOS app, Satchel iOS app, Schnauzer iOS app]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '13,43 * * * *'
   workflow_dispatch:
@@ -11,15 +18,20 @@ permissions:
   checks: read
   contents: read
 
+# One at a time. Each run looks at every app, so a waiting one that gets replaced loses nothing.
 concurrency:
   group: ios-retry
 
 jobs:
   retry:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion != 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - name: Give GitHub ten minutes to free up a Mac
+        if: github.event_name == 'workflow_run'
+        run: sleep 600
       - run: tools/ios-retry.sh
         env:
           GH_TOKEN: ${{ github.token }}

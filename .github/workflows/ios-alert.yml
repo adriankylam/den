@@ -43,7 +43,7 @@ jobs:
           if [ "$noMac" = 1 ]; then
             if [ "$ATTEMPT" != 1 ]; then echo "Still no free Mac; the first miss was reported."; exit 0; fi
             title="TestFlight build delayed"; priority=0
-            message="GitHub had no free Mac. The build is tried again every half hour for a day, so there is nothing to do. If you hear nothing by tomorrow, open the run and press \"Re-run failed jobs\"."
+            message="GitHub had no free Mac. The build is tried again about every half hour for a day, so there is nothing to do. If you hear nothing by tomorrow, open the run and press \"Re-run failed jobs\"."
           else
             title="no TestFlight build"; priority=1
             message="The build was stopped. Open the run and press \"Re-run failed jobs\"."
