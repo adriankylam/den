@@ -7,6 +7,6 @@
     "check": "npx --yes wrangler@4 deploy --dry-run --outdir /tmp/dogear-tasks-dry"
   },
   "devDependencies": {
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }

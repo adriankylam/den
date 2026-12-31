@@ -11,9 +11,9 @@
     "check": "npm run --silent web && node ../../packages/checks/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run --outdir /tmp/chow-dry"
   },
   "dependencies": {
-    "postal-mime": "^4.2.1"
+    "postal-mime": "^4.3.1"
   },
   "devDependencies": {
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
