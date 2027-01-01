@@ -111,6 +111,24 @@ await t.step('Bookshelf and Calendar open', async () => {
   await at(page, '#/books', '.hb-host > *');
   await at(page, '#/calendar', '.hb-host > *');
 });
+await t.step('Calendar settings: a link for an app, and its menu takes clicks', async () => {
+  await page.click('[data-cal="settings"]');
+  await page.click('[data-feed="new"]');
+  await page.fill('dialog input[name="v"]', 'Tesserae');
+  await page.press('dialog input[name="v"]', 'Enter');
+  await has(page, '.cl-feed-url', 'Link for Tesserae');
+  await page.click('[data-feed="menu"]');
+  await page.locator('.de-mi', { hasText: 'Rename' }).click();
+  await page.fill('dialog input[name="v"]', 'Kitchen screen');
+  await page.press('dialog input[name="v"]', 'Enter');
+  await has(page, '.cl-cals', 'Kitchen screen');
+  await page.click('[data-feed="menu"]');
+  await t.shot(page, 'calendar-link-menu');
+  await page.locator('.de-mi', { hasText: 'Remove' }).click();
+  await page.locator('dialog .danger-fill').click();
+  await has(page, '.cl-cals', 'No links yet');
+  await page.keyboard.press('Escape');
+});
 
 // ---------- Tasks: details, menus, board, filters, history ----------
 await t.step('a task: details, comment, subtask, menu', async () => {

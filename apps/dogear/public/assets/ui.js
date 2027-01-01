@@ -71,7 +71,9 @@ export function popover(anchor, content, { align = 'start', onClose, className =
   closeMenus();
   const el = h(`<div class="de-pop ${className}" role="dialog"></div>`);
   if (typeof content === 'string') el.innerHTML = content; else el.append(content);
-  document.body.append(el);
+  // Over an open window (a modal dialog) it has to be inside it: anything outside is behind it and
+  // takes no clicks.
+  ([...document.querySelectorAll('dialog:modal')].pop() || document.body).append(el);
   place(el, anchor, align, offset);
   const prevFocus = document.activeElement;
   const onDown = (e) => { if (!el.contains(e.target) && !(anchor instanceof Element && anchor.contains(e.target))) closeMenus(); };

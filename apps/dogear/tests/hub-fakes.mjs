@@ -213,7 +213,8 @@ export function hubEnv() {
     STASH: { search: fakeSearch([{ kind: 'Bill', title: 'Bali travel insurance', text: '', url: 'https://stash.adrianlam.com/#/bills' }]) },
     SCOUT: { search: fakeSearch([{ kind: 'Page', title: 'Bali notes', text: 'Inbox', url: 'https://scout.adrianlam.com/books/inbox/page/bali-notes' }]) },
     PAWS: fakePaws(), KENNEL: fakeKennel(), DEPARTURES: fakeDepartures(), COLLAR: fakeCollar(), HOWL: fakeHowl(),
-    CHOW: Object.assign(fakeChow(), { search: fakeSearch([{ kind: 'Trip', title: 'Bali', text: '2027-01-02 to 2027-01-12', url }]) }),
+    PEDIGREE: { birthdays: async () => ({ home: null, people: [] }), people: async () => ({ people: [] }) },
+    CHOW: Object.assign(fakeChow(), { calendar: async () => ({ ok: true, trips: [], flights: [] }), search: fakeSearch([{ kind: 'Trip', title: 'Bali', text: '2027-01-02 to 2027-01-12', url }]) }),
     HOME: { async get() { return { date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date()), text: 'Two parcels on the way, one arriving today. Lemon chicken is on for dinner, and two pull requests are waiting for you.', at: new Date().toISOString() }; } },
   };
 }
