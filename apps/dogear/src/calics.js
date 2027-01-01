@@ -1,7 +1,7 @@
-// Subscribe links for Apple and Google Calendar: one private, read-only link per person
-// (https://dogear.adrianlam.com/cal/<token>.ics). The link is the only key, so Access lets
-// /cal/* through (a Bypass path) and the Worker checks the token: only its SHA-256 is kept,
-// "Reset" makes a new one (the old link stops at once). The feed shows what that person sees
+// Subscribe links for other calendar apps: private, read-only, one per app so each can be reset
+// or removed on its own (https://dogear.adrianlam.com/cal/<token>.ics). The link is the only key,
+// so Access lets /cal/* through (a Bypass path) and the Worker checks the token: only its SHA-256
+// is kept, "Reset" makes a new one (the old one stops at once). The feed shows what that person sees
 // in Dogear today: their calendars plus the layers shared with them, from a month back to a
 // year ahead, with repeats written out as separate events.
 import { json, error } from '../../../packages/kit/http.js';
@@ -22,27 +22,60 @@ function newToken() {
   return 'dgc_' + Array.from(crypto.getRandomValues(new Uint8Array(40)), (x) => abc[x % 62]).join('');
 }
 
+const LINK_MAX = 20; // per person
+const cleanName = (b) => String((b && b.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const show = (r) => ({ id: r.id, name: r.name, created_at: r.created_at, used_at: r.used_at });
+const withUrl = (link, token) => {
+  const url = `${ORIGIN}/cal/${token}.ics`;
+  return { link: show(link), url, webcal: url.replace(/^https:/, 'webcal:') };
+};
+async function body(req) { try { return await req.json(); } catch { return null; } }
+const mine = (env, a, id) => env.DB.prepare('SELECT * FROM cal_links WHERE id = ? AND user_id = ?').bind(id, a.user.id).first();
+const gone = () => error(404, 'not_found', 'No such link');
+
 export const feedRoutes = {
-  'GET /api/v1/calendar/feed': async (req, env, ctx) => {
+  'GET /api/v1/calendar/links': async (req, env, ctx) => {
     const a = await access(env, ctx);
-    const row = await env.DB.prepare('SELECT created_at, used_at FROM cal_feeds WHERE user_id = ?').bind(a.user.id).first();
-    return json({ feed: row ? { created_at: row.created_at, used_at: row.used_at } : null });
+    const { results } = await env.DB.prepare(`SELECT id, name, created_at, used_at FROM cal_links WHERE user_id = ? ORDER BY created_at LIMIT ${LINK_MAX}`).bind(a.user.id).all();
+    return json({ links: results });
   },
-  // A new link (replacing any old one). The address is shown once; only its hash is kept.
-  'POST /api/v1/calendar/feed': async (req, env, ctx) => {
+  // { name }: a link for one app. The address is shown once; only its hash is kept.
+  'POST /api/v1/calendar/links': async (req, env, ctx) => {
     const a = await access(env, ctx);
+    const name = cleanName(await body(req));
+    if (!name) return error(400, 'bad_request', 'Say which app the link is for');
+    const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM cal_links WHERE user_id = ?').bind(a.user.id).first();
+    if (n >= LINK_MAX) return error(409, 'too_many_links', `You can have up to ${LINK_MAX} links. Remove one first.`);
+    const token = newToken();
+    const email = a.user.owner ? null : String(a.user.email || '').toLowerCase() || null;
+    const link = { id: crypto.randomUUID(), name, created_at: Date.now(), used_at: null };
+    await env.DB.prepare('INSERT INTO cal_links (id, user_id, email, name, token_hash, created_at, used_at) VALUES (?, ?, ?, ?, ?, ?, NULL)')
+      .bind(link.id, a.user.id, email, name, await sha256(token), link.created_at).run();
+    return json(withUrl(link, token), { status: 201 });
+  },
+  'PATCH /api/v1/calendar/links/:id': async (req, env, ctx, { id }) => {
+    const a = await access(env, ctx);
+    const name = cleanName(await body(req));
+    if (!name) return error(400, 'bad_request', 'A link needs a name');
+    const link = await mine(env, a, id);
+    if (!link) return gone();
+    await env.DB.prepare('UPDATE cal_links SET name = ? WHERE id = ?').bind(name, id).run();
+    return json({ link: show({ ...link, name }) });
+  },
+  // A new address for this link only: its old one stops at once, the other links carry on.
+  'POST /api/v1/calendar/links/:id/reset': async (req, env, ctx, { id }) => {
+    const a = await access(env, ctx);
+    const link = await mine(env, a, id);
+    if (!link) return gone();
     const token = newToken();
     const t = Date.now();
-    const email = a.user.owner ? null : String(a.user.email || '').toLowerCase() || null;
-    await env.DB.prepare(`INSERT INTO cal_feeds (user_id, email, token_hash, created_at, used_at) VALUES (?, ?, ?, ?, NULL)
-      ON CONFLICT(user_id) DO UPDATE SET email = excluded.email, token_hash = excluded.token_hash, created_at = excluded.created_at, used_at = NULL`)
-      .bind(a.user.id, email, await sha256(token), t).run();
-    const url = `${ORIGIN}/cal/${token}.ics`;
-    return json({ url, webcal: url.replace(/^https:/, 'webcal:'), feed: { created_at: t, used_at: null } }, { status: 201 });
+    await env.DB.prepare('UPDATE cal_links SET token_hash = ?, created_at = ?, used_at = NULL WHERE id = ?').bind(await sha256(token), t, id).run();
+    return json(withUrl({ ...link, created_at: t, used_at: null }, token));
   },
-  'DELETE /api/v1/calendar/feed': async (req, env, ctx) => {
+  'DELETE /api/v1/calendar/links/:id': async (req, env, ctx, { id }) => {
     const a = await access(env, ctx);
-    await env.DB.prepare('DELETE FROM cal_feeds WHERE user_id = ?').bind(a.user.id).run();
+    if (!(await mine(env, a, id))) return gone();
+    await env.DB.prepare('DELETE FROM cal_links WHERE id = ?').bind(id).run();
     return json({ ok: true });
   },
 };
@@ -93,7 +126,7 @@ export function icsFor(items, { name = 'Dogear', now = Date.now() } = {}) {
 // GET /cal/<token>.ics (no sign-in: the token is the key).
 export async function serveFeed(request, env, ctx, token) {
   if (!TOKEN.test(token)) return error(404, 'not_found', 'No such calendar');
-  const row = await env.DB.prepare('SELECT user_id, email, used_at FROM cal_feeds WHERE token_hash = ?').bind(await sha256(token)).first();
+  const row = await env.DB.prepare('SELECT id, user_id, email, used_at FROM cal_links WHERE token_hash = ?').bind(await sha256(token)).first();
   if (!row) return error(404, 'not_found', 'No such calendar (the link may have been reset)');
   const inner = { ...(ctx || {}) };
   if (row.user_id !== 'owner') {
@@ -110,7 +143,7 @@ export async function serveFeed(request, env, ctx, token) {
   const r = await calendarRange(env, inner, addDays(today, -31), addDays(today, 365));
   const t = Date.now();
   if (!row.used_at || t - row.used_at > 3600e3) {
-    const p = env.DB.prepare('UPDATE cal_feeds SET used_at = ? WHERE user_id = ?').bind(t, row.user_id).run();
+    const p = env.DB.prepare('UPDATE cal_links SET used_at = ? WHERE id = ?').bind(t, row.id).run();
     if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p;
   }
   return new Response(icsFor(r.items, { name: r.user.owner ? 'Dogear' : 'Dogear (family)' }), {

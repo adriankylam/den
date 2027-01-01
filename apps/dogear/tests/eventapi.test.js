@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { freshEnv, client } from './helpers.js';
 import worker, { handle } from '../src/worker.js';
 import { eventFields } from '../src/eventapi.js';
-import { MIGRATIONS } from '../src/db.js';
 
 const ext = (env, key) => async (path, body, method = 'POST') => {
   const init = { method, headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' } };
@@ -72,7 +71,6 @@ test('keys made before scopes existed stay tasks keys', async () => {
   await client(env)('GET', '/api/v1/keys'); // runs every migration
   await env.DB.prepare(`INSERT INTO api_keys (id, name, hash, created_at) VALUES ('old', 'Old', 'h', 1)`).run();
   assert.equal((await env.DB.prepare(`SELECT scope FROM api_keys WHERE id = 'old'`).first()).scope, 'tasks');
-  assert.match(MIGRATIONS.at(-1)[0], /ALTER TABLE api_keys/);
 });
 
 test('background work is handed to the real waitUntil, which lives on the prototype', async () => {

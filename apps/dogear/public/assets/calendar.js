@@ -333,8 +333,9 @@ export function mountCalendar(el, { onClose } = {}) {
     d.addEventListener('close', () => { d.remove(); load(); });
     d.showModal();
     const box = $('.cl-set-body', d);
-    let feed = null; let settings = data.settings || null; let trips = null; let people = null;
-    try { feed = (await api('GET', '/api/v1/calendar/feed')).feed; } catch { feed = null; }
+    let links = []; let settings = data.settings || null; let trips = null; let people = null;
+    const loadLinks = async () => { try { links = (await api('GET', '/api/v1/calendar/links')).links; } catch { links = []; } };
+    await loadLinks();
     if (owner) {
       try { settings = (await api('GET', '/api/v1/calendar/settings')).settings; } catch { /* keep */ }
       api('GET', '/api/v1/calendar/trips').then((r) => { trips = r.trips; render(); }).catch((err) => { trips = { error: err.message }; render(); });
@@ -376,13 +377,26 @@ export function mountCalendar(el, { onClose } = {}) {
             <div class="cl-find"><input type="search" placeholder="Add someone from your tree" data-find aria-label="Find a person in Pedigree"><ul class="cl-found"></ul></div>`}
         </section>
         <section><h3>Parcels</h3><label class="cl-tog"><input type="checkbox" data-set="parcels.on"${settings.parcels.on ? ' checked' : ''}> Show expected delivery days from Paws (only you see these)</label></section>` : ''}
-        <section><h3>Subscribe in Apple or Google Calendar</h3>
-          <p class="muted small">A private, read-only link with what you see here. Anyone with the link can read it, so keep it to yourself. Reset makes a new one and stops the old one.</p>
-          <div class="cl-feed">${feed ? `<span class="small">Link made ${esc(new Date(feed.created_at).toLocaleDateString('en-AU'))}${feed.used_at ? `, last read ${esc(new Date(feed.used_at).toLocaleString('en-AU'))}` : ', not used yet'}.</span>
-            <button type="button" class="btn small" data-feed="new">Reset and show the link</button><button type="button" class="btn small danger" data-feed="del">Turn off</button>` : '<button type="button" class="btn small primary" data-feed="new">Make my link</button>'}</div>
+        <section><h3>Links for other apps</h3>
+          <p class="muted small">Show this calendar in Home Assistant, Tesserae, Outlook, or Apple or Google Calendar. Each app gets its own private, read-only link with what you see here, so resetting one leaves the others working. Anyone with a link can read it.</p>
+          <ul class="cl-cals">${links.map((l) => `<li><b>${esc(l.name)}</b>
+            <small class="muted">Made ${esc(new Date(l.created_at).toLocaleDateString('en-AU'))} · ${l.used_at ? `last read ${esc(new Date(l.used_at).toLocaleString('en-AU', { dateStyle: 'short', timeStyle: 'short' }))}` : 'not used yet'}</small>
+            <button type="button" class="btn small" data-feed="reset" data-id="${esc(l.id)}" aria-label="Reset the link for ${esc(l.name)}">Reset</button><button type="button" class="icon-btn tiny" data-feed="menu" data-id="${esc(l.id)}" aria-label="Change the link for ${esc(l.name)}">${ICONS.dots}</button></li>`).join('') || '<li class="muted small">No links yet.</li>'}</ul>
+          <button type="button" class="linkish" data-feed="new">＋ New link for an app</button>
           <div class="cl-feed-url" hidden></div></section>`;
     }
     render();
+    // The full address is shown only now: Dogear keeps just its hash.
+    async function showLink(r) {
+      await loadLinks();
+      render();
+      const out = $('.cl-feed-url', box);
+      out.hidden = false;
+      out.innerHTML = `<p class="small"><b>Link for ${esc(r.link.name)}</b>. Copy it now: it is shown only once.</p><input readonly value="${esc(r.url)}" aria-label="Link for ${esc(r.link.name)}"><div class="cl-feed-act"><button type="button" class="btn small" data-copy>Copy</button><a class="btn small" href="${esc(r.webcal)}">Open in Calendar</a></div>
+        <p class="muted small">On an iPhone: Settings › Calendar › Accounts › Add Account › Other › Add Subscribed Calendar, and paste it. In Google Calendar: Other calendars › ＋ › From URL.</p>`;
+      $('[data-copy]', out).onclick = async () => { try { await navigator.clipboard.writeText(r.url); toast('Copied'); } catch { $('input', out).select(); } };
+      out.scrollIntoView({ block: 'nearest' });
+    }
     const savePrefs = async () => {
       prefs.hidden = [...hidden];
       try { data.prefs = (await api('PUT', '/api/v1/calendar/prefs', prefs)).prefs; } catch (err) { toast(err.message || 'Could not save'); }
@@ -449,23 +463,26 @@ export function mountCalendar(el, { onClose } = {}) {
             try { await api('DELETE', `/api/v1/calendar/calendars/${c.id}`); await load(); render(); } catch (err) { toast(err.message || 'Could not delete'); }
           } } : null,
         ]);
-      } else if (t.dataset.feed === 'new') {
-        if (feed && !(await confirmDialog('Make a new link?', 'The old link stops working. Calendars subscribed to it need the new one.', { ok: 'Make a new link' }))) return;
+      } else if (t.dataset.feed) {
+        const l = links.find((x) => x.id === t.dataset.id);
         try {
-          const r = await api('POST', '/api/v1/calendar/feed');
-          feed = r.feed;
-          render();
-          const box2 = $('.cl-feed-url', box);
-          box2.hidden = false;
-          box2.innerHTML = `<input readonly value="${esc(r.url)}" aria-label="Subscribe link"><div class="cl-feed-act"><button type="button" class="btn small" data-copy>Copy</button><a class="btn small primary" href="${esc(r.webcal)}">Open in Calendar</a></div>
-            <p class="muted small">On an iPhone: Settings › Calendar › Accounts › Add Account › Other › Add Subscribed Calendar, and paste it. In Google Calendar: Other calendars › ＋ › From URL. Calendars refresh it every few hours.</p>`;
-          $('[data-copy]', box2).onclick = async () => { try { await navigator.clipboard.writeText(r.url); toast('Copied'); } catch { $('input', box2).select(); } };
+          if (t.dataset.feed === 'new') {
+            const name = await promptName('Which app is this link for?', links.length ? '' : 'Home Assistant');
+            if (name) await showLink(await api('POST', '/api/v1/calendar/links', { name }));
+          } else if (t.dataset.feed === 'reset') {
+            if (await confirmDialog(`Reset the link for ${l.name}?`, `${l.name} stops updating until you give it the new link. Your other links keep working.`, { ok: 'Reset' })) await showLink(await api('POST', `/api/v1/calendar/links/${l.id}/reset`));
+          } else {
+            const act = (fn) => async () => { try { await fn(); } catch (err) { toast(err.message || 'Could not change the link'); } };
+            menu(t, [
+              { heading: l.name },
+              { label: 'Rename', onClick: act(async () => { const name = await promptName('Rename link', l.name); if (name) { await api('PATCH', `/api/v1/calendar/links/${l.id}`, { name }); await loadLinks(); render(); } }) },
+              { label: 'Remove', danger: true, onClick: act(async () => {
+                if (!(await confirmDialog(`Remove the link for ${l.name}?`, `${l.name} stops updating. Your other links keep working.`, { ok: 'Remove', danger: true }))) return;
+                await api('DELETE', `/api/v1/calendar/links/${l.id}`); await loadLinks(); render();
+              }) },
+            ]);
+          }
         } catch (err) { toast(err.message || 'Could not make a link'); }
-      } else if (t.dataset.feed === 'del') {
-        if (!(await confirmDialog('Turn off the subscribe link?', 'Calendars subscribed to it stop updating.', { ok: 'Turn off', danger: true }))) return;
-        await api('DELETE', '/api/v1/calendar/feed');
-        feed = null;
-        render();
       }
     });
   }
