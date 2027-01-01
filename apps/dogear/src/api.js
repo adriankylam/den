@@ -13,6 +13,7 @@ import { alertRoutes } from './alerts.js';
 import { keyRoutes } from './keys.js';
 import { quickRoutes } from './taskapi.js';
 import { eventApiRoutes } from './eventapi.js';
+import { listApiRoutes } from './listapi.js';
 import { badgeRoutes } from './badge.js';
 import { vikunjaRoutes } from './vikunja.js';
 import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
@@ -212,6 +213,7 @@ export function makeApi() {
     ...taskRoutes,
     ...quickRoutes,
     ...eventApiRoutes,
+    ...listApiRoutes,
     ...badgeRoutes,
     ...keyRoutes,
     ...vikunjaRoutes,

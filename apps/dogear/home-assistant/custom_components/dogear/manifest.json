@@ -1,0 +1,12 @@
+{
+  "domain": "dogear",
+  "name": "Dogear",
+  "codeowners": ["@adriankylam"],
+  "config_flow": true,
+  "documentation": "https://github.com/adriankylam/den/tree/main/apps/dogear/home-assistant",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/adriankylam/den/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

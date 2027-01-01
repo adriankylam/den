@@ -204,14 +204,16 @@ export async function addTask(env, input, { tz = HOME_TZ, origin = null, now = D
 }
 
 // Ticks a task off. A repeating task moves to its next date instead (like in Dogear).
-export async function completeTask(env, id, { tz = HOME_TZ, origin = null, now = Date.now(), ctx = null, reopen = false } = {}) {
+export async function completeTask(env, id, { tz = HOME_TZ, origin = null, now = Date.now(), ctx = null, reopen = false, list = null } = {}) {
   if (!ID.test(String(id || ''))) return { err: [400, 'bad_request', 'That task id is not valid'] };
   const zone = validTz(tz);
   if (!zone) return { err: [400, 'bad_request', 'tz is not a time zone'] };
   const db = env.DB;
   const r = await db.prepare('SELECT * FROM tasks WHERE id = ?').bind(id).first();
   const M = await mine(env, ctx);
-  if (!r || !M.ids.includes(r.space_id) || (r.assignee && r.assignee !== M.a.user.id) || !M.a.can(r.space_id, 'editor')) return { err: [404, 'not_found', 'No such task'] };
+  // list: a key for one shared list (src/listapi.js) ticks off anyone's items, but only there.
+  const notMine = list ? r && r.project_id !== list : r && r.assignee && r.assignee !== M.a.user.id;
+  if (!r || !M.ids.includes(r.space_id) || notMine || !M.a.can(r.space_id, 'editor')) return { err: [404, 'not_found', 'No such task'] };
   const today = todayIn(zone, now);
   if (reopen) {
     r.done_at = null;

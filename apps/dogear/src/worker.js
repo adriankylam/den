@@ -75,7 +75,7 @@ export async function handle(request, env, ctx, { apiImpl = api } = {}) {
   // Phone and tablet apps: Access is bypassed for /api/app/*, so the device token is the sign-in.
   if (url.pathname.startsWith('/api/app/')) return handleApp(request, env, ctx, url, apiImpl);
   // Other apps (Shortcuts, Zapier, n8n, Home Assistant): Access is bypassed for /api/ext/*; an
-  // API key reaches only the tasks API or only adding calendar events, whichever it was made for.
+  // API key reaches only the tasks API, one list, or adding calendar events, whichever it was made for.
   if (url.pathname.startsWith('/api/ext/')) return handleExt(request, env, ctx, url, apiImpl);
 
   let who = await verifyAccess(request, env);
@@ -154,7 +154,7 @@ async function handleApp(request, env, ctx, url, apiImpl) {
   return res || error(404, 'not_found', 'Not found');
 }
 
-const EXT_PATH = /^\/api\/ext\/v1\/((?:tasks|projects)(?:\/.*)?|events)$/;
+const EXT_PATH = /^\/api\/ext\/v1\/((?:tasks|projects|list)(?:\/.*)?|events)$/;
 
 async function handleExt(request, env, ctx, url, apiImpl) {
   const m = EXT_PATH.exec(url.pathname);
@@ -165,14 +165,15 @@ async function handleExt(request, env, ctx, url, apiImpl) {
   if (fail) return fail;
   const key = await keyFromRequest(request, env, ctx);
   if (!key) return error(401, 'key_signin', 'Send a Dogear API key as "Authorization: Bearer dgk_..." (make one in Settings)');
-  if (key.scope !== (m[1] === 'events' ? 'calendar' : 'tasks')) {
-    return error(403, 'wrong_key', key.scope === 'calendar' ? 'This API key can only add calendar events' : 'This API key can only use tasks. Make one for the calendar in Settings.');
+  const need = m[1] === 'events' ? 'calendar' : /^list(\/|$)/.test(m[1]) ? 'list' : 'tasks';
+  if (key.scope !== need) {
+    return error(403, 'wrong_key', { calendar: 'This API key can only add calendar events', list: 'This API key can only use its one list', tasks: 'This API key can only use tasks. Make another kind in Settings.' }[key.scope]);
   }
   const slow = await limited(env.API_LIMIT, `ext:${key.id}`);
   if (slow) return slow;
   const inner = new URL(url);
   inner.pathname = `/api/v1/quick/${m[1]}`;
-  const res = await apiImpl(new Request(inner, request), env, { ...ctx, who: `key:${key.id}` });
+  const res = await apiImpl(new Request(inner, request), env, { ...ctx, who: `key:${key.id}`, listId: key.scope === 'list' ? key.list_id : null });
   return res || error(404, 'not_found', 'Not found');
 }
 
