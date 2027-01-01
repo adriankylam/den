@@ -37,6 +37,9 @@ test('repeats: weekly, monthly on the 31st, yearly on 29 Feb, until, count, skip
     ['2027-01-09', '2027-01-16', '2027-01-23', '2027-01-30']);
   assert.deepEqual(occurrences(ev({ repeat: { freq: 'weekly', interval: 2, days: [2, 4] }, skip: ['2027-01-21'] }), '2027-01-09', '2027-02-05'),
     ['2027-01-19', '2027-02-02', '2027-02-04']);
+  // Every second week on Monday and Sunday: the same Monday-to-Sunday week.
+  assert.deepEqual(occurrences(ev({ start_day: '2027-01-04', end_day: '2027-01-04', repeat: { freq: 'weekly', interval: 2, days: [0, 1], count: 4 } }), '2027-01-01', '2027-03-31'),
+    ['2027-01-04', '2027-01-10', '2027-01-18', '2027-01-24']);
   assert.deepEqual(occurrences(ev({ start_day: '2027-01-31', end_day: '2027-01-31', repeat: { freq: 'monthly', interval: 1 } }), '2027-01-01', '2027-05-31'),
     ['2027-01-31', '2027-03-31', '2027-05-31']);
   assert.deepEqual(occurrences(ev({ start_day: '2024-02-29', end_day: '2024-02-29', repeat: { freq: 'yearly', interval: 1 } }), '2025-01-01', '2028-12-31'), ['2028-02-29']);
@@ -269,4 +272,15 @@ test('week ahead: the Home card and the dashboard copy in HOME KV', async () => 
   const copy = JSON.parse(kv.get('cal:week'));
   assert.equal(copy.today, today);
   assert.ok(copy.updated);
+});
+
+test('"this and the ones after" on a repeat with a number of times keeps the total', async () => {
+  const call = client(freshEnv());
+  const calendar_id = (await call('GET', '/api/v1/calendar')).data.calendars[0].id;
+  const repeat = { freq: 'weekly', interval: 2, count: 5 };
+  const { event } = (await call('POST', '/api/v1/calendar/events', { calendar_id, title: 'Bins', start_day: '2027-01-06', repeat })).data;
+  const r = await call('PATCH', `/api/v1/calendar/events/${event.id}`, { title: 'Recycling', day: '2027-02-03', scope: 'following', repeat });
+  assert.equal(r.status, 200);
+  const items = (await call('GET', '/api/v1/calendar?from=2027-01-01&to=2027-04-30')).data.items.filter((x) => x.kind === 'event');
+  assert.deepEqual(items.map((x) => `${x.title} ${x.day}`), ['Bins 2027-01-06', 'Bins 2027-01-20', 'Recycling 2027-02-03', 'Recycling 2027-02-17', 'Recycling 2027-03-03']);
 });

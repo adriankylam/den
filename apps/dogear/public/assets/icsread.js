@@ -269,7 +269,7 @@ function simpleRepeat(e) {
   else if (rep.freq === 'weekly') {
     rep.days = by.length ? by.map((x) => WD.indexOf(x)) : [dow(s.day)];
     if (rep.days.includes(-1) || r.BYMONTH || !rep.days.includes(dow(s.day))) return null;
-    if (rep.interval > 1 && rep.days.length > 1) return null; // depends on the day a week starts
+    if (rep.interval > 1 && rep.days.length > 1 && (r.WKST || 'MO') !== 'MO') return null; // Dogear's weeks start on Monday
     rep.days.sort();
   } else if (rep.freq === 'monthly') { if (by.length || r.BYMONTH || !same('BYMONTHDAY', d)) return null; }
   else if (rep.freq === 'yearly') { if (by.length || !same('BYMONTH', m) || !same('BYMONTHDAY', d)) return null; }

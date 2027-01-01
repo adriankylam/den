@@ -558,7 +558,10 @@ export const calendarRoutes = {
       if (scope === 'following') {
         if (b.day === ev.start_day) { /* same as the whole series */ } else {
           const rep = parse(ev.repeat, {});
-          const next = cleanEvent({ ...changes, start_day: changes.start_day || b.day, end_day: changes.end_day || addDays(b.day, len), repeat: 'repeat' in changes ? changes.repeat : { ...rep, count: undefined }, skip: parse(ev.skip, []).filter((d) => d >= b.day) }, ev);
+          // "10 times": the new series gets the times that are left.
+          const left = rep.count ? rep.count - occurrences({ ...ev, skip: '[]' }, ev.start_day, addDays(b.day, -1)).length : undefined;
+          const repeat = 'repeat' in changes ? changes.repeat && { ...changes.repeat, ...(rep.count && Number(changes.repeat.count) === rep.count ? { count: left } : {}) } : { ...rep, count: left };
+          const next = cleanEvent({ ...changes, start_day: changes.start_day || b.day, end_day: changes.end_day || addDays(b.day, len), repeat, skip: parse(ev.skip, []).filter((d) => d >= b.day) }, ev);
           if (next.err) return error(400, 'bad_request', next.err);
           const ended = cleanEvent({ repeat: { ...rep, until: addDays(b.day, -1), count: undefined }, skip: parse(ev.skip, []).filter((d) => d < b.day) }, ev);
           if (ended.err) return error(400, 'bad_request', ended.err);

@@ -39,6 +39,14 @@ const weekStart = (day) => addDays(day, -((dow(day) + 6) % 7)); // Monday
 const monthStart = (day) => `${day.slice(0, 7)}-01`;
 // The weeks a month touches: 4 (February 2027) to 6.
 const weeksOf = (day) => { const [y, m] = day.split('-').map(Number); return Math.ceil(((dow(monthStart(day)) + 6) % 7 + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7); };
+// The form's choice for a repeat ({ freq, interval }), and back again.
+const repeatKind = (r) => (!r ? '' : (r.interval || 1) === 1 ? r.freq : r.freq === 'weekly' && r.interval === 2 ? 'fortnight' : 'custom');
+const repeatOf = (f) => {
+  const k = f.freq.value;
+  if (!k) return null;
+  if (k === 'fortnight') return { freq: 'weekly', interval: 2 };
+  return k === 'custom' ? { freq: f.unit.value, interval: Number(f.interval.value) || 1 } : { freq: k, interval: 1 };
+};
 const stamp = (ms) => (ms ? new Date(ms).toLocaleString('en-AU', { dateStyle: 'short', timeStyle: 'short' }) : 'never');
 const colorOf = (x) => (x.kind === 'event' ? COLORS[x.color] || COLORS.blue : (KIND[x.kind] || {}).color || '#64748b');
 
@@ -236,10 +244,11 @@ export function mountCalendar(el, { onClose } = {}) {
         <div class="cl-row2"><span class="muted small">to</span><input type="date" name="end_day" value="${esc(ev ? ev.end_day : start)}"><input type="time" name="end_time" value="${esc(ev && ev.end_time || '')}" step="300"></div>
       </div></div>
       <div class="cl-f"><span>Repeats</span><div>
-        <select name="freq"><option value="">Doesn't repeat</option>${['daily', 'weekly', 'monthly', 'yearly'].map((f) => `<option value="${f}"${rep && rep.freq === f ? ' selected' : ''}>Every ${f === 'daily' ? 'day' : f.replace('ly', '')}</option>`).join('')}</select>
-        <div class="cl-days" ${rep && rep.freq === 'weekly' ? '' : 'hidden'}>${[1, 2, 3, 4, 5, 6, 0].map((n) => `<label><input type="checkbox" name="wd" value="${n}"${rep && rep.days ? (rep.days.includes(n) ? ' checked' : '') : n === dow(start) ? ' checked' : ''}><span>${DAYS[n].slice(0, 2)}</span></label>`).join('')}</div>
-        <div class="cl-until" ${rep ? '' : 'hidden'}><select name="ends"><option value="">Forever</option><option value="date"${rep && rep.until ? ' selected' : ''}>Until a date</option>${terms.map((t) => `<option value="term:${t.end}">Until end of Term ${t.term} (${esc(fmt(t.end, { day: 'numeric', month: 'short' }))})</option>`).join('')}</select>
-          <input type="date" name="until" value="${esc(rep && rep.until || '')}" ${rep && rep.until ? '' : 'hidden'}></div>
+        <select name="freq">${[['', "Doesn't repeat"], ['daily', 'Every day'], ['weekly', 'Every week'], ['fortnight', 'Every fortnight'], ['monthly', 'Every month'], ['yearly', 'Every year'], ['custom', 'Custom…']].map(([v, n]) => `<option value="${v}"${v === repeatKind(rep) ? ' selected' : ''}>${n}</option>`).join('')}</select>
+        <div class="cl-every" hidden><span>Every</span><input type="number" name="interval" min="1" max="99" inputmode="numeric" value="${rep && rep.interval > 1 ? rep.interval : 3}" aria-label="How many"><select name="unit" aria-label="Days, weeks, months or years">${[['daily', 'days'], ['weekly', 'weeks'], ['monthly', 'months'], ['yearly', 'years']].map(([v, n]) => `<option value="${v}"${v === (rep ? rep.freq : 'weekly') ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div class="cl-days" hidden>${[1, 2, 3, 4, 5, 6, 0].map((n) => `<label><input type="checkbox" name="wd" value="${n}"${rep && rep.days ? (rep.days.includes(n) ? ' checked' : '') : n === dow(start) ? ' checked' : ''}><span>${DAYS[n].slice(0, 2)}</span></label>`).join('')}</div>
+        <div class="cl-until" ${rep ? '' : 'hidden'}><select name="ends"><option value="">Forever</option><option value="date"${rep && rep.until ? ' selected' : ''}>Until a date</option><option value="count"${rep && rep.count ? ' selected' : ''}>After a number of times</option>${terms.map((t) => `<option value="term:${t.end}">Until end of Term ${t.term} (${esc(fmt(t.end, { day: 'numeric', month: 'short' }))})</option>`).join('')}</select>
+          <input type="date" name="until" value="${esc(rep && rep.until || '')}" hidden><input type="number" name="count" min="1" max="999" inputmode="numeric" value="${rep && rep.count || 10}" aria-label="How many times" hidden></div>
       </div></div>
       <label class="cl-f"><span>Where</span><input name="place" maxlength="200" value="${esc(ev ? ev.place : '')}" placeholder="Optional"></label>
       <label class="cl-f"><span>Who</span><input name="people" maxlength="400" value="${esc(ev ? (ev.people || []).join(', ') : '')}" placeholder="Names, with commas"></label>
@@ -252,10 +261,15 @@ export function mountCalendar(el, { onClose } = {}) {
     const sync = () => {
       const all = f.all_day.checked;
       $$('input[type=time]', f).forEach((i) => { i.hidden = all; });
-      const freq = f.freq.value;
-      $('.cl-days', f).hidden = freq !== 'weekly';
-      $('.cl-until', f).hidden = !freq;
+      const r = repeatOf(f);
+      $('.cl-every', f).hidden = f.freq.value !== 'custom';
+      $('.cl-days', f).hidden = !r || r.freq !== 'weekly';
+      $('.cl-until', f).hidden = !r;
       f.until.hidden = f.ends.value !== 'date';
+      f.count.hidden = f.ends.value !== 'count';
+      // A hidden number that is out of range would stop the form from saving.
+      f.interval.disabled = f.freq.value !== 'custom';
+      f.count.disabled = !r || f.ends.value !== 'count';
       if (f.end_day.value < f.start_day.value) f.end_day.value = f.start_day.value;
     };
     f.addEventListener('change', sync);
@@ -273,13 +287,13 @@ export function mountCalendar(el, { onClose } = {}) {
     };
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const freq = f.freq.value;
+      const repeat = repeatOf(f);
       const until = f.ends.value === 'date' ? f.until.value : f.ends.value.startsWith('term:') ? f.ends.value.slice(5) : null;
       const out = {
         calendar_id: f.calendar_id.value, title: f.title.value.trim(), all_day: f.all_day.checked,
         start_day: f.start_day.value, end_day: f.end_day.value || f.start_day.value,
         start_time: f.all_day.checked ? null : f.start_time.value || null, end_time: f.all_day.checked ? null : f.end_time.value || null,
-        repeat: freq ? { freq, interval: 1, ...(freq === 'weekly' ? { days: $$('input[name=wd]:checked', f).map((i) => Number(i.value)) } : {}), ...(until ? { until } : {}) } : null,
+        repeat: repeat && { ...repeat, ...(repeat.freq === 'weekly' ? { days: $$('input[name=wd]:checked', f).map((i) => Number(i.value)) } : {}), ...(until ? { until } : {}), ...(f.ends.value === 'count' ? { count: Number(f.count.value) } : {}) },
         place: f.place.value.trim(), people: f.people.value.split(',').map((s) => s.trim()).filter(Boolean), notes: f.notes.value,
       };
       if (owner && mine) out.reminders = $$('input[name=rem]:checked', f).map((i) => Number(i.value));

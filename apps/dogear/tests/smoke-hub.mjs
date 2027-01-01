@@ -152,6 +152,28 @@ await t.step('Calendar: follow another calendar, import a file and undo it', asy
   await page.click('[data-view="month"]');
   globalThis.fetch = real;
 });
+await t.step('Calendar: an event every fortnight, then every 3 weeks', async () => {
+  const saved = async () => (await page.evaluate(() => fetch('/api/v1/calendar', { headers: { 'x-dogear': '1' } }).then((r) => r.json()))).items.find((x) => x.title === 'Bins');
+  await page.click('[data-cal="new"]');
+  await page.fill('.cl-edit [name="title"]', 'Bins');
+  await page.selectOption('.cl-edit [name="freq"]', 'fortnight');
+  await page.click('.cl-edit .btn.primary');
+  await gone(page, '.cl-edit');
+  let r = (await saved()).repeat;
+  if (r.freq !== 'weekly' || r.interval !== 2) throw new Error(JSON.stringify(r));
+  await page.locator('.cl-chip', { hasText: 'Bins' }).first().click();
+  if (await page.inputValue('.cl-edit [name="freq"]') !== 'fortnight') throw new Error('the form forgot the fortnight');
+  await page.selectOption('.cl-edit [name="freq"]', 'custom');
+  await page.fill('.cl-edit [name="interval"]', '3');
+  await page.selectOption('.cl-edit [name="ends"]', 'count');
+  await page.fill('.cl-edit [name="count"]', '6');
+  await t.shot(page, 'calendar-repeat');
+  await page.click('.cl-edit .btn.primary');
+  await page.locator('.cl-scope [value="all"]').click();
+  await gone(page, '.cl-edit');
+  r = (await saved()).repeat;
+  if (r.interval !== 3 || r.count !== 6) throw new Error(JSON.stringify(r));
+});
 await t.step('Calendar settings: a link for an app, and its menu takes clicks', async () => {
   await page.click('[data-cal="settings"]');
   await page.click('[data-feed="new"]');

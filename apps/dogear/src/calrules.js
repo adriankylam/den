@@ -102,11 +102,12 @@ export function occurrences(ev, from, to) {
       const d = addDays(ev.start_day, i * step);
       if (d > until || !take(d)) break;
     } else if (rep.freq === 'weekly') {
-      const weekStart = addDays(ev.start_day, i * 7 * step - weekday(ev.start_day));
+      // Weeks run Monday to Sunday, which matters for every second week on several days.
+      const weekStart = addDays(ev.start_day, i * 7 * step - ((weekday(ev.start_day) + 6) % 7));
       if (weekStart > until) break;
       let stop = false;
-      for (const wd of rep.days || [weekday(ev.start_day)]) {
-        const d = addDays(weekStart, wd);
+      for (const offset of (rep.days || [weekday(ev.start_day)]).map((wd) => (wd + 6) % 7).sort()) {
+        const d = addDays(weekStart, offset);
         if (d < ev.start_day) continue;
         if (d > until || !take(d)) { stop = true; break; }
       }
