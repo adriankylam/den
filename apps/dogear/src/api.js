@@ -20,6 +20,7 @@ import { access, inSpaces } from './roles.js';
 import { spaceRoutes } from './spaces.js';
 import { calendarRoutes } from './calendar.js';
 import { feedRoutes } from './calics.js';
+import { followRoutes } from './calfollow.js';
 
 export const LIMITS = {
   pages: 20000,                    // pages and database rows together
@@ -205,6 +206,7 @@ export function makeApi() {
     ...alertRoutes,
     ...spaceRoutes,
     ...feedRoutes,
+    ...followRoutes,
     ...calendarRoutes,
     ...deviceRoutes,
     ...taskRoutes,

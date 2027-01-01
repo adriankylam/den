@@ -120,6 +120,38 @@ await t.step('Calendar: a month shows only its own weeks', async () => {
   }
   await page.click('[data-cal="today"]');
 });
+await t.step('Calendar: follow another calendar, import a file and undo it', async () => {
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const ics = (name, uid, title, n) => `BEGIN:VCALENDAR\r\nX-WR-CALNAME:${name}\r\nBEGIN:VEVENT\r\nUID:${uid}\r\nDTSTART;VALUE=DATE:${day(n)}\r\nSUMMARY:${title}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u, o) => (String(u).startsWith('https://school.example/') ? new Response(String(u).endsWith('.ics') ? ics('School', 's1', 'Sports day', 2) : '<html>') : real(u, o));
+  await page.click('[data-cal="settings"]');
+  await page.click('[data-bring="follow"]');
+  await page.fill('.cl-follow [name="url"]', 'https://school.example/page');
+  await page.click('.cl-follow .btn.primary');
+  await has(page, '.cl-follow .cl-bad', 'opens a web page');
+  await page.fill('.cl-follow [name="url"]', 'webcal://school.example/a.ics');
+  await t.shot(page, 'calendar-follow');
+  await page.click('.cl-follow .btn.primary');
+  await gone(page, '.cl-follow');
+  await has(page, '.cl-set-body', 'School');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-bring="file"]')]);
+  await chooser.setFiles({ name: 'club.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics('Club', 'c1', 'Club night', 3)) });
+  await has(page, '.cl-import', 'Club night');
+  if (await page.locator('.cl-imp-list li').count() !== 1) throw new Error('the import preview repeats an event');
+  await t.shot(page, 'calendar-import');
+  await page.click('.cl-import .btn.primary');
+  await has(page, '.cl-import', 'Added 1 event.');
+  await page.click('.cl-import [data-cancel]');
+  await gone(page, '.cl-import');
+  await t.shot(page, 'calendar-settings');
+  await page.keyboard.press('Escape');
+  await page.click('[data-view="agenda"]');
+  await has(page, '.cl-body', 'Sports day');
+  if ((await page.locator('.cl-body').textContent()).includes('Club night')) throw new Error('the import was not undone');
+  await page.click('[data-view="month"]');
+  globalThis.fetch = real;
+});
 await t.step('Calendar settings: a link for an app, and its menu takes clicks', async () => {
   await page.click('[data-cal="settings"]');
   await page.click('[data-feed="new"]');
