@@ -65,7 +65,7 @@ export function mountBooks(el) {
   let filter = '';
   const year = todayIso().slice(0, 4);
   try { data = JSON.parse(localStorage.getItem('dogear:books') || 'null'); } catch { /* none */ }
-  el.innerHTML = `<div class="de-pagebar hb-pagebar"><button type="button" class="icon-btn de-menu-btn" data-act="side" aria-label="Show the sidebar">${ICONS.menu}</button><nav class="de-crumbs"><span class="de-crumb">📚 Bookshelf</span></nav></div><div class="bk-page"></div>`;
+  el.innerHTML = `<div class="de-pagebar hb-pagebar"><button type="button" class="icon-btn de-menu-btn" data-act="side" aria-label="Show the sidebar">${ICONS.menu}</button><nav class="de-crumbs"><span class="de-crumb">${ICONS.books}<span>Bookshelf</span></span></nav></div><div class="bk-page"></div>`;
   const page = $('.bk-page', el);
 
   const save = () => { try { localStorage.setItem('dogear:books', JSON.stringify(data)); } catch { /* full */ } };

@@ -165,7 +165,7 @@ export function setAlertBadge(n) {
 function hubNav() {
   if (!store.isOwner) {
     return `<section class="de-sec"><ul class="de-side-links de-hub-nav">
-      <li><a href="#/calendar" data-nav="calendar"><span class="hb-nav-ic" aria-hidden="true">📅</span><span>Calendar</span></a></li>
+      <li><a href="#/calendar" data-nav="calendar">${ICONS.calendar}<span>Calendar</span></a></li>
       ${howlKnown ? `<li><a href="#/alerts" data-nav="alerts"><span class="hb-nav-ic">${HUB_ICONS.bell}</span><span>Alerts</span><span class="hw-badge" hidden></span></a></li>` : ''}
     </ul></section>`;
   }
@@ -173,8 +173,8 @@ function hubNav() {
       <li><a href="#/home" data-nav="home">${ICONS.home}<span>Home</span></a></li>
       <li><a href="#/feeds" data-nav="feeds"><span class="hb-nav-ic">${HUB_ICONS.feeds}</span><span>Feeds</span></a></li>
       <li><a href="#/shop" data-nav="shop"><span class="hb-nav-ic">${HUB_ICONS.cart}</span><span>Shopping</span></a></li>
-      <li><a href="#/calendar" data-nav="calendar"><span class="hb-nav-ic" aria-hidden="true">📅</span><span>Calendar</span></a></li>
-      <li><a href="#/books" data-nav="books"><span class="hb-nav-ic" aria-hidden="true">📚</span><span>Bookshelf</span></a></li>
+      <li><a href="#/calendar" data-nav="calendar">${ICONS.calendar}<span>Calendar</span></a></li>
+      <li><a href="#/books" data-nav="books">${ICONS.books}<span>Bookshelf</span></a></li>
       <li><a href="#/alerts" data-nav="alerts"><span class="hb-nav-ic">${HUB_ICONS.bell}</span><span>Alerts</span><span class="hw-badge" hidden></span></a></li>
     </ul></section>`;
 }
