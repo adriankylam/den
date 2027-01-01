@@ -5,6 +5,7 @@
 //   birthdays          Pedigree (PEDIGREE binding, PedigreeCalendar): immediate family of the
 //                      tree's home person plus people picked one by one, living people only
 //   parcels            Paws (PAWS binding, GET /parcels/summary), the owner's own view only
+//   other calendars    followed by their iCal link (src/calfollow.js), view-only
 //   holidays, terms    src/holidays.js (Victoria), each person turns them on or off
 // The owner chooses which calendar trips and birthdays go on (that calendar's people see them;
 // "just me" when none) in meta key 'calendar'. Reminders: src/calclock.js. Subscribe links:
@@ -13,6 +14,7 @@ import { json, error } from '../../../packages/kit/http.js';
 import { access } from './roles.js';
 import { cleanEvent, occurrences, occurrence, nextReminder, localDay, validDay, dayDiff, zoned, COLORS, LIMITS, TZ } from './calrules.js';
 import { holidaysBetween, termsBetween, addDays } from './holidays.js';
+import { followedRange } from './calfollow.js';
 
 export const ORIGIN = 'https://dogear.adrianlam.com';
 const CAL_ID = /^[A-Za-z0-9_-]{8,40}$/;
@@ -235,6 +237,8 @@ export async function calendarRange(env, ctx, from, to, { layers = true } = {}) 
       });
     }
   }
+  const followed = await followedRange(env, ctx, a, from, to);
+  items.push(...followed.items);
   // A layer is seen by whoever can see the calendar it is put on (only the owner when none).
   const sees = (calId) => (calId ? byId.has(calId) : owner);
   const errors = [];
@@ -264,7 +268,7 @@ export async function calendarRange(env, ctx, from, to, { layers = true } = {}) 
   visible.sort((x, y) => x.day.localeCompare(y.day) || (y.all_day ? 1 : 0) - (x.all_day ? 1 : 0) || String(x.start_time || '').localeCompare(String(y.start_time || '')) || x.title.localeCompare(y.title));
   return {
     from, to, today: localDay(), user: { id: a.user.id, owner, name: a.user.name || (owner ? 'Adrian' : '') },
-    calendars: cals, spaces: a.spaces.filter((s) => a.can(s.id, 'editor')).map((s) => ({ id: s.id, name: s.name, kind: s.kind })),
+    calendars: cals, follows: followed.follows, spaces: a.spaces.filter((s) => a.can(s.id, 'editor')).map((s) => ({ id: s.id, name: s.name, kind: s.kind })),
     items: visible, errors, prefs, terms: terms.map(({ year, term, start, end }) => ({ year, term, start, end })),
     layers: {
       trips: { on: settings.trips.on, calendar: settings.trips.calendar, visible: sees(settings.trips.calendar) },
@@ -377,7 +381,56 @@ export async function createEvent(env, ctx, a, calId, e) {
   return oneEvent(env, a, id);
 }
 
+// Adds many events at once (a file the page has read: public/assets/icsread.js). Each has a key
+// from the file, and its id is made from that, so importing the same file again adds only what
+// is missing. One statement whatever the number of events. -> the ids added
+async function importEvents(env, a, calId, list) {
+  const t = Date.now();
+  const rows = [];
+  for (const { key, e } of list) {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${calId}|${key}`));
+    rows.push({ ...e, id: `im-${[...new Uint8Array(hash)].slice(0, 15).map((x) => x.toString(16).padStart(2, '0')).join('')}`, last_day: lastDay(e) });
+  }
+  const cols = ['id', 'title', 'notes', 'place', 'all_day', 'start_day', 'end_day', 'start_time', 'end_time', 'repeat', 'last_day', 'skip', 'people', 'reminders'];
+  const { results } = await env.DB.prepare(`INSERT INTO events (${cols.join(', ')}, calendar_id, created_by, created_at, updated_at)
+    SELECT ${cols.map((c) => `json_extract(value, '$.${c}')`).join(', ')}, ?, ?, ?, ? FROM json_each(?) WHERE true
+    ON CONFLICT(id) DO NOTHING RETURNING id`).bind(calId, a.user.id, t, t, JSON.stringify(rows)).all();
+  return results.map((r) => r.id);
+}
+const IMPORT_MAX = 100; // events in one request; the page sends a long file in parts
+
 export const calendarRoutes = {
+  // { calendar_id, events: [{ key, ...an event }] } -> { added: [ids], already, skipped }
+  'POST /api/v1/calendar/import': async (req, env, ctx) => {
+    const a = await access(env, ctx);
+    const b = await body(req);
+    const { c, err } = await calendarFor(env, a, b && b.calendar_id, 'editor');
+    if (err) return err;
+    if (!Array.isArray(b.events) || !b.events.length || b.events.length > IMPORT_MAX) return error(400, 'bad_request', `Send 1 to ${IMPORT_MAX} events`);
+    const good = new Map(); let skipped = 0;
+    for (const x of b.events) {
+      const r = cleanEvent(x);
+      if (r.err || !x.key || good.has(String(x.key))) { skipped++; continue; }
+      r.e.reminders = '[]';
+      good.set(String(x.key), { key: String(x.key), e: r.e });
+    }
+    const added = good.size ? await importEvents(env, a, c.id, [...good.values()]) : [];
+    if (b.last !== false) refreshWeek(env, ctx, a);
+    return json({ added, already: good.size - added.length, skipped });
+  },
+
+  // Takes an import back: { calendar_id, ids } from above.
+  'POST /api/v1/calendar/import/undo': async (req, env, ctx) => {
+    const a = await access(env, ctx);
+    const b = await body(req);
+    const { c, err } = await calendarFor(env, a, b && b.calendar_id, 'editor');
+    if (err) return err;
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter((x) => /^im-[0-9a-f]{30}$/.test(x)).slice(0, 5000);
+    const r = await env.DB.prepare('DELETE FROM events WHERE calendar_id = ? AND created_by = ? AND id IN (SELECT value FROM json_each(?))').bind(c.id, a.user.id, JSON.stringify(ids)).run();
+    done(env, ctx, a);
+    return json({ removed: r.meta.changes });
+  },
+
   // ?from=&to= (at most 120 days) -> everything this person can see.
   'GET /api/v1/calendar': async (req, env, ctx, p, url) => {
     const r = rangeOf(url);

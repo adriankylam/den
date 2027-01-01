@@ -2,11 +2,13 @@
 // the event editor (repeats, who, where, reminders), and the calendar settings: calendars and
 // who sees them (each calendar lives in a space, so sharing is the space's), trips from Satchel,
 // birthdays from Pedigree (immediate family plus picked people), parcels from Paws, Victorian
-// holidays and school terms, and the subscribe link for Apple or Google Calendar.
+// holidays and school terms, other calendars followed by their link, importing an .ics file
+// (read here by icsread.js), and the subscribe links for other apps.
 // Its styles are in calendar.css, loaded the first time the page opens.
 import { esc } from '/share/render.js';
 import { api } from './store.js';
 import { $, $$, h, ICONS, toast, confirmDialog, menu } from './ui.js';
+import { readIcs, importIcs } from './icsread.js';
 
 const IN_APP = document.documentElement.dataset.shell === 'ios';
 const TZ = 'Australia/Melbourne';
@@ -37,6 +39,7 @@ const weekStart = (day) => addDays(day, -((dow(day) + 6) % 7)); // Monday
 const monthStart = (day) => `${day.slice(0, 7)}-01`;
 // The weeks a month touches: 4 (February 2027) to 6.
 const weeksOf = (day) => { const [y, m] = day.split('-').map(Number); return Math.ceil(((dow(monthStart(day)) + 6) % 7 + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7); };
+const stamp = (ms) => (ms ? new Date(ms).toLocaleString('en-AU', { dateStyle: 'short', timeStyle: 'short' }) : 'never');
 const colorOf = (x) => (x.kind === 'event' ? COLORS[x.color] || COLORS.blue : (KIND[x.kind] || {}).color || '#64748b');
 
 // An item as a small coloured line (month and week views) or a row (agenda).
@@ -52,7 +55,7 @@ function chip(x, { day } = {}) {
 function row(x) {
   const k = KIND[x.kind];
   const when = x.all_day || !x.start_time ? (x.end > x.day ? `Until ${dayLabel(x.end)}` : 'All day') : `${timeLabel(x.start_time)}${x.end_time ? ` – ${timeLabel(x.end_time)}` : ''}`;
-  const sub = [x.place, x.people && x.people.length ? x.people.join(', ') : '', x.sub, k && k.app ? `from ${k.app}` : '', x.kind === 'holiday' ? 'Public holiday' : ''].filter(Boolean).join(' · ');
+  const sub = [x.place, x.people && x.people.length ? x.people.join(', ') : '', x.sub, x.from ? `from ${x.from}` : '', k && k.app ? `from ${k.app}` : '', x.kind === 'holiday' ? 'Public holiday' : ''].filter(Boolean).join(' · ');
   return `<button type="button" class="cl-row" style="--c:${colorOf(x)}" data-item="${esc(x.id)}"><span class="cl-when">${esc(when)}</span><span class="cl-bar"></span>
     <span class="cl-what"><b>${k && k.icon ? `${k.icon} ` : ''}${esc(x.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
 }
@@ -308,7 +311,7 @@ export function mountCalendar(el, { onClose } = {}) {
     const d = h(`<dialog class="de-dialog cl-info"><form method="dialog"><h2>${esc(ev.title)}</h2>
       <p>${esc(ev.end > ev.day ? `${dayLabel(ev.day)} to ${dayLabel(ev.end)}` : `${fmt(ev.day, { weekday: 'long', day: 'numeric', month: 'long' })}${ev.start_time ? `, ${timeLabel(ev.start_time)}${ev.end_time ? ` – ${timeLabel(ev.end_time)}` : ''}` : ''}`)}</p>
       ${ev.place ? `<p>${esc(ev.place)}</p>` : ''}${ev.people && ev.people.length ? `<p>With ${esc(ev.people.join(', '))}</p>` : ''}${ev.notes ? `<p class="cl-notes">${esc(ev.notes)}</p>` : ''}
-      <p class="muted small">You can look at this calendar but not change it.</p>
+      <p class="muted small">${ev.from ? `From ${esc(ev.from)}. Change it there.` : 'You can look at this calendar but not change it.'}</p>
       <div class="de-dialog-actions"><button class="btn primary" value="ok">Close</button></div></form></dialog>`);
     document.body.append(d);
     d.addEventListener('close', () => d.remove());
@@ -354,8 +357,13 @@ export function mountCalendar(el, { onClose } = {}) {
         <section><h3>Calendars</h3><ul class="cl-cals">${cals.map((c) => `<li><label><input type="checkbox" data-show="${esc(c.id)}"${hidden.has(c.id) ? '' : ' checked'}><span class="cl-sw" style="--c:${COLORS[c.color] || COLORS.blue}"></span><b>${esc(c.name)}</b></label>
           <small class="muted">${c.shared ? `${esc(c.space_name)} · shared` : 'Private · only you'} · ${esc(c.role)}</small>
           ${c.role === 'owner' || c.role === 'editor' ? `<button type="button" class="icon-btn tiny" data-calmenu="${esc(c.id)}" aria-label="Change ${esc(c.name)}">${ICONS.dots}</button>` : ''}</li>`).join('')}</ul>
-          <button type="button" class="linkish" data-newcal>＋ New calendar</button>
+          <button type="button" class="btn small" data-newcal>＋ New calendar</button>
           <p class="muted small">A calendar in a shared space (such as Family) is seen by that space's people, with their role there. Invite people from the space's Share menu in the sidebar.</p></section>
+        <section><h3>From other calendars</h3>${(data.follows || []).length ? `<ul class="cl-cals">${data.follows.map((f) => `<li><label><input type="checkbox" data-show="${esc(f.id)}"${hidden.has(f.id) ? '' : ' checked'}><span class="cl-sw" style="--c:${COLORS[f.color] || COLORS.blue}"></span><b>${esc(f.name)}</b></label>
+          <small class="muted">${f.error ? `<span class="cl-bad">${esc(f.error)}</span>${f.read_at ? ` · showing the copy from ${esc(stamp(f.read_at))}` : ''}` : `${f.shared ? `${esc(f.space_name)} · shared` : 'Only you'} · read ${esc(stamp(f.read_at))}`}</small>
+          ${f.manage ? `<button type="button" class="icon-btn tiny" data-follow="${esc(f.id)}" aria-label="Change ${esc(f.name)}">${ICONS.dots}</button>` : ''}</li>`).join('')}</ul>` : ''}
+          <div class="cl-bring"><button type="button" class="btn small" data-bring="follow">Follow a calendar link</button><button type="button" class="btn small" data-bring="file">Import an .ics file</button></div>
+          <p class="muted small">Following keeps up with the other calendar, and you change its events there. Importing copies a file's events in once, and they become yours to change.</p></section>
         <section><h3>Show</h3>
           ${data.layers && data.layers.trips.visible ? `<label class="cl-tog"><input type="checkbox" data-show="layer:trips"${hidden.has('layer:trips') ? '' : ' checked'}> 🧳 Trips from Satchel</label>` : ''}
           ${data.layers && data.layers.birthdays.visible ? `<label class="cl-tog"><input type="checkbox" data-show="layer:birthdays"${hidden.has('layer:birthdays') ? '' : ' checked'}> 🎂 Birthdays from Pedigree</label>` : ''}
@@ -384,7 +392,7 @@ export function mountCalendar(el, { onClose } = {}) {
           <ul class="cl-cals">${links.map((l) => `<li><b>${esc(l.name)}</b>
             <small class="muted">Made ${esc(new Date(l.created_at).toLocaleDateString('en-AU'))} · ${l.used_at ? `last read ${esc(new Date(l.used_at).toLocaleString('en-AU', { dateStyle: 'short', timeStyle: 'short' }))}` : 'not used yet'}</small>
             <button type="button" class="btn small" data-feed="reset" data-id="${esc(l.id)}" aria-label="Reset the link for ${esc(l.name)}">Reset</button><button type="button" class="icon-btn tiny" data-feed="menu" data-id="${esc(l.id)}" aria-label="Change the link for ${esc(l.name)}">${ICONS.dots}</button></li>`).join('') || '<li class="muted small">No links yet.</li>'}</ul>
-          <button type="button" class="linkish" data-feed="new">＋ New link for an app</button>
+          <button type="button" class="btn small" data-feed="new">＋ New link for an app</button>
           <div class="cl-feed-url" hidden></div></section>`;
     }
     render();
@@ -436,7 +444,7 @@ export function mountCalendar(el, { onClose } = {}) {
       }
     });
     box.addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-pick], [data-unpick], [data-restore], [data-newcal], [data-calmenu], [data-feed]');
+      const t = e.target.closest('[data-pick], [data-unpick], [data-restore], [data-newcal], [data-calmenu], [data-feed], [data-bring], [data-follow]');
       if (!t) return;
       e.preventDefault();
       const b = settings && settings.birthdays;
@@ -465,6 +473,22 @@ export function mountCalendar(el, { onClose } = {}) {
             try { await api('DELETE', `/api/v1/calendar/calendars/${c.id}`); await load(); render(); } catch (err) { toast(err.message || 'Could not delete'); }
           } } : null,
         ]);
+      } else if (t.dataset.bring === 'follow') {
+        followDialog(async () => { await load(); render(); });
+      } else if (t.dataset.bring === 'file') {
+        pickFile(async () => { await load(); render(); });
+      } else if (t.dataset.follow) {
+        const f = (data.follows || []).find((x) => x.id === t.dataset.follow);
+        const path = `/api/v1/calendar/follows/${f.id}`;
+        const act = (fn) => async () => { try { await fn(); } catch (err) { toast(err.message || 'Could not change the calendar'); } await load(); render(); };
+        menu(t, [
+          { heading: f.name },
+          { label: 'Update now', onClick: act(() => api('POST', `${path}/refresh`, {})) },
+          { label: 'Rename', onClick: act(async () => { const name = await promptName('Rename calendar', f.name); if (name) await api('PATCH', path, { name }); }) },
+          { label: 'Colour', submenu: () => Object.keys(COLORS).map((k) => ({ label: k[0].toUpperCase() + k.slice(1), checked: f.color === k, icon: `<span class="cl-sw" style="--c:${COLORS[k]}"></span>`, onClick: act(() => api('PATCH', path, { color: k })) })) },
+          '-',
+          { label: 'Stop following', danger: true, onClick: act(async () => { if (await confirmDialog(`Stop following ${f.name}?`, 'Its events leave Dogear. The other calendar is not changed.', { ok: 'Stop following', danger: true })) await api('DELETE', path); }) },
+        ]);
       } else if (t.dataset.feed) {
         const l = links.find((x) => x.id === t.dataset.id);
         try {
@@ -488,6 +512,116 @@ export function mountCalendar(el, { onClose } = {}) {
       }
     });
   }
+
+  const spaceOptions = (pick) => (data.spaces || []).map((s) => `<option value="${esc(s.id)}"${s.kind === pick ? ' selected' : ''}>${esc(s.kind === 'personal' ? 'Only you' : `Everyone in ${s.name}`)}</option>`).join('');
+
+  // Follow another calendar. The window stays open until the link has been read.
+  function followDialog(after) {
+    const d = h(`<dialog class="de-dialog cl-follow"><form method="dialog" autocomplete="off"><h2>Follow a calendar link</h2>
+      <label class="cl-f"><span>Link</span><input name="url" required maxlength="2000" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://… or webcal://…"></label>
+      <label class="cl-f"><span>Name</span><input name="name" maxlength="60" placeholder="The calendar's own name"></label>
+      <label class="cl-f"><span>Who sees it</span><select name="space">${spaceOptions('personal')}</select></label>
+      <div class="cl-f"><span>Colour</span><div class="cl-colors">${Object.keys(COLORS).map((k) => `<label><input type="radio" name="color" value="${k}"${k === 'teal' ? ' checked' : ''}><span class="cl-sw" style="--c:${COLORS[k]}" title="${k}"></span></label>`).join('')}</div></div>
+      <details class="small"><summary>Where to find the link</summary><ul>
+        <li><b>Google:</b> on a computer, Settings › the calendar › Integrate calendar › Secret address in iCal format.</li>
+        <li><b>Outlook:</b> on the web, Settings › Calendar › Shared calendars › Publish a calendar, then the ICS link.</li>
+        <li><b>iCloud:</b> in Calendar, turn on Public Calendar for it, then copy the link.</li></ul></details>
+      <p class="muted small">Its events also show in Tesserae and your other apps' links.</p>
+      <p class="cl-bad small" role="alert" hidden></p>
+      <div class="de-dialog-actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary" value="yes">Follow</button></div></form></dialog>`);
+    document.body.append(d);
+    const f = $('form', d); const bad = $('.cl-bad', d); const go = $('.btn.primary', d);
+    d.querySelector('[data-cancel]').onclick = () => d.close();
+    d.addEventListener('close', () => d.remove());
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (go.disabled) return;
+      bad.hidden = true; go.disabled = true; go.textContent = 'Reading…';
+      try {
+        await api('POST', '/api/v1/calendar/follows', { url: f.url.value.trim(), name: f.name.value.trim(), space_id: f.space.value, color: f.color.value });
+        d.close();
+        after();
+      } catch (err) { bad.textContent = err.message || 'Could not follow it'; bad.hidden = false; }
+      go.disabled = false; go.textContent = 'Follow';
+    });
+    d.showModal();
+  }
+
+  function pickFile(after) {
+    const i = h('<input type="file" accept=".ics,text/calendar" hidden>');
+    document.body.append(i);
+    i.addEventListener('change', () => { if (i.files[0]) importDialog(i.files[0], after); i.remove(); });
+    i.addEventListener('cancel', () => i.remove());
+    i.click();
+  }
+
+  // Shows what is in the file before anything is added; the result can be undone from there.
+  async function importDialog(file, after = () => load()) {
+    let cal; let all;
+    const today = todayIso();
+    try {
+      if (file.size > 20e6) throw new Error('That file is too big (over 20 MB)');
+      cal = readIcs(await file.text());
+      all = importIcs(cal.events, today, 5000);
+      if (!all.items.length) throw new Error('There are no events in that file');
+    } catch (err) { await confirmDialog("This file can't be imported", err.message || '', { ok: 'OK' }); return; }
+    const isPast = (x) => x.end_day < today && (!x.repeat || (x.repeat.until && x.repeat.until < today));
+    const past = all.items.filter(isPast).length;
+    const cals = (data && data.calendars || []).filter((c) => c.role === 'editor' || c.role === 'owner');
+    if (!cals.length) { toast('You can only look at these calendars'); return; }
+    const count = (n) => `${n} event${n === 1 ? '' : 's'}`;
+    const d = h(`<dialog class="de-dialog cl-import"><form method="dialog"><h2>Import ${esc(cal.name || file.name)}</h2><div class="cl-imp-body">
+      <p><b>${count(all.items.length)}</b>, from ${esc(fmt(all.items[0].start_day, { day: 'numeric', month: 'short', year: 'numeric' }))}</p>
+      <ul class="cl-imp-list">${all.items.filter((x) => past === all.items.length || !isPast(x)).slice(0, 4).map((x) => `<li><small class="muted">${esc(fmt(x.start_day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}${x.start_time ? `, ${esc(timeLabel(x.start_time))}` : ''}</small> ${esc(x.title)}${x.repeat ? ' <small class="muted">repeats</small>' : ''}</li>`).join('')}</ul>
+      <label class="cl-f"><span>Add to</span><select name="calendar_id">${calOptions(cals[0].id)}</select></label>
+      ${past && past < all.items.length ? `<label class="cl-tog"><input type="checkbox" name="past" checked> Include ${count(past)} already over</label>` : ''}
+      ${all.spread ? `<p class="muted small">${count(all.spread)} repeat${all.spread === 1 ? 's' : ''} in a way Dogear can't, so the next two years are added as separate events.</p>` : ''}
+      ${all.more ? `<p class="cl-bad small">Only ${count(all.items.length)} fit. The oldest ${all.more} are left out.</p>` : ''}
+      <p class="muted small">No reminders are set. Importing the same file again adds only what is missing.</p></div>
+      <p class="cl-bad small" role="alert" hidden></p>
+      <div class="de-dialog-actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary" value="yes">Import</button></div></form></dialog>`);
+    document.body.append(d);
+    const f = $('form', d); const bad = $('form > .cl-bad', d); const go = $('.btn.primary', d); const cancel = $('[data-cancel]', d);
+    let busy = false; const added = []; let already = 0; let skipped = 0; let to = null;
+    d.addEventListener('cancel', (e) => { if (busy) e.preventDefault(); });
+    d.addEventListener('close', () => { d.remove(); if (added.length) after(); });
+    cancel.onclick = () => d.close();
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      if (to) { d.close(); return; }
+      const calendar_id = f.calendar_id.value;
+      const list = f.past && !f.past.checked ? all.items.filter((x) => !isPast(x)) : all.items;
+      busy = true; bad.hidden = true; go.disabled = cancel.disabled = f.calendar_id.disabled = true;
+      already = skipped = 0;
+      try {
+        for (let i = 0; i < list.length; i += 100) {
+          go.textContent = `${Math.round((i / list.length) * 100)}%`;
+          const r = await api('POST', '/api/v1/calendar/import', { calendar_id, events: list.slice(i, i + 100), last: i + 100 >= list.length });
+          added.push(...r.added); already += r.already; skipped += r.skipped;
+        }
+        to = calendar_id;
+        $('.cl-imp-body', d).innerHTML = `<p><b>Added ${count(added.length)}.</b>${already ? ` ${count(already)} ${already === 1 ? 'was' : 'were'} already there.` : ''}${skipped ? ` ${count(skipped)} could not be read.` : ''}</p>`;
+        go.textContent = 'Done';
+        cancel.textContent = 'Undo';
+        cancel.hidden = !added.length;
+        cancel.onclick = async () => {
+          cancel.disabled = true;
+          try { await api('POST', '/api/v1/calendar/import/undo', { calendar_id, ids: added }); d.close(); toast('Import undone'); } catch (err) { bad.textContent = err.message || 'Could not undo'; bad.hidden = false; cancel.disabled = false; }
+        };
+      } catch (err) {
+        bad.textContent = `${err.message || 'Could not import'}${added.length ? ` ${count(added.length)} went in. Import again to add the rest.` : ''}`;
+        bad.hidden = false; go.textContent = 'Import again';
+      }
+      busy = false; go.disabled = cancel.disabled = false;
+      if (!to) f.calendar_id.disabled = false;
+    });
+    d.showModal();
+  }
+
+  // An .ics file dropped on the calendar.
+  page.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  page.addEventListener('drop', (e) => { const file = e.dataTransfer.files[0]; if (file) { e.preventDefault(); if (data) importDialog(file); } });
 
   function promptName(titleText, value = '') {
     return new Promise((resolve) => {

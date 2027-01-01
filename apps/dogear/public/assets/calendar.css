@@ -116,3 +116,8 @@
   .cl-f { grid-template-columns: 1fr; gap: 4px; }
   .cl-f > span:first-child { padding-top: 0; }
 }
+.cl-bad { color: #c2410c; }
+.cl-bring { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.cl-follow details ul { margin: 6px 0; padding-left: 18px; }
+.cl-imp-list { list-style: none; margin: 0 0 10px; padding: 0; font-size: 14px; }
+.cl-imp-list li { padding: 3px 0; overflow-wrap: anywhere; }

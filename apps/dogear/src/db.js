@@ -284,6 +284,15 @@ export const MIGRATIONS = [
     `INSERT OR IGNORE INTO cal_links (id, user_id, email, name, token_hash, created_at, used_at)
       SELECT 'first-' || user_id, user_id, email, 'First link', token_hash, created_at, used_at FROM cal_feeds`,
   ],
+  // 16: other calendars followed by their link (src/calfollow.js); events kept a month to a row.
+  [
+    `CREATE TABLE IF NOT EXISTS cal_follows (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, space_id TEXT NOT NULL, name TEXT NOT NULL, color TEXT NOT NULL,
+      url TEXT NOT NULL, host TEXT NOT NULL, error TEXT, checked_at INTEGER, read_at INTEGER, created_at INTEGER NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS cal_follows_space ON cal_follows(space_id)`,
+    `CREATE TABLE IF NOT EXISTS cal_follow_months (
+      follow_id TEXT NOT NULL, month TEXT NOT NULL, items TEXT NOT NULL, PRIMARY KEY (follow_id, month)) WITHOUT ROWID`,
+  ],
 ];
 
 let ready = null; // per isolate: the schema check runs once

@@ -6,6 +6,7 @@
 import { sendToAll } from './push.js';
 import { occurrences, nextReminder, zoned, localDay } from './calrules.js';
 import { addDays } from './holidays.js';
+import { readFollow } from './calfollow.js';
 
 const STALE_MS = 6 * 3600e3; // more than 6 hours late (the Worker was down): skipped
 const ORIGIN = 'https://dogear.adrianlam.com';
@@ -37,7 +38,10 @@ export class CalendarClock {
     this.env = env;
   }
 
-  async fetch() {
+  async fetch(req) {
+    // The instance named 'follow' only reads other calendars' links (src/calfollow.js).
+    const u = new URL((req && req.url) || req || 'https://clock/kick');
+    if (u.pathname === '/follow') return Response.json(await readFollow(this.env, u.searchParams.get('id')));
     await this.schedule();
     return new Response('ok');
   }
