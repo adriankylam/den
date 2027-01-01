@@ -26,7 +26,7 @@ export const ICONS = {
   template: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/></svg>',
   import: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>',
   export: '<svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></svg>',
-  settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>',
+  settings: '<svg viewBox="0 0 24 24"><path d="M10 5.5L10.1 3.4A8.8 8.8 0 0 1 13.9 3.4L14 5.5A6.8 6.8 0 0 1 16.6 7L18.5 6A8.8 8.8 0 0 1 20.4 9.4L18.6 10.5A6.8 6.8 0 0 1 18.6 13.5L20.4 14.6A8.8 8.8 0 0 1 18.5 18L16.6 17A6.8 6.8 0 0 1 14 18.5L13.9 20.6A8.8 8.8 0 0 1 10.1 20.6L10 18.5A6.8 6.8 0 0 1 7.4 17L5.5 18A8.8 8.8 0 0 1 3.6 14.6L5.4 13.5A6.8 6.8 0 0 1 5.4 10.5L3.6 9.4A8.8 8.8 0 0 1 5.5 6L7.4 7A6.8 6.8 0 0 1 10 5.5z"/><circle cx="12" cy="12" r="2.8"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5"/></svg>',
   filter: '<svg viewBox="0 0 24 24"><path d="M4 6h16l-6 7v5l-4 2v-7z"/></svg>',
   sort: '<svg viewBox="0 0 24 24"><path d="M8 5v14M4.5 15.5 8 19l3.5-3.5M16 19V5M12.5 8.5 16 5l3.5 3.5"/></svg>',
