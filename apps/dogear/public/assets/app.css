@@ -641,6 +641,7 @@ html[data-shell="ios"] .de-side, html[data-shell="ios"] .de-menu-btn, html[data-
 
 /* ---------- Tasks: filters, done, progress ---------- */
 .de-task-nav .tk-nav-row { display: flex; gap: 2px; }
+.de-task-nav .tk-nav-row svg { width: 16px; height: 16px; }
 .de-task-nav .tk-nav-row a { flex: 1; gap: 4px; padding: 6px 6px; font-size: 12.5px; justify-content: center; }
 .tk-filters { list-style: none; margin: 0 0 18px; padding: 0; }
 .tk-filters li { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid color-mix(in srgb, var(--mini-line) 60%, transparent); }

@@ -66,7 +66,7 @@ export function mountCalendar(el, { onClose } = {}) {
   try { data = JSON.parse(localStorage.getItem('dogear:cal:last') || 'null'); } catch { data = null; }
   let loading = 0;
 
-  el.innerHTML = `${IN_APP ? '' : `<div class="de-pagebar hb-pagebar"><button type="button" class="icon-btn de-menu-btn" data-act="side" aria-label="Show the sidebar">${ICONS.menu}</button><nav class="de-crumbs"><span class="de-crumb">📅 Calendar</span></nav></div>`}
+  el.innerHTML = `${IN_APP ? '' : `<div class="de-pagebar hb-pagebar"><button type="button" class="icon-btn de-menu-btn" data-act="side" aria-label="Show the sidebar">${ICONS.menu}</button><nav class="de-crumbs"><span class="de-crumb">${ICONS.calendar}<span>Calendar</span></span></nav></div>`}
     <div class="cl-page${IN_APP ? ' in-app' : ''}"><div class="cl-bar-top"></div><div class="cl-errors" hidden></div><div class="cl-body"></div></div>`;
   const page = $('.cl-page', el);
   const top = $('.cl-bar-top', page);
