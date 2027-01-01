@@ -245,6 +245,7 @@ kbd { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 
 .swatch.bg { background: var(--b); color: var(--mini-text); }
 
 /* ---------- Menus, popovers, toolbar ---------- */
+.de-pop[popover] { inset: auto; margin: 0; }
 .de-pop { z-index: 100; background: var(--mini-surface); border: 1px solid var(--mini-line); border-radius: 10px; box-shadow: var(--mini-shadow), 0 10px 30px rgb(0 0 0 / .12); max-height: min(70vh, 520px); overflow: auto; }
 .de-menu { padding: 6px; min-width: 220px; max-width: 340px; display: grid; }
 .de-slash { width: 320px; max-height: 340px; }

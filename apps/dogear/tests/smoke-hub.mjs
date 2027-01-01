@@ -111,6 +111,15 @@ await t.step('Bookshelf and Calendar open', async () => {
   await at(page, '#/books', '.hb-host > *');
   await at(page, '#/calendar', '.hb-host > *');
 });
+await t.step('Calendar: a month shows only its own weeks', async () => {
+  for (let i = 0; i < 12; i++) {
+    const weeks = await page.locator('.cl-day').evaluateAll((els) => Array.from({ length: els.length / 7 }, (_, w) => els.slice(w * 7, w * 7 + 7).some((e) => !e.classList.contains('out'))));
+    const days = await page.locator('.cl-day:not(.out)').count();
+    if (weeks.includes(false) || days < 28) throw new Error(`${await page.locator('.cl-title').textContent()}: weeks ${weeks}, ${days} days`);
+    await page.click('[data-cal="next"]');
+  }
+  await page.click('[data-cal="today"]');
+});
 await t.step('Calendar settings: a link for an app, and its menu takes clicks', async () => {
   await page.click('[data-cal="settings"]');
   await page.click('[data-feed="new"]');
@@ -124,6 +133,18 @@ await t.step('Calendar settings: a link for an app, and its menu takes clicks', 
   await has(page, '.cl-cals', 'Kitchen screen');
   await page.click('[data-feed="menu"]');
   await t.shot(page, 'calendar-link-menu');
+  // All of it can be clicked, past the window's edge too. Safari clips a window's own content there;
+  // a transform makes Chrome do the same.
+  const whole = await page.locator('.de-pop').evaluate((el) => {
+    const box = el.closest('dialog');
+    const was = el.getBoundingClientRect();
+    box.style.transform = 'translateZ(0)';
+    const r = el.getBoundingClientRect();
+    const edge = box.getBoundingClientRect().right;
+    if (Math.abs(r.left - was.left) > 1) return false;
+    return r.right > edge + 20 && el.contains(document.elementFromPoint(r.right - 12, r.top + r.height / 2));
+  });
+  if (!whole) throw new Error('the menu is cut off at the edge of the window');
   await page.locator('.de-mi', { hasText: 'Remove' }).click();
   await page.locator('dialog .danger-fill').click();
   await has(page, '.cl-cals', 'No links yet');

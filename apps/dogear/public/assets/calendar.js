@@ -35,6 +35,8 @@ export function timeLabel(t) {
 }
 const weekStart = (day) => addDays(day, -((dow(day) + 6) % 7)); // Monday
 const monthStart = (day) => `${day.slice(0, 7)}-01`;
+// The weeks a month touches: 4 (February 2027) to 6.
+const weeksOf = (day) => { const [y, m] = day.split('-').map(Number); return Math.ceil(((dow(monthStart(day)) + 6) % 7 + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7); };
 const colorOf = (x) => (x.kind === 'event' ? COLORS[x.color] || COLORS.blue : (KIND[x.kind] || {}).color || '#64748b');
 
 // An item as a small coloured line (month and week views) or a row (agenda).
@@ -73,7 +75,7 @@ export function mountCalendar(el, { onClose } = {}) {
   const body = $('.cl-body', page);
 
   function range() {
-    if (view === 'month') { const s = weekStart(monthStart(cursor)); return [s, addDays(s, 41)]; }
+    if (view === 'month') { const s = weekStart(monthStart(cursor)); return [s, addDays(s, weeksOf(cursor) * 7 - 1)]; }
     if (view === 'week') { const s = weekStart(cursor); return [s, addDays(s, 6)]; }
     return [cursor, addDays(cursor, 59)];
   }
@@ -126,7 +128,7 @@ export function mountCalendar(el, { onClose } = {}) {
       const [from] = range();
       const month = cursor.slice(0, 7);
       let html = `<div class="cl-month">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<div class="cl-dh">${d}</div>`).join('')}`;
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < weeksOf(cursor) * 7; i++) {
         const day = addDays(from, i);
         const list = itemsOn(day);
         const more = list.length > 4 ? list.length - 3 : 0;

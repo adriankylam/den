@@ -72,8 +72,10 @@ export function popover(anchor, content, { align = 'start', onClose, className =
   const el = h(`<div class="de-pop ${className}" role="dialog"></div>`);
   if (typeof content === 'string') el.innerHTML = content; else el.append(content);
   // Over an open window (a modal dialog) it has to be inside it: anything outside is behind it and
-  // takes no clicks.
-  ([...document.querySelectorAll('dialog:modal')].pop() || document.body).append(el);
+  // takes no clicks. Shown as a browser popover there, or Safari cuts it off at the window's edge.
+  const over = [...document.querySelectorAll('dialog:modal')].pop();
+  (over || document.body).append(el);
+  if (over && el.showPopover) { el.popover = 'manual'; el.showPopover(); }
   place(el, anchor, align, offset);
   const prevFocus = document.activeElement;
   const onDown = (e) => { if (!el.contains(e.target) && !(anchor instanceof Element && anchor.contains(e.target))) closeMenus(); };
