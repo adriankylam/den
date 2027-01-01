@@ -293,6 +293,8 @@ export const MIGRATIONS = [
     `CREATE TABLE IF NOT EXISTS cal_follow_months (
       follow_id TEXT NOT NULL, month TEXT NOT NULL, items TEXT NOT NULL, PRIMARY KEY (follow_id, month)) WITHOUT ROWID`,
   ],
+  // 17: an API key for one to-do list (scope 'list', src/listapi.js): the collection it is for.
+  [`ALTER TABLE api_keys ADD COLUMN list_id TEXT`],
 ];
 
 let ready = null; // per isolate: the schema check runs once

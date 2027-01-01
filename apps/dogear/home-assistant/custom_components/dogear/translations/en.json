@@ -1,0 +1,26 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Dogear list",
+        "description": "In Dogear on the web, open Settings > Devices and API keys > Make an API key, choose \"Use one to-do list\" and pick the list. Paste the key here.",
+        "data": { "api_key": "API key", "url": "Dogear address" }
+      },
+      "reauth_confirm": {
+        "title": "Dogear needs a new key",
+        "description": "The key for this list was removed or no longer works. Make a new one for the same list in Dogear.",
+        "data": { "api_key": "API key" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Dogear doesn't accept this key. It must be one made with \"Use one to-do list\".",
+      "cannot_connect": "Dogear could not be reached, or the list is gone.",
+      "not_https": "The address must start with https://"
+    },
+    "abort": {
+      "already_configured": "This list is already added.",
+      "another_list": "That key is for a different list.",
+      "reauth_successful": "The new key works."
+    }
+  }
+}

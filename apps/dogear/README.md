@@ -98,6 +98,9 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
   in words or fields, complete, reopen, projects). For Shortcuts, Zapier, IFTTT, n8n, scripts.
 - **A calendar key** reaches only `POST /api/ext/v1/events` (`src/eventapi.js`), which adds an event to a
   calendar named in the request. Home Assistant uses it. It can't read or change the calendar.
+- **A list key** reaches only `/api/ext/v1/list` (`src/listapi.js`): the open items of one to-do list
+  plus those ticked off in the last day, and adding, changing, ticking off or deleting them. The list
+  is fixed on the key. The Home Assistant add-on in `home-assistant/` uses it.
 - **Other Workers** bind the `DogearTasks` entrypoint of the `dogear-tasks` Worker instead (`../dogear-tasks`),
   with no key. It also holds the reminder clock.
 - **Vikunja**: Settings › Import tasks from Vikunja takes the "Export your data" zip.
