@@ -271,6 +271,19 @@ export const MIGRATIONS = [
     `CREATE UNIQUE INDEX IF NOT EXISTS cal_feeds_token ON cal_feeds(token_hash)`,
     `CREATE TABLE IF NOT EXISTS cal_prefs (user_id TEXT PRIMARY KEY, prefs TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
   ],
+  // 14: what an API key is for: 'tasks' (every key made before this) or 'calendar' (add events only).
+  [`ALTER TABLE api_keys ADD COLUMN scope TEXT NOT NULL DEFAULT 'tasks'`],
+  // 15: a subscribe link per app (src/calics.js) instead of one per person. The link someone
+  // already has is copied, so it keeps working; cal_feeds itself is no longer read.
+  [
+    `CREATE TABLE IF NOT EXISTS cal_links (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT, name TEXT NOT NULL,
+      token_hash TEXT NOT NULL, created_at INTEGER NOT NULL, used_at INTEGER)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS cal_links_token ON cal_links(token_hash)`,
+    `CREATE INDEX IF NOT EXISTS cal_links_user ON cal_links(user_id, created_at)`,
+    `INSERT OR IGNORE INTO cal_links (id, user_id, email, name, token_hash, created_at, used_at)
+      SELECT 'first-' || user_id, user_id, email, 'First link', token_hash, created_at, used_at FROM cal_feeds`,
+  ],
 ];
 
 let ready = null; // per isolate: the schema check runs once

@@ -12,6 +12,7 @@ import { bookRoutes } from './books.js';
 import { alertRoutes } from './alerts.js';
 import { keyRoutes } from './keys.js';
 import { quickRoutes } from './taskapi.js';
+import { eventApiRoutes } from './eventapi.js';
 import { badgeRoutes } from './badge.js';
 import { vikunjaRoutes } from './vikunja.js';
 import { guardPaused, retryAfter } from '../../../packages/kit/guard.js';
@@ -208,6 +209,7 @@ export function makeApi() {
     ...deviceRoutes,
     ...taskRoutes,
     ...quickRoutes,
+    ...eventApiRoutes,
     ...badgeRoutes,
     ...keyRoutes,
     ...vikunjaRoutes,

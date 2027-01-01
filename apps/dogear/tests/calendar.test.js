@@ -8,6 +8,7 @@ import { occurrences, nextReminder, zoned, cleanEvent } from '../src/calrules.js
 import { clearLayerCache, lastDay } from '../src/calendar.js';
 import { CalendarClock, reminderText } from '../src/calclock.js';
 import { icsFor } from '../src/calics.js';
+import { MIGRATIONS } from '../src/db.js';
 
 test('Victorian public holidays follow the rules (checked against business.vic.gov.au 2027)', () => {
   assert.equal(easter(2027), '2027-03-28');
@@ -181,12 +182,15 @@ test('changing one day, this-and-following, and deleting occurrences', async () 
   assert.equal(r.status, 409); // the last private calendar stays
 });
 
-test('subscribe link: made once, works without sign-in, reset stops the old one', async () => {
+test('subscribe links: one per app, work without sign-in, each reset on its own', async () => {
   const { owner, env } = setup();
   const cal = (await owner('GET', '/api/v1/calendar?from=2027-01-01&to=2027-01-02')).data.calendars[0].id;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date());
   await owner('POST', '/api/v1/calendar/events', { calendar_id: cal, title: 'Dinner, with Nana; bring dessert', all_day: false, start_day: today, start_time: '19:00', end_time: '21:00' });
-  let r = await owner('POST', '/api/v1/calendar/feed');
+  assert.equal((await owner('POST', '/api/v1/calendar/links', {})).status, 400);
+  const other = new URL((await owner('POST', '/api/v1/calendar/links', { name: 'Tesserae' })).data.url).pathname;
+  let r = await owner('POST', '/api/v1/calendar/links', { name: 'Home Assistant' });
+  const { id } = r.data.link;
   assert.equal(r.status, 201);
   const url = new URL(r.data.url);
   assert.match(url.pathname, /^\/cal\/dgc_[A-Za-z0-9]{40}\.ics$/);
@@ -196,14 +200,38 @@ test('subscribe link: made once, works without sign-in, reset stops the old one'
   assert.match(r.headers.get('content-type'), /text\/calendar/);
   assert.match(r.data, /SUMMARY:Dinner\\, with Nana\\; bring dessert/);
   assert.match(r.data, /BEGIN:VCALENDAR[\s\S]*END:VCALENDAR\r\n$/);
-  await owner('POST', '/api/v1/calendar/feed'); // reset
-  r = await get(url.pathname);
-  assert.equal(r.status, 404);
+  r = await owner('POST', `/api/v1/calendar/links/${id}/reset`);
+  const fresh = new URL(r.data.url).pathname;
+  assert.equal((await get(url.pathname)).status, 404);
+  assert.equal((await get(fresh)).status, 200);
+  assert.equal((await get(other)).status, 200); // the other app's link is untouched
+  await owner('PATCH', `/api/v1/calendar/links/${id}`, { name: 'HA' });
+  r = await owner('GET', '/api/v1/calendar/links');
+  assert.deepEqual(r.data.links.map((l) => [l.name, l.used_at > 0]), [['Tesserae', true], ['HA', true]]);
+  assert.ok(!JSON.stringify(r.data).includes('dgc_'));
+  await owner('DELETE', `/api/v1/calendar/links/${id}`);
+  assert.equal((await get(fresh)).status, 404);
+  assert.equal((await get(other)).status, 200);
+  assert.equal((await owner('POST', `/api/v1/calendar/links/${id}/reset`)).status, 404);
   r = await get('/cal/nope.ics');
   assert.equal(r.status, 404);
   const ics = icsFor([{ id: 'x', title: 'A'.repeat(200), day: '2027-01-02', end: '2027-01-03', all_day: true }]);
   assert.ok(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75));
   assert.match(ics, /DTEND;VALUE=DATE:20270104/);
+});
+
+test('the single link from before keeps working, and is only its own person\'s', async () => {
+  const { env, owner } = setup();
+  const token = `dgc_${'a'.repeat(40)}`;
+  const hash = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))).toString('hex');
+  // A database from before migration 15, with one link.
+  for (const sql of MIGRATIONS.slice(0, 14).flat()) await env.DB.prepare(sql).run();
+  await env.DB.prepare(`INSERT INTO meta (key, value) VALUES ('schema', '14') ON CONFLICT(key) DO UPDATE SET value = '14'`).run();
+  await env.DB.prepare(`INSERT INTO cal_feeds (user_id, email, token_hash, created_at) VALUES ('owner', NULL, ?, 5), ('u2', 'x@example.com', 'h2', 6)`).bind(hash).run();
+  assert.equal((await client({ ...env, DEV_EMAIL: undefined })('GET', `/cal/${token}.ics`)).status, 200);
+  const { links } = (await owner('GET', '/api/v1/calendar/links')).data;
+  assert.deepEqual(links.map((l) => [l.id, l.name]), [['first-owner', 'First link']]);
+  assert.equal((await owner('DELETE', '/api/v1/calendar/links/first-u2')).status, 404);
 });
 
 test('reminder clock: sends through Howl and moves on to the next one', async () => {

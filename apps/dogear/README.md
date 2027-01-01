@@ -74,7 +74,7 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
 3. **Access**: Zero Trust › Access › Applications › Add › Self-hosted, domain
    `dogear.adrianlam.com`, the same Allow policy as Kennel and Paws. Then add a second
    application on the same domain with a **Bypass** policy (Everyone) for these paths:
-   `share/*`, `list/*`, `api/public/*`, `api/app/*`, `api/ext/*`, `icons/*`, `about/*`. (The Worker checks
+   `share/*`, `list/*`, `api/public/*`, `api/app/*`, `api/ext/*`, `cal/*`, `icons/*`, `about/*`. (The Worker checks
    the device key on `api/app/*` and the API key on `api/ext/*` itself; public links only reach
    the one shared page; `about/*` is the App Store privacy policy and support page.)
 4. **Secrets** (the `dogear` Worker › Settings › Variables and Secrets, as Secret):
@@ -93,9 +93,11 @@ Done: repo, D1 `dogear` (id in `wrangler.jsonc`), R2 bucket `dogear-files`.
 
 ## Tasks API for other apps
 
-- **API keys** (Settings › API keys): `Authorization: Bearer dgk_…` on `/api/ext/v1/*`, which
+- **API keys** (Settings › API keys): `Authorization: Bearer dgk_…` on `/api/ext/v1/*`. A tasks key
   reaches only the tasks API in `src/taskapi.js` (list today/overdue/upcoming/inbox/open, add
   in words or fields, complete, reopen, projects). For Shortcuts, Zapier, IFTTT, n8n, scripts.
+- **A calendar key** reaches only `POST /api/ext/v1/events` (`src/eventapi.js`), which adds an event to a
+  calendar named in the request. Home Assistant uses it. It can't read or change the calendar.
 - **Other Workers** bind the `DogearTasks` entrypoint of the `dogear-tasks` Worker instead (`../dogear-tasks`),
   with no key. It also holds the reminder clock.
 - **Vikunja**: Settings › Import tasks from Vikunja takes the "Export your data" zip.
