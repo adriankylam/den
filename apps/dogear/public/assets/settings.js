@@ -147,7 +147,7 @@ async function loadKeys() {
   try {
     const { keys } = await api('GET', '/api/v1/keys');
     list.innerHTML = keys.length ? keys.map((k) => `<li data-id="${esc(k.id)}"><span class="de-dev-name">${esc(k.name)}</span>
-      <span class="muted small">Made ${esc(dateTime(k.created_at))} · ${k.last_used_at ? `last used ${esc(relTime(k.last_used_at))}` : 'not used yet'}</span>
+      <span class="muted small">${k.scope === 'calendar' ? 'Adds calendar events' : 'Tasks'} · made ${esc(dateTime(k.created_at))} · ${k.last_used_at ? `last used ${esc(relTime(k.last_used_at))}` : 'not used yet'}</span>
       <button type="button" class="btn small danger" data-act="revoke">Remove</button></li>`).join('') : '<li class="muted small">No API keys yet.</li>';
   } catch (err) { list.innerHTML = `<li class="muted small">${esc(err.message)}</li>`; }
   list.onclick = async (e) => {
@@ -160,13 +160,32 @@ async function loadKeys() {
   $('[data-act="new-key"]', main).onclick = newKey;
 }
 
+// -> { name, scope } or null.
+function askKey() {
+  return new Promise((resolve) => {
+    const d = h(`<dialog class="de-dialog"><form method="dialog"><h2>Make an API key</h2>
+      <label class="field">It can<select name="scope"><option value="tasks">Add, list and tick off tasks</option><option value="calendar">Add calendar events</option></select></label>
+      <label class="field">Name<input name="name" maxlength="60" autocomplete="off" value="Shortcuts"></label>
+      <div class="de-dialog-actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary" value="yes">Make key</button></div></form></dialog>`);
+    const f = d.querySelector('form');
+    const scope = f.elements.namedItem('scope');
+    const name = f.elements.namedItem('name');
+    // The suggested name follows the choice until someone types their own.
+    scope.onchange = () => { if (['Shortcuts', 'Home Assistant', ''].includes(name.value)) name.value = scope.value === 'calendar' ? 'Home Assistant' : 'Shortcuts'; };
+    d.querySelector('[data-cancel]').onclick = () => d.close('no');
+    d.addEventListener('close', () => { resolve(d.returnValue === 'yes' ? { name: name.value, scope: scope.value } : null); d.remove(); });
+    document.body.append(d);
+    d.showModal();
+  });
+}
+
 async function newKey() {
-  const name = await promptDialog('Make an API key', { label: 'What is it for?', value: 'Shortcuts', ok: 'Make key' });
-  if (!name) return;
+  const want = await askKey();
+  if (!want) return;
   let out;
-  try { out = await api('POST', '/api/v1/keys', { name }); } catch (err) { toast(err.message); return; }
+  try { out = await api('POST', '/api/v1/keys', want); } catch (err) { toast(err.message); return; }
   const dlg = h(`<dialog class="de-dialog de-pair"><h2>Your API key</h2>
-    <p class="muted small">Copy it now: it is shown only once. Anyone with it can add and tick off your tasks, so keep it private.</p>
+    <p class="muted small">Copy it now: it is shown only once. Anyone with it can ${want.scope === 'calendar' ? 'add events to your calendars' : 'add, see and tick off your tasks'}, so keep it private.</p>
     <div class="de-share-link"><input readonly aria-label="API key" value="${esc(out.secret)}"><button type="button" class="btn small" data-copy>Copy</button></div>
     <p class="muted small">Address: <code>${esc(out.base)}</code></p>
     <div class="de-dialog-actions"><button type="button" class="btn primary" data-close>Done</button></div></dialog>`);
@@ -234,17 +253,22 @@ export function showSettings() {
       <section class="de-card" data-devices ${IN_APP ? 'hidden' : ''}><h2>iPhone and iPad</h2><p class="muted small">Link the Dogear app on a phone or tablet. Each device gets its own key, so removing one signs only that device out.</p>
         <ul class="de-devices"></ul>
         <button type="button" class="btn" data-act="link-device">${ICONS.plus} Link a device…</button></section>
-      <section class="de-card" data-keys ${IN_APP || !store.isOwner ? 'hidden' : ''}><h2>API keys</h2><p class="muted small">For Shortcuts, Zapier, IFTTT, n8n or your own scripts. A key can only add, list and tick off tasks.</p>
+      <section class="de-card" data-keys ${IN_APP || !store.isOwner ? 'hidden' : ''}><h2>API keys</h2><p class="muted small">For Shortcuts, Zapier, IFTTT, n8n, Home Assistant or your own scripts. A key can use either your tasks or only add calendar events, never anything else.</p>
         <ul class="de-devices de-keys"></ul>
         <button type="button" class="btn" data-act="new-key">${ICONS.plus} Make an API key…</button>
-        <details class="small de-api-more"><summary>How to use a key</summary><p class="muted">Address <code>${esc(location.origin)}/api/ext/v1</code>, header <code>Authorization: Bearer dgk_…</code></p><pre class="de-api-help">GET  /tasks?view=today      today and overdue
+        <details class="small de-api-more"><summary>How to use a key</summary><p class="muted">Address <code>${esc(location.origin)}/api/ext/v1</code>, header <code>Authorization: Bearer dgk_…</code></p><pre class="de-api-help">With a tasks key:
+GET  /tasks?view=today      today and overdue
 GET  /tasks?view=upcoming   the next 7 days
      (also view=overdue, inbox, open; &amp;project=Home; &amp;tz=Australia/Melbourne)
 POST /tasks                 {"text": "Buy milk tomorrow 5pm #Home @shops p1"}
      or {"title": "…", "due": "2026-12-24", "time": "09:00", "project": "Home"}
 POST /tasks/ID/complete     tick off (a repeating task moves on)
 POST /tasks/ID/reopen
-GET  /projects</pre></details></section>
+GET  /projects
+
+With a calendar key:
+POST /events                {"title": "Dentist", "date": "2027-01-20", "time": "15:30", "calendar": "Family"}
+     also end_date, end_time, place, notes, reminders (minutes before); no time = all day</pre></details></section>
       </div>
 
       <div data-pane="storage" role="tabpanel" hidden>

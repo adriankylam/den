@@ -74,8 +74,8 @@ export async function handle(request, env, ctx, { apiImpl = api } = {}) {
 
   // Phone and tablet apps: Access is bypassed for /api/app/*, so the device token is the sign-in.
   if (url.pathname.startsWith('/api/app/')) return handleApp(request, env, ctx, url, apiImpl);
-  // Other apps (Shortcuts, Zapier, n8n): Access is bypassed for /api/ext/*; an API key reaches
-  // only the tasks API.
+  // Other apps (Shortcuts, Zapier, n8n, Home Assistant): Access is bypassed for /api/ext/*; an
+  // API key reaches only the tasks API or only adding calendar events, whichever it was made for.
   if (url.pathname.startsWith('/api/ext/')) return handleExt(request, env, ctx, url, apiImpl);
 
   let who = await verifyAccess(request, env);
@@ -154,7 +154,7 @@ async function handleApp(request, env, ctx, url, apiImpl) {
   return res || error(404, 'not_found', 'Not found');
 }
 
-const EXT_PATH = /^\/api\/ext\/v1\/((?:tasks|projects)(?:\/.*)?)$/;
+const EXT_PATH = /^\/api\/ext\/v1\/((?:tasks|projects)(?:\/.*)?|events)$/;
 
 async function handleExt(request, env, ctx, url, apiImpl) {
   const m = EXT_PATH.exec(url.pathname);
@@ -165,6 +165,9 @@ async function handleExt(request, env, ctx, url, apiImpl) {
   if (fail) return fail;
   const key = await keyFromRequest(request, env, ctx);
   if (!key) return error(401, 'key_signin', 'Send a Dogear API key as "Authorization: Bearer dgk_..." (make one in Settings)');
+  if (key.scope !== (m[1] === 'events' ? 'calendar' : 'tasks')) {
+    return error(403, 'wrong_key', key.scope === 'calendar' ? 'This API key can only add calendar events' : 'This API key can only use tasks. Make one for the calendar in Settings.');
+  }
   const slow = await limited(env.API_LIMIT, `ext:${key.id}`);
   if (slow) return slow;
   const inner = new URL(url);
@@ -176,5 +179,7 @@ async function handleExt(request, env, ctx, url, apiImpl) {
 export { CalendarClock } from './calclock.js';
 
 export default {
-  fetch: (request, env, ctx) => handle(request, env, ctx),
+  // waitUntil is passed as a plain property: the real ctx keeps it on its prototype, so the
+  // { ...ctx } copies made above would lose it, and background work could be cut short.
+  fetch: (request, env, ctx) => handle(request, env, { waitUntil: (p) => ctx.waitUntil(p) }),
 };

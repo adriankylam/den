@@ -271,6 +271,8 @@ export const MIGRATIONS = [
     `CREATE UNIQUE INDEX IF NOT EXISTS cal_feeds_token ON cal_feeds(token_hash)`,
     `CREATE TABLE IF NOT EXISTS cal_prefs (user_id TEXT PRIMARY KEY, prefs TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
   ],
+  // 14: what an API key is for: 'tasks' (every key made before this) or 'calendar' (add events only).
+  [`ALTER TABLE api_keys ADD COLUMN scope TEXT NOT NULL DEFAULT 'tasks'`],
 ];
 
 let ready = null; // per isolate: the schema check runs once

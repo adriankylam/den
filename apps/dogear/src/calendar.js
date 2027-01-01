@@ -370,6 +370,13 @@ async function oneEvent(env, a, id) {
 
 const done = (env, ctx, a) => { kickClock(env, ctx); refreshWeek(env, ctx, a); };
 
+// Saves a cleaned event on a calendar the person may edit (the caller checks that).
+export async function createEvent(env, ctx, a, calId, e) {
+  const id = await insertEvent(env, a, calId, e);
+  done(env, ctx, a);
+  return oneEvent(env, a, id);
+}
+
 export const calendarRoutes = {
   // ?from=&to= (at most 120 days) -> everything this person can see.
   'GET /api/v1/calendar': async (req, env, ctx, p, url) => {
@@ -453,9 +460,7 @@ export const calendarRoutes = {
     if (err) return err;
     const r = cleanEvent(b);
     if (r.err) return error(400, 'bad_request', r.err);
-    const id = await insertEvent(env, a, c.id, r.e);
-    done(env, ctx, a);
-    return json({ event: await oneEvent(env, a, id) }, { status: 201 });
+    return json({ event: await createEvent(env, ctx, a, c.id, r.e) }, { status: 201 });
   },
 
   'GET /api/v1/calendar/events/:id': async (req, env, ctx, { id }) => {
