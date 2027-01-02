@@ -1,5 +1,7 @@
 # Den: notes for Claude
 
+If your change makes a line here wrong, fix it in the same PR. If the code and this file disagree, trust the code. Keep it short.
+
 Adrian's apps in one repo: each `apps/<name>` is its own Cloudflare Worker with its own data. Plain
 JavaScript (ES modules), no TypeScript, no framework, no formatter or linter. Read `README.md` for the
 layout and the app's own `README.md` before changing an app. This file is what those don't make obvious.
